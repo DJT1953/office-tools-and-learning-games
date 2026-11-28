@@ -1,0 +1,161 @@
+VOICE PHOTO-VID RENAMER - how to use it
+=======================================
+
+WHAT IT DOES
+  Renames your pictures and videos by voice, one at a time, while you look at
+  each one. The picture or video shows on the left; the new name and the
+  buttons are on the right. Say the name, pause, say "Done", and the next one
+  opens by itself. No typing needed (but you can type, too).
+  Works with pictures (HEIC from iPhones, JPG, PNG, GIF, TIFF, WebP and more),
+  camera RAW photos (Canon CR2/CR3, Nikon NEF, Sony ARW, DNG and more),
+  videos (MP4, MOV, AVI, MKV, WMV and more) and music (MP3, M4A, WMA, FLAC,
+  WAV, OGG, OPUS, AIFF), on this PC or a flash drive. For music, what you say
+  becomes the song's title, and the file's name stays as it is (see MUSIC).
+  Speech is understood on this computer: nothing you say or show is sent
+  anywhere, and after the first start it works without the internet.
+
+START IT
+  Double-click Run_VoicePhotoVidRenamer.bat (or a shortcut to it).
+  The first time, it asks to download its speech reader (about 483 MB, once).
+
+RENAME YOUR FILES
+  1. Click "Pick a file...". It opens in your Pictures folder (or the Desktop
+     if there is none) and shows each folder's pictures, videos and songs in a list
+     with their Date taken, Date modified and Size. Pick how to sort them in
+     "Sort by" (or click a column heading), click the FIRST file, then "Start
+     with this file". The others in that folder follow in the same order. It
+     starts listening by itself. Click a folder (or pick a drive or flash
+     drive in "Look in") to look inside it. Your sort choice is remembered. A
+     video, or a picture without a camera date, sorts by its date modified
+     when you sort by Date taken.
+  2. Say the name. Each piece you say between pauses is added to the end of
+     the name box, so you can say a long name in parts.
+  3. Pause, then say "Done". The file gets the new name and the next one
+     opens. The ending (.jpg, .mp4) stays as it was.
+
+  Words you can say, each ON ITS OWN after a pause:
+    Done (or Next) ........... rename this one, then open the next. Next with
+                               an empty name box just goes on.
+    Skip ..................... leave this one as it is and go on. If words
+                               are in the name box, Skip doesn't throw them
+                               away: it asks you to say Done, or Clear first.
+    Back ..................... go back one
+    Scratch that ............. take back the last piece you said
+    Clear .................... empty the name box (Scratch that brings it back)
+    Undo ..................... put the last new name back to the old one
+    Sound on / Sound off ..... hear a video's or song's sound. While it plays,
+                               only "Sound off" and "Quit" are listened for, so
+                               its own words aren't typed into the name.
+    Quit (or Exit, Goodbye) .. close the program
+  A command only counts when it is all you said, so "Done deal at the bank"
+  goes into the name. To put a command word alone into a name, say
+  "the word" first: "the word done".
+  Every word has a big button too, in the numbered boxes on the right. A
+  second click right after the first (a shaky hand) is ignored.
+  Pressing Enter in the name box is the same as Done.
+
+  What the program heard is shown under the name box ("Heard: ..."), so if
+  something doesn't happen you can see what it understood.
+
+  Under the picture, "Just renamed" shows the last 3 new names (newest
+  first) since the program was opened; it starts empty each time. "Coming
+  up next" shows the next 3 files. Undo still works on earlier renames.
+
+CAMERA RAW PHOTOS
+  A RAW photo shows the picture the camera stored inside it (the one the
+  camera shows on its own screen), turned the way the camera was held. Its
+  camera date is used for "Date taken". When a RAW photo and a JPG of the
+  same shot share a name (IMG_0001.CR2 and IMG_0001.JPG), only the JPG is
+  shown, and both get the new name together. Canon CR3 and Fujifilm RAF
+  photos show their picture, but their camera date isn't read yet, so they
+  sort by "Date modified" (and a photo taken with the camera held upright
+  may show on its side).
+
+MUSIC
+  A song keeps its file name. What you say becomes its TITLE inside the file:
+  the title music players and Windows Explorer show. The window shows the
+  song's title, artist and album now; say the new title, then "Done".
+  "Undo" puts the old title back. Say "Sound on" to hear the song, and
+  "Sound off" to stop it. The file's "Date modified" and "Date created" stay
+  as they were. A song is never renamed along with a picture of the same
+  name. "Just renamed" shows it as: track 01.mp3:  title  ->  Morning Walk.
+
+DATES
+  Say a date the way you normally would, and it is written with numerals,
+  year first, and moved to the start of the name so the files sort in date
+  order:
+    "Uncle Bob at the lake, May tenth nineteen forty one"
+                                  -> 1941-05-10 Uncle Bob at the lake
+    "nineteen forty one, oh five, ten" ........ -> 1941-05-10
+    "June nineteen sixty six fishing trip" ...... -> 1966-06 fishing trip
+    "Christmas nineteen eighty seven" ........... -> 1987 Christmas
+  Other numbers are left as said ("Three brothers", "Highway 34"), and so
+  is a holiday with no year ("Fourth of July fireworks").
+  Say the month by name, or "oh three, twelve" for 03 12: "three twelve"
+  alone could be anything, so those words stay as said.
+  Under the picture, "Write dates as" picks another style:
+    1941-05-10   1941 05 10   1941_05_10   May 10, 1941   10 May 1941
+    05-10-1941   or As said (numerals only, nothing moved).
+  Untick "Prefix date before description" to keep the date where you said
+  it. Your choices are remembered.
+
+CHANGE A WORD IN MANY NAMES
+  Say "change zero five V one to oh three A L" (or click "Enter text to
+  change in multiple file names", under the dates). A window lists every
+  file in the folder whose name has 05V1, each ticked, with its new name
+  beside it. Click a row to untick it (or tick it again), then say "Done"
+  or click "Change them". Say "Cancel" to close it without changing
+  anything.
+  You can also say what to change, pause, then what it becomes.
+  "In quotes", "quote" and "unquote" said around the words are left out:
+  "change ABC in quotes to XYZ in quotes" changes ABC to XYZ.
+  Capitals don't matter when looking (05v1 is found too). One "Undo" puts
+  all of those names back.
+  Codes said one letter or number at a time are joined, here and in
+  names: "zero five V one" becomes 05V1, "oh three A L" becomes 03AL.
+
+GOOD TO KNOW
+  - Numbers: say "station twelve plus fifty" and the name gets 12+50.
+  - Word variations: some words come out split or misspelled (rip rap,
+    wing wall, head wall, sub-grade, deck poor). The program fixes these.
+    Click "See & Add to Word Variations" to see or add your own (they are
+    kept in Word fixes.txt): each line is
+        what it hears = how you want it spelled
+    Save the file in Notepad; the fixes are used right away.
+  - Names Windows can't use: / \ | become -, : becomes " - ", and * ? < > "
+    are left out. If the name is already taken, " (2)" is added.
+  - Phone pictures often come with partner files of the same name: a Live
+    Photo's IMG_0001.MOV and an IMG_0001.AAE. They are renamed together with
+    the picture, so they stay paired, and they aren't shown again.
+  - Undo works even after the program has been closed and opened again.
+  - Videos play over and over without sound while you name them.
+  - If nothing seems to be heard: check the microphone is plugged in and not
+    muted, then Start > Settings > Privacy & security > Microphone, and turn
+    on "Microphone access" and "Let desktop apps access your microphone".
+
+WHERE IT KEEPS THINGS
+  Settings, the Undo list and Word fixes.txt:
+    %APPDATA%\Voice Photo-Vid Renamer
+  The speech reader (about 630 MB):
+    %LOCALAPPDATA%\Voice Photo-Vid Renamer\speech
+
+WHAT IT NEEDS
+  Python 3.10 or newer (Run_VoicePhotoVidRenamer.bat offers to install it),
+  and the free add-ons PySide6, Pillow, pillow-heif, numpy, sherpa-onnx and
+  mutagen (the program offers to install them the first time).
+
+THANKS
+  The speech reader is NVIDIA's Parakeet TDT 0.6B v2 (license CC-BY-4.0,
+  https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), run by sherpa-onnx
+  (Apache 2.0, https://github.com/k2-fsa/sherpa-onnx), with the Silero pause
+  detector (MIT, https://github.com/snakers4/silero-vad). Song titles are
+  written by mutagen (GPL 2 or later, https://github.com/quodlibet/mutagen).
+
+UPDATES
+  Click "Check for updates" (top right) to open the page with the newest
+  version: https://djt1953.github.io/office-tools-and-learning-games/
+
+TO UPDATE IT
+  Unzip the new zip into the same place as this one and choose "Replace the
+  files in the destination". Your settings, Undo list and speech reader are
+  kept: they are stored elsewhere, not in this folder.
