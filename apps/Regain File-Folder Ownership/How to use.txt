@@ -1,0 +1,121 @@
+REGAIN FILE-FOLDER OWNERSHIP - HOW TO USE
+==========================================
+
+Use it when Windows says "You don't have permission" or "Access is denied" about your
+own files, when files are stuck as Read-only, or when files copied from an old computer
+or an outside drive won't open or save. It makes you the owner of your files again,
+lets you open and change them, and turns off Read-only.
+
+It needs nothing else: Windows 10 or 11 already has everything it uses. (Windows in
+"S mode", found on some low-cost laptops, only runs apps from the Microsoft Store, so
+this program can't run there.)
+
+
+WHO CAN USE IT
+--------------
+An administrator of the PC, in their own account. On most home PCs and laptops, the
+account made when the PC was first set up is an administrator. A standard account is
+told so and nothing is changed.
+
+If Windows' "Administrator protection" is turned on (Windows Security > Account
+protection), Windows gives admin rights to a separate hidden account instead of to you,
+so this program can't make you the owner. It says so. Turn that protection off for a
+while (it needs a restart), use the program, then turn it back on.
+
+
+START IT
+--------
+1. If it was installed: click "Regain File-Folder Ownership" in the Start menu or on
+   the Desktop. If not: double-click "Regain File-Folder Ownership.cmd" in its folder.
+2. Windows asks "Do you want to allow this app to make changes to your device?"
+   Click Yes.
+
+If the program came in a download, Windows may first say "Windows protected your PC".
+Click "More info", then "Run anyway". It may instead show "Open File - Security
+Warning": click Run.
+
+If it came in a zip file, right-click the zip file and click "Extract All..." first.
+Start it from the extracted folder on this PC, not from inside the zip or from a
+network drive.
+
+Only one window can be open at a time. If it says it is already open, look for the
+open window (it may be behind other windows), or in another account that is signed in.
+
+On a small screen or with large display scaling, the window has scroll bars.
+
+"Check for updates" (top right) opens the DJThomas download page in your web browser,
+which always has the newest version of every program.
+
+
+USE IT
+------
+1. Pick the folders to fix
+   Desktop, Downloads, Documents, Pictures, Music and Videos are ticked. Untick any you
+   don't want. Click "Add another folder..." for other places, such as a folder of
+   files copied from an old computer, or a folder on an outside drive.
+   Everything inside each folder is fixed too.
+
+2. Leave these alone
+   Folders with "Claude" in their name and Git projects are left alone, with
+   everything in them. Click "Leave out a folder..." to add any other folder.
+
+3. What to change
+   Keep all three ticked to make you the owner, let you open and change everything,
+   and turn off Read-only.
+
+4. Check, then fix
+   Click "Check (changes nothing)". It counts what needs fixing and changes nothing.
+   Before fixing, save your work and close your other programs, especially ones that
+   change files: Word or Excel, photo and video editors, and backup or sync programs
+   such as OneDrive, Dropbox or Google Drive.
+   Then click "Fix them". It asks before it starts. "Stop" stops partway; what was
+   already done can still be undone.
+
+5. Changed your mind?
+   "Undo the last fix" puts back every owner, permission and Read-only mark exactly
+   as they were. Click it again to undo the fix before that. A file that was deleted,
+   or replaced by a new one with the same name (some programs save that way), since
+   the fix is left as it is.
+   "Show the full list" opens, in a window of its own, a list of what was left
+   alone and anything that couldn't be done.
+
+
+WHAT IT NEVER TOUCHES
+---------------------
+- A whole drive (such as C:\), Windows, Program Files, ProgramData, the Users folder,
+  a whole user folder, or AppData (where Windows and apps keep their settings).
+- The Recycle Bin and Windows' other folders at the top of a drive, such as
+  System Volume Information.
+- Links to other places (shortcut folders) inside the folders: they are not followed.
+  (A link you pick yourself in step 1 is fixed where it leads.)
+- Files that also have a second name in another place (hard links).
+- Folders on another computer or on a network drive. Fix them on the computer that
+  has them.
+- C:\Users\Default, which Windows copies for every new account.
+- It asks before fixing a folder inside another person's account or the shared Public
+  folder: you become the owner of those files, and the others keep the access they have.
+
+
+WHERE IT KEEPS ITS LISTS
+------------------------
+Its settings, undo lists and the full list are kept in a folder that only
+administrators can change, with one folder inside it for each person who uses it:
+  C:\ProgramData\Regain File-Folder Ownership
+Undo runs with admin rights, so nobody else may change an undo list there.
+
+If it ever says that folder "isn't safe to use", someone other than an administrator
+made it or can change it. Delete that folder, then start the program again.
+C:\ProgramData is hidden: to find it, type C:\ProgramData into File Explorer's
+address bar and press Enter.
+
+
+REMOVE IT
+---------
+Settings > Apps > Installed apps > Regain File-Folder Ownership > Uninstall. (On
+Windows 10: Settings > Apps > Apps & features.) Close the program first: Uninstall
+says so if it is still open. Uninstall also deletes its lists folder,
+C:\ProgramData\Regain File-Folder Ownership, with everyone's undo lists, so do any
+Undo you want first. Installing a newer version over this one keeps the lists.
+
+If you started it from a zip instead, delete its folder. Then delete
+C:\ProgramData\Regain File-Folder Ownership too, if you won't need to undo anything.
