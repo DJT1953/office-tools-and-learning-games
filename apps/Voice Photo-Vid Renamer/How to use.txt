@@ -42,7 +42,11 @@ RENAME YOUR FILES
     Back ..................... go back one
     Scratch that ............. take back the last piece you said
     Clear .................... empty the name box (Scratch that brings it back)
-    Undo ..................... put the last new name back to the old one
+    Undo ..................... put the last new name back to the old one. It
+                               is finished at once: the old name (or a
+                               song's old title) then shows in the name box.
+                               Say a new name to replace it, or say Next to
+                               go on.
     Sound on / Sound off ..... hear a video's or song's sound. While it plays,
                                only "Sound off" and "Quit" are listened for, so
                                its own words aren't typed into the name.

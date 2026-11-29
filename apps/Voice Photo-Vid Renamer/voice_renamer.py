@@ -43,7 +43,7 @@ import time
 import traceback
 
 TITLE = "Voice Photo-Vid Renamer"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 # The "Check for updates" button opens this page, which has the newest version of every program.
 UPDATES_PAGE = "https://djt1953.github.io/office-tools-and-learning-games/"
 CLICK_BOUNCE_S = 0.4            # a second click this soon after the last one is a shaky hand
@@ -653,6 +653,7 @@ class MainWindow(QMainWindow):
         self.files: list[str] = []
         self.index = -1
         self.before_pieces: list[str] = []   # the name box before each piece, for Scratch that
+        self.box_shows_current = False       # the box holds the name Undo put back
         self.sound_playing = False
         self.last_click = 0.0
         self.change_dialog: ChangeDialog | None = None
@@ -817,6 +818,8 @@ class MainWindow(QMainWindow):
                                     "border: 2px solid #444; padding: 6px; }")
         self.name_box.setAccessibleName("New name")
         self.name_box.returnPressed.connect(self.done)
+        # Typing changes the box itself, so it no longer just shows the name Undo put back.
+        self.name_box.textEdited.connect(lambda _text: setattr(self, "box_shows_current", False))
         self.heard = QLabel("Heard: nothing yet")
         self.heard.setFont(font(1.0))
         self.heard.setWordWrap(True)
@@ -1065,7 +1068,12 @@ class MainWindow(QMainWindow):
             self.say("Pick the first file first: click 1. Pick a file...", problem=True)
             return
         self.before_pieces.append(self.name_box.text())
-        self.name_box.setText(self._with_dates(vw.join_pieces(self.name_box.text(), piece)))
+        if self.box_shows_current:      # the name put back by Undo: a new name replaces it
+            self.box_shows_current = False
+            text = piece
+        else:
+            text = vw.join_pieces(self.name_box.text(), piece)
+        self.name_box.setText(self._with_dates(text))
         self.name_box.setCursorPosition(len(self.name_box.text()))
         self.say("Say more, or pause and say Done. (Scratch that takes the last piece back.)")
 
@@ -1167,6 +1175,7 @@ class MainWindow(QMainWindow):
         self.sound_off(quietly=True)
         path = self.files[self.index]
         self.name_box.clear()
+        self.box_shows_current = False
         self.before_pieces.clear()
         self.caption.setText(short(path))
         music = vf.is_music(path)       # a song keeps its name; what is said is its title
@@ -1312,7 +1321,7 @@ class MainWindow(QMainWindow):
         if not self._need_file():
             return
         name = self.name_box.text().strip()
-        if name:            # never throw away a name that was said
+        if name and name != self._current_name():   # never throw away a name that was said
             # Short: a third line would push the buttons down under a shaky hand.
             self.say("There's a name in the box. Say Done to save it, or Clear, then Skip.",
                      problem=True)
@@ -1320,11 +1329,28 @@ class MainWindow(QMainWindow):
         self._next(f"Skipped {short(self.files[self.index])}.")
 
     def next_one(self) -> None:
-        """Next: with a name in the box it renames, like Done; with none it goes on."""
-        if self.name_box.text().strip():
+        """Next: with a new name in the box it renames, like Done; else it goes on."""
+        name = self.name_box.text().strip()
+        if name and name != self._current_name():
             self.done()
         else:
             self.skip()
+
+    def _current_name(self) -> str:
+        """The file's name as it is now, without its ending; a song's title."""
+        if self.index < 0:
+            return ""
+        path = self.files[self.index]
+        if vf.is_music(path):
+            return vm.song_title(path) or ""
+        return os.path.splitext(os.path.basename(path))[0]
+
+    def _show_name_in_box(self, name: str) -> None:
+        """After Undo: the name (or title) as it is again, in the box, so it is plain the
+        Undo finished. A name said or typed next replaces it instead of adding to it."""
+        self.name_box.setText(name)
+        self.name_box.selectAll()               # typing replaces it
+        self.box_shows_current = True
 
     def back(self) -> None:
         if not self._need_file():
@@ -1347,6 +1373,7 @@ class MainWindow(QMainWindow):
             self.say("There is nothing to take back.", problem=True)
             return
         self.name_box.setText(self.before_pieces.pop())
+        self.box_shows_current = self.name_box.text().strip() == self._current_name()
         self.say("Took the last piece back.")
 
     def undo(self) -> None:
@@ -1375,27 +1402,31 @@ class MainWindow(QMainWindow):
         lead = back[0][1] if back else ""
         if len(changed) > 1:            # a many-names change: stay where we were
             self.go(self.index if self.index >= 0 else changed[0],
-                    f"Put back the old names of {len(changed)} files.")
+                    f"Undo finished: {len(changed)} files have their old names back.")
         elif changed:
             target = changed[0]
-            self.go(target, f"Put back the old name: {short(self.files[target])}.")
+            self.go(target, "Undo finished. The old name is back, shown in the box.")
+            self._show_name_in_box(self._current_name())
         else:
             if self.index >= 0:
                 self.show_current()
-            self.say(f"Put back the old name: {short(lead)} (in {os.path.dirname(lead)}).")
+            self.say(f"Undo finished: {short(lead)} has its old name back "
+                     f"(in {os.path.dirname(lead)}).")
             self._refresh_lists()
 
     def _title_put_back(self, title: dict) -> None:
         old = title["old"]
-        said = (f"Put back the old title: “{old}”." if old
-                else "Took the title out again (it had none before).")
+        said = ("Undo finished. The old title is back, shown in the box." if old
+                else "Undo finished. The song has no title again, as before.")
         song = [i for i, path in enumerate(self.files) if vf.same_file(path, title["path"])]
         if song:
             self.go(song[0], said)
+            if old:
+                self._show_name_in_box(old)
             return
         if self.index >= 0:
             self.show_current()
-        self.say(f"{said} ({short(title['path'])})")
+        self.say(f"Undo finished: {short(title['path'])} has its old title back.")
         self._refresh_lists()
 
     def toggle_sound(self) -> None:
