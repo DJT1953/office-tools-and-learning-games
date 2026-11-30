@@ -29,6 +29,11 @@ under their own licenses (public domain, CC0, CC BY or CC BY-SA), listed in
 docs/games/carol-match-photos/CREDITS.md and in the game's Photo credits.
 This license does not cover them or limit what their licenses allow.
 
+The lettering (fonts) the learning games use, in docs/games/fonts, comes from
+Google Fonts and stays under the SIL Open Font License, version 1.1, included
+there as the "OFL - ..." files. This license does not cover the fonts or limit
+what their license allows.
+
 NO WARRANTY. This work is provided "as is", without warranty of any kind. You
 use it at your own risk. Keep backups of your files. Check any figures against
 your contract and the agency's current requirements before relying on them. The
