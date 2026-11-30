@@ -1,7 +1,7 @@
 @echo off
-rem Starts Cross-Folder Compare.
+rem Starts Cross Folder Compare - Backup Restore.
 cd /d "%~dp0"
-call :need_python "Cross-Folder Compare"
+call :need_python "Cross Folder Compare - Backup Restore"
 if errorlevel 1 exit /b 1
 start "" pyw Cross_Folder_Compare.py
 exit /b
