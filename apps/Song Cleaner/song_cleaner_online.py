@@ -31,6 +31,7 @@ KEY_PAGE = "https://acoustid.org/new-application"
 MIN_SCORE = 0.8
 PER_SECOND = 3                              # AcoustID's stated limit
 WAITS = (2, 4, 8)                           # seconds to wait before trying again
+UNKNOWN_CERTIFICATE = 20                    # OpenSSL's number for it
 
 
 class OnlineError(SongError):
@@ -61,7 +62,28 @@ def fpcalc_path():
     return None
 
 
-def fetch_fpcalc(opener=urllib.request.urlopen):
+def open_url(request, timeout):
+    """urllib's urlopen, made to work on a new Windows too. Windows fetches a website's
+    certificate the first time one of its own programs visits, and Python doesn't make it do
+    that. So when the certificate is unknown, Windows' curl visits, and Python reads the list
+    again. A site that still can't be trusted is refused, as before."""
+    try:
+        return urllib.request.urlopen(request, timeout=timeout)
+    except urllib.error.URLError as error:
+        if getattr(error.reason, "verify_code", None) != UNKNOWN_CERTIFICATE:
+            raise
+    address = request if isinstance(request, str) else request.full_url
+    curl = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "curl.exe")
+    try:
+        subprocess.run([curl, "-q", "-sIL", "-m", "10", "-o", "NUL", address.split("?")[0]],
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError:                         # an old Windows 10 without curl
+        pass
+    urllib.request.install_opener(urllib.request.build_opener())
+    return urllib.request.urlopen(request, timeout=timeout)
+
+
+def fetch_fpcalc(opener=open_url):
     """Download fpcalc from the Chromaprint project's own release page. Returns its path."""
     try:
         with opener(FPCALC_URL, timeout=60) as reply:
@@ -135,7 +157,7 @@ def parse_reply(data):
 class Lookup:
     """Asks AcoustID about songs, never faster than it allows."""
 
-    def __init__(self, key, opener=urllib.request.urlopen, sleep=time.sleep, clock=time.monotonic,
+    def __init__(self, key, opener=open_url, sleep=time.sleep, clock=time.monotonic,
                  fingerprinter=chromaprint):
         self.key = (key or "").strip()
         self.opener, self.sleep, self.clock = opener, sleep, clock

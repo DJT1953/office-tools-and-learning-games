@@ -120,13 +120,15 @@ def shortcut_command(folder):
             f"(Join-Path $desk '{SHORTCUT}')); "
             f"$s.TargetPath = '{target}'; $s.WorkingDirectory = '{start_in}'; "
             "$s.WindowStyle = 7; $s.Description = 'Song Cleaner'; $s.Save(); "
-            f"Join-Path $desk '{SHORTCUT}'")
+            # The path as UTF-8 bytes: PowerShell's own output depends on the window's code page
+            f"$path = [Text.Encoding]::UTF8.GetBytes((Join-Path $desk '{SHORTCUT}')); "
+            "[Console]::OpenStandardOutput().Write($path, 0, $path.Length)")
 
 
 def make_shortcut(folder, run=subprocess.run):
     """Returns the shortcut's path, or "" if it could not be made."""
     result = run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
-                  shortcut_command(folder)], capture_output=True, text=True)
+                  shortcut_command(folder)], capture_output=True, encoding="utf-8", errors="replace")
     return result.stdout.strip() if result.returncode == 0 else ""
 
 

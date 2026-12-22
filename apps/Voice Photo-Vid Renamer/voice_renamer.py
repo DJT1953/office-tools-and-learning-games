@@ -43,7 +43,7 @@ import time
 import traceback
 
 TITLE = "Voice Photo-Vid Renamer"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 # The "Check for updates" button opens this page, which has the newest version of every program.
 UPDATES_PAGE = "https://djt1953.github.io/office-tools-and-learning-games/"
 CLICK_BOUNCE_S = 0.4            # a second click this soon after the last one is a shaky hand

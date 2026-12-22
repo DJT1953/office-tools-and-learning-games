@@ -17,9 +17,11 @@ need only Pillow, so Photos to Word can use them without the reader.
 
 from __future__ import annotations
 
+import ctypes
 import logging
 import os
 import shutil
+import site
 import sys
 from dataclasses import dataclass
 
@@ -32,6 +34,7 @@ from PIL import Image, ImageFilter, ImageOps
 LONGEST = 2400          # pictures are shrunk to this before reading; writing stays readable
 MIN_CONFIDENCE = 0.5    # readings below this are mostly noise
 UPSIDE_DOWN_MARGIN = 0.15   # how much better an upside-down reading must be to be believed
+CPP_FILES = ("msvcp140.dll", "msvcp140_1.dll")      # Microsoft's, needed by onnxruntime
 STACKED = 0.75          # trust in two lines read as one ("Easter Sunday" / "1966")
 
 
@@ -46,6 +49,22 @@ class Piece:
     quad: tuple = ()            # its four corners in the picture (top-left, top-right, bottom-right,
                                 # bottom-left as the reader found them), for a tilted line
     height: float = 0.0         # the line's own height across it, in the picture's pixels
+
+
+def load_cpp_file():
+    """Load Microsoft's C++ files, so onnxruntime finds them wherever pip's msvc-runtime
+    put them: beside Python, or in the user's own Python folder, where Windows doesn't look
+    by itself. False if this PC has none (then onnxruntime can't start)."""
+    if os.name != "nt":
+        return True
+    for folder in ("", sys.prefix, site.getuserbase()):
+        try:
+            for name in CPP_FILES:
+                ctypes.WinDLL(os.path.join(folder, name))
+            return True
+        except OSError:
+            pass
+    return False
 
 
 # ------------------------------------------------------------------ Tesseract
@@ -257,6 +276,7 @@ class Reader:
 
     def _engines(self):
         if self._finder is None:
+            load_cpp_file()
             from rapidocr import LangRec, ModelType, OCRVersion, RapidOCR
             quiet_rapidocr()
             v5 = {"Det.ocr_version": OCRVersion.PPOCRV5, "Det.model_type": ModelType.MOBILE,

@@ -37,6 +37,7 @@ install them):
     3. pillow-heif for iPhone .heic photos (optional; the Setup leaves it out).
 """
 
+import ctypes
 import importlib.util
 import os
 import queue
@@ -61,6 +62,10 @@ UPDATES_PAGE = "https://djt1953.github.io/office-tools-and-learning-games/"
 REQUIRED = {"PIL": "pillow", "pytesseract": "pytesseract", "docx": "python-docx"}
 # The handwriting reader: offered too, but the program works without it.
 HANDWRITING = {"rapidocr": "rapidocr>=3.10,<4", "onnxruntime": "onnxruntime"}
+# The Pythons the reader installs on (its parts have no copy for 3.15 yet). Run_PhotoText.bat
+# keeps to the same range.
+PYTHONS = ((3, 10), (3, 14))
+CPP_FILES = ("msvcp140.dll", "msvcp140_1.dll")      # Microsoft's, needed by onnxruntime
 READER_DATA = ("ch_PP-OCRv5_det_mobile.onnx", "en_PP-OCRv5_rec_mobile.onnx", "PP-OCRv6_rec_small.onnx")
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROGRESS_SEEN = True          # tests set this False so no window flashes on the screen
@@ -88,6 +93,35 @@ def show_crash(kind, value, tb):
     print(text)
     dialog_root()
     messagebox.showerror("Photos to Word", "Something went wrong:\n\n" + text[-1500:])
+
+
+def python_problem(version=None):
+    """Why this Python can't get the text reader, in words for the user, or "" when it can."""
+    version = tuple(version or sys.version_info[:2])
+    oldest, newest = PYTHONS
+    if oldest <= version <= newest:
+        return ""
+    return (f"This copy of Python ({'.'.join(map(str, version))}) is "
+            f"{'too old' if version < oldest else 'too new'} for the text reader, which "
+            f"installs on Python {oldest[0]}.{oldest[1]} to {newest[0]}.{newest[1]}."
+            "\n\nPlease start Photos to Word by double-clicking Run_PhotoText.bat. It uses "
+            "Python 3.14, and adds it if this PC doesn't have it.")
+
+
+def cpp_file_missing():
+    """Whether this PC lacks Microsoft's C++ files, which onnxruntime can't start without
+    and a new PC may not have. pip's msvc-runtime puts them beside Python, or in the user's
+    own Python folder when it can't write there."""
+    if os.name != "nt":
+        return False
+    for folder in ("", sys.prefix, site.getuserbase()):
+        try:
+            for name in CPP_FILES:
+                ctypes.WinDLL(os.path.join(folder, name))
+            return False
+        except OSError:
+            pass
+    return True
 
 
 def console_python(executable=None):
@@ -125,8 +159,17 @@ def install_missing():
                if importlib.util.find_spec(module) is None]
     handwriting = [pip for module, pip in HANDWRITING.items()
                    if importlib.util.find_spec(module) is None]
+    if cpp_file_missing():
+        handwriting.append("msvc-runtime")
     if not missing and not handwriting and not reader_data_missing():
         return
+    # Without Tesseract the reader is the only way to read anything, so it is always offered
+    needed = not tesseract_on_pc()
+    problem = python_problem() if handwriting else ""
+    if problem and needed:
+        dialog_root()
+        messagebox.showerror("Photos to Word", problem)
+        sys.exit()
     python = console_python()
     if missing:
         root = dialog_root()
@@ -145,16 +188,16 @@ def install_missing():
                                + ". Check the internet connection and try again.")
         subprocess.run([python, "-m", "pip", "install", "pillow-heif"],   # optional
                        creationflags=subprocess.CREATE_NEW_CONSOLE)
-    # Without Tesseract the reader is the only way to read anything, so it is always offered
-    needed = not tesseract_on_pc()
-    if (handwriting or reader_data_missing()) and (needed or not os.path.exists(DECLINED)):
+    if not problem and (handwriting or reader_data_missing()) and (needed or not os.path.exists(DECLINED)):
         root = dialog_root()
+        only_cpp = handwriting == ["msvc-runtime"] and not reader_data_missing()
+        size = "about 2 MB" if only_cpp else "about 120 MB"
         if needed:
             question = ("Photos to Word needs its text reader, a free one that works on this computer "
-                        "and reads print and handwriting (about 120 MB to download, once).\n\nAdd it now?")
+                        f"and reads print and handwriting ({size} to download, once).\n\nAdd it now?")
         else:
             question = ("Photos to Word can also read handwriting, with a free reader that works on this "
-                        "computer (about 120 MB to download, once).\n\nAdd it now? Without it, printed "
+                        f"computer ({size} to download, once).\n\nAdd it now? Without it, printed "
                         "words are still read. (If you say No, this isn't asked again.)")
         wanted = messagebox.askyesno("Photos to Word", question)
         root.destroy()

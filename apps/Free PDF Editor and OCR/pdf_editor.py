@@ -37,7 +37,7 @@ import subprocess
 import traceback
 
 TITLE = "Free PDF Editor and OCR"
-VERSION = "1.0.0"
+VERSION = "1.0.1"      # the Setup's AppVersion must match (test_the_version_matches_the_setup)
 # The "Check for updates" button opens this page, which has the newest version of every program.
 UPDATES_PAGE = "https://djt1953.github.io/office-tools-and-learning-games/"
 
@@ -82,6 +82,25 @@ NEEDS = {
 }
 
 
+# The Pythons every add-on above installs on: ONNX Runtime and pyclipper (which RapidOCR needs)
+# have no copy for 3.15 yet, and PyMuPDF and ONNX Runtime none for 3.10. Run_PdfEditor.bat
+# keeps to the same range.
+PYTHONS = ((3, 11), (3, 14))
+
+
+def python_problem(version=None):
+    """Why this Python can't get the add-ons, in words for the user, or "" when it can."""
+    version = tuple(version or sys.version_info[:2])
+    oldest, newest = PYTHONS
+    if oldest <= version <= newest:
+        return ""
+    return (f"This copy of Python ({'.'.join(map(str, version))}) is "
+            f"{'too old' if version < oldest else 'too new'} for some of the parts {TITLE} "
+            f"needs: they install on Python {oldest[0]}.{oldest[1]} to {newest[0]}.{newest[1]}."
+            f"\n\nPlease start it by double-clicking Run_PdfEditor.bat. It uses Python 3.14, the "
+            f"version {TITLE} is tested with, and adds it if this PC doesn't have it.")
+
+
 def has_module(name):
     try:
         return importlib.util.find_spec(name) is not None
@@ -98,6 +117,10 @@ def install_missing(needs=NEEDS):
     missing = [need for module, need in needs.items() if not has_module(module)]
     if not missing:
         return
+    problem = python_problem()
+    if problem:                 # pip would fail partway through a long download
+        tk_message("showerror", problem)
+        sys.exit()
     names = "\n".join(f"  - {what}" for _, what, _ in missing)
     size = sum(mb for *_, mb in missing)
     if not tk_message("askyesno",

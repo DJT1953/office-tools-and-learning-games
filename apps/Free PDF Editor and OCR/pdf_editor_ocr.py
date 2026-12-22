@@ -207,6 +207,11 @@ from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 
+# PyMuPDF and ONNX Runtime need Microsoft's C++ files, which a new PC may not have.
+# PySide6 brings a copy, and they find it once PySide6 is loaded. In the window it is;
+# the reader process starts with this module and has only this line.
+import PySide6.QtCore  # noqa: F401  (must stay above pymupdf)
+
 import cv2
 import numpy as np
 import pymupdf

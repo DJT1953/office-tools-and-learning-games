@@ -36,6 +36,7 @@ JAVA_INDEX_URL = ("https://api.adoptium.net/v3/assets/latest/17/hotspot"
                   "?architecture=x64&image_type=jre&os=windows")
 DOWNLOAD_MB = 300
 AGENT = {"User-Agent": "Proofreader"}
+UNKNOWN_CERTIFICATE = 20                # OpenSSL's number for it
 
 
 def computer_memory_gb():
@@ -95,10 +96,31 @@ def installed(folder=None):
 
 
 # ---------------------------------------------------------------- one-time download
+def open_url(request, timeout):
+    """urllib's urlopen, made to work on a new Windows too. Windows fetches a website's
+    certificate the first time one of its own programs visits, and Python doesn't make it do
+    that. So when the certificate is unknown, Windows' curl visits, and Python reads the list
+    again. A site that still can't be trusted is refused, as before."""
+    try:
+        return urllib.request.urlopen(request, timeout=timeout)
+    except urllib.error.URLError as error:
+        if getattr(error.reason, "verify_code", None) != UNKNOWN_CERTIFICATE:
+            raise
+    address = request if isinstance(request, str) else request.full_url
+    curl = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "curl.exe")
+    try:
+        subprocess.run([curl, "-q", "-sIL", "-m", "10", "-o", "NUL", address.split("?")[0]],
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError:                         # an old Windows 10 without curl
+        pass
+    urllib.request.install_opener(urllib.request.build_opener())
+    return urllib.request.urlopen(request, timeout=timeout)
+
+
 def _download(url, target, progress, label, done_before, total):
     request = urllib.request.Request(url, headers=AGENT)
     digest = hashlib.sha256()
-    with urllib.request.urlopen(request, timeout=60) as response, open(target, "wb") as out:
+    with open_url(request, timeout=60) as response, open(target, "wb") as out:
         done = 0
         while True:
             block = response.read(1 << 18)
@@ -142,8 +164,7 @@ def _install(progress, folder):
     total = DOWNLOAD_MB * 1024 * 1024
     done = 0
     if not find_java(folder):
-        with urllib.request.urlopen(urllib.request.Request(JAVA_INDEX_URL, headers=AGENT),
-                                    timeout=60) as response:
+        with open_url(urllib.request.Request(JAVA_INDEX_URL, headers=AGENT), timeout=60) as response:
             package = json.load(response)[0]["binary"]["package"]
         archive = os.path.join(folder, "jre.zip")
         digest, size = _download(package["link"], archive, progress, "Downloading Java", done, total)

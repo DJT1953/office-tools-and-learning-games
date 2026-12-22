@@ -62,9 +62,9 @@ FOR GOOD RESULTS
 
 WHAT IT NEEDS
   1. Windows 10 or 11.
-  2. Python 3.10 or newer (tested with 3.14). If this PC doesn't have it,
-     Run_PhotoStitcher.bat offers to install it for you; or get it yourself from
-     https://www.python.org/downloads/windows/
+  2. Python 3.10 or newer (tested with 3.14 and 3.15). If this PC doesn't have
+     it, Run_PhotoStitcher.bat offers to install it for you; or get it yourself
+     from https://www.python.org/downloads/windows/
   3. These free add-ons. On first start Photo Stitcher offers to download and
      install them (about 72 MB, once; needs an internet connection):
        OpenCV ....... https://pypi.org/project/opencv-python-headless/

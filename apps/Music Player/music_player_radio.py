@@ -17,6 +17,7 @@ its own:
 import _socket
 import http.client
 import json
+import os
 import random
 import re
 import socket
@@ -35,7 +36,29 @@ DIRECTORY_FALLBACK = ("de1.api.radio-browser.info", "de2.api.radio-browser.info"
 TIMEOUT = 12
 BUFFER_MINUTES = 60
 CHUNK = 8192
+UNKNOWN_CERTIFICATE = 20              # OpenSSL's number for it
 RECONNECT_WAITS = (1, 3, 6, 10, 15)   # seconds between tries after a station drops out
+
+
+def open_url(request, timeout):
+    """urllib's urlopen, made to work on a new Windows too. Windows fetches a website's
+    certificate the first time one of its own programs visits, and Python doesn't make it do
+    that. So when the certificate is unknown, Windows' curl visits, and Python reads the list
+    again. A site that still can't be trusted is refused, as before."""
+    try:
+        return urllib.request.urlopen(request, timeout=timeout)
+    except urllib.error.URLError as error:
+        if getattr(error.reason, "verify_code", None) != UNKNOWN_CERTIFICATE:
+            raise
+    address = request if isinstance(request, str) else request.full_url
+    curl = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "curl.exe")
+    try:
+        subprocess.run([curl, "-q", "-sIL", "-m", "10", "-o", "NUL", address.split("?")[0]],
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError:                         # an old Windows 10 without curl
+        pass
+    urllib.request.install_opener(urllib.request.build_opener())
+    return urllib.request.urlopen(request, timeout=timeout)
 
 
 # ------------------------------------------------------------------ stations
@@ -108,7 +131,7 @@ class RadioDirectory:
     asked for first and the next one is tried if one fails."""
 
     def __init__(self, opener=None):
-        self.opener = opener or urllib.request.urlopen
+        self.opener = opener or open_url
         self.servers = None
 
     def _servers(self):
@@ -393,7 +416,7 @@ class RadioRecorder:
         self.buffer = buffer
         self.on_event = on_event
         self.ffmpeg = ffmpeg or ffmpeg_path()
-        self.opener = opener or urllib.request.urlopen
+        self.opener = opener or open_url
         self.stopping = threading.Event()
         self.process = None
         self.response = None

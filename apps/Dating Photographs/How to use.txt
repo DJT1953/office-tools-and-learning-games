@@ -105,9 +105,11 @@ FOR GOOD RESULTS
 
 WHAT IT NEEDS
   1. Windows 10 or 11.
-  2. Python 3.10 or newer (tested with 3.14). If this PC doesn't have it,
-     Run_DatingPhotos.bat offers to install it for you; or get it yourself from
-     https://www.python.org/downloads/windows/
+  2. Python 3.10 to 3.14 (tested with 3.14). Python 3.15 is too new for now:
+     the handwriting reader has no copy for it yet. Run_DatingPhotos.bat picks a
+     Python that fits. If this PC has only a newer or older one, it adds 3.14
+     beside it; if it has none, it offers to install it; or get it yourself
+     from https://www.python.org/downloads/windows/
   3. These free add-ons. On first start Dating Photographs offers to download
      and install them, with the handwriting reader's data (about 120 MB, once;
      needs an internet connection):
@@ -115,6 +117,8 @@ WHAT IT NEEDS
        RapidOCR ..... https://pypi.org/project/rapidocr/ (reads handwriting)
        onnxruntime .. https://pypi.org/project/onnxruntime/
        pytesseract .. https://pypi.org/project/pytesseract/
+       msvc-runtime . https://pypi.org/project/msvc-runtime/ (Microsoft's C++
+                      files; only if this PC doesn't have them already)
   4. Optional: Tesseract OCR, which helps with printed words:
        https://github.com/UB-Mannheim/tesseract/wiki
   The Setup version (Dating Photographs Setup.exe) has everything inside it

@@ -24,6 +24,8 @@ import urllib.request
 import webbrowser
 from dataclasses import dataclass
 
+from music_player_radio import open_url
+
 USER_AGENT = "MusicPlayer/1.0"
 TIMEOUT = 10
 KINDS = ("playlist", "album", "track", "artist", "show", "episode")
@@ -91,7 +93,7 @@ def resolve_link(text, opener=None):
     if not short:
         return None
     try:
-        with _open(short.group(0), opener or urllib.request.urlopen) as response:
+        with _open(short.group(0), opener or open_url) as response:
             found = parse_link(response.geturl())
             if not found:
                 found = parse_link(response.read(200000).decode("utf-8", "replace"))
@@ -105,7 +107,7 @@ def look_up_name(link, opener=None):
     None if it can't be reached."""
     url = "https://open.spotify.com/oembed?url=" + urllib.parse.quote(link.web_url, safe="")
     try:
-        with _open(url, opener or urllib.request.urlopen) as response:
+        with _open(url, opener or open_url) as response:
             data = json.loads(response.read().decode("utf-8"))
     except Exception:
         return None

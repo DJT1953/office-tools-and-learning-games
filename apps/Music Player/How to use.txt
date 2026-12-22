@@ -29,7 +29,7 @@ START IT
 WHAT IT NEEDS
   1. Windows 10 or 11.
 
-  2. Python 3.10 or newer (tested with Python 3.14). It is free. If this
+  2. Python 3.10 or newer (tested with 3.14 and 3.15). It is free. If this
      PC doesn't have it, Run_MusicPlayer.bat offers to install it for you;
      or get it yourself from https://www.python.org/downloads/windows/
      The player starts with Python's "pyw" command, which the python.org

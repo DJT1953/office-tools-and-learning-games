@@ -19,6 +19,7 @@ import hashlib
 import os
 import queue
 import shutil
+import subprocess
 import sys
 import tarfile
 import threading
@@ -42,6 +43,7 @@ DOWNLOADS = [
      "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6", 643854, False),
 ]
 DOWNLOAD_MB = round(sum(size for _, _, size, _ in DOWNLOADS) / 1_000_000)
+UNKNOWN_CERTIFICATE = 20                # OpenSSL's number for it
 ROOM_NEEDED = 1_300_000_000             # the download and its unpacked files, side by side
 
 PAUSE_SECONDS = 0.8                     # a pause this long ends a piece
@@ -105,12 +107,33 @@ def model_folder() -> str | None:
 Progress = Callable[[str, int, int], bool]     # (what, done, total) -> keep going?
 
 
+def open_url(request: urllib.request.Request | str, timeout: float):
+    """urllib's urlopen, made to work on a new Windows too. Windows fetches a website's
+    certificate the first time one of its own programs visits, and Python doesn't make it do
+    that. So when the certificate is unknown, Windows' curl visits, and Python reads the list
+    again. A site that still can't be trusted is refused, as before."""
+    try:
+        return urllib.request.urlopen(request, timeout=timeout)
+    except urllib.error.URLError as error:
+        if getattr(error.reason, "verify_code", None) != UNKNOWN_CERTIFICATE:
+            raise
+    address = request if isinstance(request, str) else request.full_url
+    curl = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "curl.exe")
+    try:
+        subprocess.run([curl, "-q", "-sIL", "-m", "10", "-o", "NUL", address.split("?")[0]],
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError:                         # an old Windows 10 without curl
+        pass
+    urllib.request.install_opener(urllib.request.build_opener())
+    return urllib.request.urlopen(request, timeout=timeout)
+
+
 def _fetch(url: str, part: str, digest: str, size: int, progress: Progress) -> None:
     request = urllib.request.Request(url, headers={"User-Agent": "Voice-Photo-Vid-Renamer/1.0"})
     checker = hashlib.sha256()
     done = 0
     try:
-        with urllib.request.urlopen(request, timeout=30) as response, open(part, "wb") as f:
+        with open_url(request, timeout=30) as response, open(part, "wb") as f:
             total = int(response.headers.get("Content-Length") or size)
             while True:
                 chunk = response.read(1 << 20)

@@ -24,18 +24,16 @@ where winget >nul 2>nul
 if errorlevel 1 goto no_winget
 choice /c YN /m "  Install Python now (free, from python.org through Windows' own installer)"
 if errorlevel 2 goto declined
-winget install --id Python.PythonInstallManager -e --source winget
-if errorlevel 1 goto python_failed
+rem && and ||: winget's and py's failures are negative numbers, which "if errorlevel 1" misses.
+winget install --id Python.PythonInstallManager -e --source winget || goto python_failed
 where py >nul 2>nul
 if errorlevel 1 goto reopen
 
 :have_py
-py -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>nul
-if not errorlevel 1 goto run_setup
+py -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>nul && goto run_setup
 echo  Adding a current version of Python...
 py install 3.14
-py -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>nul
-if errorlevel 1 goto old_python
+py -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>nul || goto old_python
 
 :run_setup
 py proofreader_setup.py

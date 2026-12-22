@@ -195,9 +195,12 @@ WHERE IT KEEPS THINGS
 
 
 WHAT IT NEEDS
-  Windows 10 or 11, and Python 3.10 or newer (free; tested with 3.14):
+  Windows 10 or 11, and Python 3.11 to 3.14 (free; tested with 3.14):
     https://www.python.org/downloads/windows/
-  If the PC has none, Run_PdfEditor.bat offers to install it.
+  Python 3.15 is too new for now: ONNX Runtime has no copy for it yet.
+  Run_PdfEditor.bat picks a Python that fits. If the PC has only a newer
+  or older one, it adds Python 3.14 beside it; if it has none, it offers
+  to install it.
   The first time it starts, the program offers to download and install the
   free parts it uses, about 280 MB:
     PyMuPDF, which opens and saves PDFs   https://pypi.org/project/PyMuPDF/

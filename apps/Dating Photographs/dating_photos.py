@@ -45,6 +45,11 @@ NEEDS = {   # module: (pip name, what it's for, size in MB)
     "onnxruntime": ("onnxruntime", "onnxruntime (runs the handwriting reader)", 15),
     "pytesseract": ("pytesseract", "pytesseract (reads printed words with Tesseract)", 1),
 }
+# The Pythons the handwriting reader installs on (its parts have no copy for 3.15 yet). Run_DatingPhotos.bat
+# keeps to the same range.
+PYTHONS = ((3, 10), (3, 14))
+CPP_FILES = ("msvcp140.dll", "msvcp140_1.dll")      # Microsoft's, needed by onnxruntime
+CPP_NEED = ("msvc-runtime", "Microsoft's C++ files (onnxruntime runs on them)", 2)
 READER_DATA = ("ch_PP-OCRv5_det_mobile.onnx", "en_PP-OCRv5_rec_mobile.onnx", "PP-OCRv6_rec_small.onnx")
 SETTINGS = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), TITLE, "settings.json")
 TICKED, UNTICKED = "\u2611", "\u2610"
@@ -67,6 +72,35 @@ def show_crash(kind, value, tb):
 
 def has_module(name):
     return importlib.util.find_spec(name) is not None
+
+
+def python_problem(version=None):
+    """Why this Python can't get the handwriting reader, in words for the user, or "" when it can."""
+    version = tuple(version or sys.version_info[:2])
+    oldest, newest = PYTHONS
+    if oldest <= version <= newest:
+        return ""
+    return (f"This copy of Python ({'.'.join(map(str, version))}) is "
+            f"{'too old' if version < oldest else 'too new'} for the handwriting reader, which "
+            f"installs on Python {oldest[0]}.{oldest[1]} to {newest[0]}.{newest[1]}."
+            "\n\nPlease start Dating Photographs by double-clicking Run_DatingPhotos.bat. It uses "
+            "Python 3.14, and adds it if this PC doesn't have it.")
+
+
+def cpp_file_missing():
+    """Whether this PC lacks Microsoft's C++ files, which onnxruntime can't start without
+    and a new PC may not have. pip's msvc-runtime puts them beside Python, or in the user's
+    own Python folder when it can't write there."""
+    if os.name != "nt":
+        return False
+    for folder in ("", sys.prefix, site.getuserbase()):
+        try:
+            for name in CPP_FILES:
+                ctypes.WinDLL(os.path.join(folder, name))
+            return False
+        except OSError:
+            pass
+    return True
 
 
 def console_python(executable=None):
@@ -95,15 +129,21 @@ def install_missing():
     if getattr(sys, "frozen", False):
         return
     missing = [need for module, need in NEEDS.items() if not has_module(module)]
-    data = bool(missing) or bool(reader_data_missing())
+    if cpp_file_missing():
+        missing.append(CPP_NEED)
+    data = bool(reader_data_missing())
     if not missing and not data:
         return
     root = tk.Tk()
     root.withdraw()
+    problem = python_problem() if missing else ""
+    if problem:                 # pip would fail partway through a long download
+        messagebox.showerror(TITLE, problem)
+        sys.exit()
     names = " and ".join(what for _, what, _ in missing)
-    size = sum(mb for *_, mb in missing) + 35
-    words = (f"Dating Photographs still needs {names}, and the handwriting reader's data"
-             if missing else "Dating Photographs still needs the handwriting reader's data")
+    size = sum(mb for *_, mb in missing) + (35 if data else 0)
+    words = "Dating Photographs still needs " + ", and ".join(
+        part for part in (names, "the handwriting reader's data" if data else "") if part)
     if not messagebox.askyesno(TITLE, f"{words}.\n\nDownload and install now? This only happens once. "
                                f"It is about {size} MB; a window shows the progress."):
         sys.exit()
