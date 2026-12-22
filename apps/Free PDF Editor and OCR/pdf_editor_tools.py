@@ -1513,7 +1513,7 @@ class FormTool(TypingTool):
             spot = self.view.rect_to_view(pno, one.rect).bottomLeft().toPoint()
             self.menu.popup(self.view.viewport().mapToGlobal(spot))
         elif one.kind == "signature":
-            self.desk.tell("This box is for a signature. Press [Mark up], [Signature] to put yours here.")
+            self.desk.tell("This box is for a signature. Press [Edit], [Signature] to put yours here.")
         else:
             shown = self._shown(pno, one.rect)
             size = 11 if one.multiline else min(max(shown.height * 0.65, 5), 14)

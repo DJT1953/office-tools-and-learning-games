@@ -4,14 +4,16 @@ pdf_editor.py: Free PDF Editor and OCR
 Read, clean up, search, mark up, rearrange, fill in and save PDFs. Made for big
 plan sets and scanned forms.
 
-  1. OPEN a PDF (or photos and scans, which become a PDF). Drop a file on the
-     window, or on Run_PdfEditor.bat, to open it too.
+  1. OPEN a PDF (or photos and scans, which become a PDF), or start a new one.
+     Drop a file on the window, or on Run_PdfEditor.bat, to open it too.
   2. CLEAN UP SCANS: straighten, whiten, remove specks.
   3. READ TEXT: make scanned pages searchable; save the words to Word or as text.
-  4. MARK UP: text boxes, notes, highlights, lines, shapes, clouds, stamps,
-     measurements, a signature, pictures, white-out.
-  5. PAGES: add, remove, turn, move, or save some as a new PDF.
-  6. FORMS: fill in a PDF form.
+  4. EDIT: text boxes, notes, highlights, lines, shapes, clouds, stamps,
+     measurements, a signature, pictures, white-out; and whole pages: add,
+     remove, rotate, move, crop, put on another size of sheet, or save some as
+     a new PDF.
+  5. FORMS: fill in a PDF form.
+  6. FLATTEN markups and form answers into the page.
   7. SAVE a copy, or over the original, with more choices.
 
 Everything stays on this PC. Undo takes back any step until the PDF is closed.
@@ -37,7 +39,7 @@ import subprocess
 import traceback
 
 TITLE = "Free PDF Editor and OCR"
-VERSION = "1.0.1"      # the Setup's AppVersion must match (test_the_version_matches_the_setup)
+VERSION = "1.1.0"      # the Setup's AppVersion must match (test_the_version_matches_the_setup)
 # The "Check for updates" button opens this page, which has the newest version of every program.
 UPDATES_PAGE = "https://djt1953.github.io/office-tools-and-learning-games/"
 

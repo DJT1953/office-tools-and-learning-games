@@ -32,6 +32,7 @@ from pdf_editor_dialogs import Asking, label, pages_words
 from pdf_editor_view import picture_of
 
 SAFETY_EVERY = 300               # seconds between two safety copies in a long job
+PAPER_SLACK = 6                                # points a page may be larger than the paper
 PRINT_DPI = 300
 
 
@@ -330,10 +331,20 @@ def page_by_page(pnos: list[int], work, text: str = "Page {}"):
 
 # ---------------------------------------------------------------- printing
 
-def print_pages(doc, pnos: list[int], printer):
-    """Job: print pages, markups too, each as large as the paper allows and the
-    paper turned the way the page lies. Returns how many were printed."""
+def too_large(doc, pnos: list[int], printer) -> list[int]:
+    """The pages that are larger than the paper in the printer, whichever way it lies."""
+    paper = printer.pageLayout().pageSize().sizePoints()
+    short, long = sorted((paper.width(), paper.height()))
+    return [pno for pno in pnos if min(doc[pno].rect.br) > short + PAPER_SLACK
+            or max(doc[pno].rect.br) > long + PAPER_SLACK]
+
+
+def print_pages(doc, pnos: list[int], printer, real_size: bool = False):
+    """Job: print pages, markups too, the paper turned the way the page lies.
+    Each is as large as the paper allows; or its real size, in the middle of the
+    paper. Returns how many were printed."""
     painter = QPainter()
+    printer.setFullPage(real_size)             # else the edges it can't reach count as margins
     try:
         for number, pno in enumerate(pnos):
             yield Progress(number, len(pnos), f"Sending page {pno + 1} to the printer")
@@ -347,10 +358,14 @@ def print_pages(doc, pnos: list[int], printer):
             else:
                 printer.newPage()
             paper = printer.pageRect(printer.Unit.DevicePixel)
-            fit = min(paper.width() / page.rect.width, paper.height() / page.rect.height)
-            zoom = fit * min(1.0, PRINT_DPI / printer.resolution())
-            image = picture_of(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False))
-            size = QSizeF(page.rect.width * fit, page.rect.height * fit)
+            fit = (printer.resolution() / 72 if real_size else
+                   min(paper.width() / page.rect.width, paper.height() / page.rect.height))
+            zoom, part = fit * min(1.0, PRINT_DPI / printer.resolution()), page.rect
+            if real_size:                      # only what the paper has room for: a sheet may be huge
+                middle, across, down = (part.tl + part.br) / 2, paper.width() / fit / 2, paper.height() / fit / 2
+                part = part & pymupdf.Rect(middle.x - across, middle.y - down, middle.x + across, middle.y + down)
+            image = picture_of(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=part, alpha=False))
+            size = QSizeF(part.width * fit, part.height * fit)
             painter.drawImage(QRectF((paper.width() - size.width()) / 2, (paper.height() - size.height()) / 2,
                                      size.width(), size.height()), image)
     finally:

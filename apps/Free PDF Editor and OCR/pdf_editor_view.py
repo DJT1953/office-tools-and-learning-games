@@ -198,6 +198,10 @@ class PageView(QAbstractScrollArea):
         except Exception:                      # a damaged page: a letter page stands in
             return 612.0, 792.0
 
+    def size_of(self, pno: int) -> tuple[float, float]:
+        """Width and height of a page in points, as it is shown."""
+        return self._sizes[pno] if pno < len(self._sizes) else (0.0, 0.0)
+
     def _measure(self) -> None:
         self._sizes = [self._size_of(pno) for pno in range(self.pdf.page_count)] if self.pdf else []
 
@@ -251,6 +255,9 @@ class PageView(QAbstractScrollArea):
                     zoom = min(zoom, tall / (height * FULL_SIZE))
             self._set_zoom(zoom)
         self._lay_out()
+        if self._fit:                          # every page lies in the middle of the strip
+            across = self.horizontalScrollBar()
+            across.setValue(round(across.maximum() / 2))
 
     def _set_zoom(self, zoom: float) -> None:
         zoom = min(max(zoom, ZOOM_LEAST), ZOOM_MOST)
@@ -364,9 +371,21 @@ class PageView(QAbstractScrollArea):
             self._use_fit()
         self._moving = True
         self.verticalScrollBar().setValue(round(self._tops[pno] - MARGIN))
+        self._show_across(pno)
         self._moving = False
         self.page_changed.emit(pno)
         self._wake()
+
+    def _show_across(self, pno: int) -> None:
+        """No gray beside a page while part of it is out of sight: a page may be
+        narrower than the one that was in view."""
+        area, room, across = self.area_of(pno), self.viewport().width(), self.horizontalScrollBar()
+        if area.width() + 2 * MARGIN <= room:
+            across.setValue(round(across.maximum() / 2))
+        elif area.left() > MARGIN:
+            across.setValue(round(across.value() + area.left() - MARGIN))
+        elif area.right() < room - MARGIN:
+            across.setValue(round(across.value() + area.right() - room + MARGIN))
 
     def show_place(self, pno: int, rect) -> None:
         """Scroll so that a place on a page is in view, if it isn't yet."""

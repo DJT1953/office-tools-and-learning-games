@@ -14,8 +14,15 @@ a button tells what it does.
 1  OPEN
   [Open] opens a PDF. Pick pictures instead (JPG, PNG, TIFF) and they become
   a new PDF, one page each. Dropping files on the window works too.
+  [New PDF] starts with an empty page. Pick its size: Letter, Legal, Tabloid,
+  plan sheets, A4 and more, or type your own.
   [Recent] lists the files you opened last.
-  [Print] prints all pages or the ones you choose, markups too.
+  [Unflatten] makes flattened markups and form boxes changeable again. It
+  works on a PDF that was flattened in this program (see part 6) in the way
+  that can be undone later.
+  [Print] prints all pages or the ones you choose, markups too. Each page is
+  made as large as the paper allows. For drawings to scale pick "Real size":
+  an inch on the page is then an inch on the paper.
   The file you open is never changed until you choose to save over it.
 
   Moving around: the mouse wheel scrolls, Ctrl and the wheel zooms, and with
@@ -71,9 +78,12 @@ FIND WORDS
   from there.
 
 
-4  MARK UP
-  Press [Mark up] at the top, pick from the list, then click or drag on the
-  page.
+4  EDIT
+  Press [Edit] at the top. The list that drops down has the markup tools at
+  the left and the commands for whole pages at the right.
+
+MARK UP
+  Pick a tool from the list, then click or drag on the page.
   - One click on a name uses it once. Then [Select] is on again, with the new
     markup picked.
   - A double click LOCKS it: you can make as many as you like. It stays on
@@ -119,7 +129,40 @@ FIND WORDS
   or "Only things that are all the way inside the box". The page itself isn't
   changed. Ctrl+V pastes a copied picture on a page.
 
+PAGES
+  At the right in the [Edit] list, or right-click in the page list. They work
+  on this page, all pages, or a list such as 1-5, 8.
+  [Add pages]: a blank page, pages from another PDF, or pictures.
+  For Word or Excel files: save them as PDF in Word or Excel first.
+  [Remove pages], [Rotate pages].
+  [Arrange pages] splits the window: all pages small and in order on the
+  left, the page itself on the right. Drag a page to its new place; a blue
+  line shows where it will go. Hold Ctrl and click to pick several, and drag
+  them together. Press [Done arranging] when you are done.
+  You can also drag pages up or down in the narrow page list.
+  [Sheet size]: puts pages of an odd size on a size your printer has, such as
+  Letter or Tabloid (11 x 17). What is on the page is made larger or smaller
+  to fit, or keeps its size with more white around it. Markups, links and
+  form boxes go along.
+  [Crop edges]: trims the edges. Drag the blue lines in, or type how much.
+  Then choose what happens to the page:
+    Same sheet size   what is left is made larger to fill the sheet, so it
+                      still prints on the same paper. When you trim only the
+                      sides, or only the top and bottom, it can't get larger
+                      and goes to the middle. Only [Undo] brings the edges
+                      back.
+    Smaller page      everything keeps its size. [Bring back trimmed edges]
+                      undoes it, also after you saved and opened the file.
+  CROPPING ONLY HIDES. What is trimmed stays in the file, and someone else
+  could find it.
+  ABOUT SCALE: when a drawing is made larger or smaller, a scale printed on
+  it, such as 1" = 20', isn't right any more. A bar scale still is. A scale
+  you set for measuring is changed along with the page.
+  [Export pages]: save some pages as a new PDF, as PNG or JPG pictures, or
+  just their words as a Word or text file.
+
 MEASURE
+  These buttons are at the left.
   1. Press [Measure length]. The first time on a page it needs a length you
      know: click both ends of it, such as a dimension or the bar scale.
   2. Type how long it is and pick the unit: feet, feet and inches, inches,
@@ -140,33 +183,35 @@ MEASURE
   length you know. The scale is remembered for that file.
 
 
-5  PAGES
-  [Add pages]: a blank page, pages from another PDF, or pictures.
-  For Word or Excel files: save them as PDF in Word or Excel first.
-  [Remove pages], [Rotate pages]: this page, all pages, or a list such as
-  1-5, 8.
-  [Export pages]: save some pages as a new PDF, as PNG or JPG pictures, or
-  just their words as a Word or text file.
-  [Arrange pages] splits the window: all pages small and in order on the
-  left, the page itself on the right. Drag a page to its new place; a blue
-  line shows where it will go. Hold Ctrl and click to pick several, and drag
-  them together. Press the button again when you are done.
-  You can also drag pages up or down in the narrow page list.
-  Right-click in the page list for the same things.
-
-
-6  FORMS
+5  FORMS
   A fillable form opens with its boxes in blue. Click one and type, or click
   to tick it. Tab goes to the next box. [Fill in form] turns this on again.
-  If a form has no boxes to fill in, type on it with [Type] under [Mark up].
+  If a form has no boxes to fill in, type on it with [Type] under [Edit].
+
+
+6  FLATTEN
+  [Flatten] makes all your markups and form answers part of the page: lines,
+  boxes, words, stamps, highlights and filled-in form boxes. Nobody can move,
+  change or delete them after that. It asks which way you want it:
+    [Permanent]            once it is saved, not even this program can bring
+                           the markups back.
+    [Can be undone later]  the file keeps the markups inside. Open it here
+                           and press [Unflatten] in part 1 to change them
+                           again. Anyone else with this program can do that
+                           too.
+  Until you close the PDF, [Undo] takes back either one. Then press [Save].
+  A sticky note leaves only its small picture on the page, not its words.
+  Flattening doesn't hide anything: words under [White-out] stay in the file.
+  It is permanent after all in a file you make smaller (part 7), and for pages
+  you add to another PDF.
 
 
 7  SAVE
   [Save] asks for a name the first time and saves a copy; after that it
   saves to that same copy.
-  [More saving choices]: save over the original, lock the markups and
-  answers so nobody can change them, take out hidden details (author, title,
-  dates), make the file smaller, or add, change or take off a password.
+  [More saving choices]: save over the original, flatten only the saved file
+  (the PDF on the screen keeps its markups), take out hidden details (author,
+  title, dates), make the file smaller, or add, change or take off a password.
   Write a password down: without it nobody can open the file.
   While you work, the program keeps a safety copy of what isn't saved yet, on
   this computer. After a crash or a power cut it offers to open it.
@@ -175,8 +220,9 @@ MEASURE
 
 
 KEYS
-  Ctrl+O open      Ctrl+S save      Ctrl+P print     Ctrl+F find
-  Ctrl+G page      Ctrl+Z undo      Ctrl+Y redo      Ctrl+V paste a picture
+  Ctrl+O open      Ctrl+N new PDF   Ctrl+S save      Ctrl+P print
+  Ctrl+F find      Ctrl+G page      Ctrl+Z undo      Ctrl+Y redo
+  Ctrl+V paste a picture
   F3 next place    Shift+F3 the one before           Esc stop a drawing
   Hold Shift while drawing for a straight line, a square or a round circle.
 

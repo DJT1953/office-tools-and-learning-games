@@ -955,6 +955,26 @@ def scale_text(scale: Scale) -> str:
     return f"1\" = {exact_words(scale.real_feet / scale.paper_inches, scale.unit, 10)}"
 
 
+def short_scale(text: str) -> str:
+    """A scale to show: 1" = 25.8823529412' as 1" = 25.88'."""
+    def shorter(number) -> str:
+        value = float(number[0])
+        places = max(0, 3 - math.floor(math.log10(value))) if value > 0 else 0
+        return f"{value:.{places}f}".rstrip("0").rstrip(".") if places else f"{value:.0f}"
+    return re.sub(r"\d*\.\d{4,}", shorter, text)
+
+
+def scale_when_resized(text: str, by: float) -> str:
+    """The scale of a drawing that was made `by` times as large: at half its
+    size, 1" = 20' is 1" = 40'."""
+    scale = parse_scale(text)
+    unit = 1 / 12 if scale.unit == "ft-in" else UNITS[scale.unit][1]
+    size = scale.real_feet / scale.paper_inches / by / unit
+    if abs(round(size, 3) - size) < 1e-6 * size:              # there and back again is the same scale
+        size = round(size, 3)
+    return scale_text(Scale(1.0, size * unit, scale.unit))
+
+
 def calibrate(a, b, real_feet: float, unit: str = "ft-in") -> Scale:
     """The scale that makes the distance a to b on the page equal `real_feet`."""
     distance = math.dist(a, b) / 72

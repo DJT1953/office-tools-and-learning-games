@@ -300,7 +300,8 @@ def words_around(page_words, rect, most: int = 70) -> str:
 
 
 class MarkMenu(QFrame):
-    """What [Mark up] drops down: a button for every tool.
+    """What [Edit] drops down: a button for every markup tool, and beside those
+    the commands for whole pages, which start at once.
 
     One click on a tool turns it on for one markup; a second click soon after
     locks it: then it stays on. Until the second click can't come any more (the
@@ -309,13 +310,17 @@ class MarkMenu(QFrame):
     TIP = "Click a tool to use it one time. Double-click to lock it on, until you press Esc or another button."
     WAIT = 1.0                                # seconds; long, for hands that aren't quick
 
-    def __init__(self, parent, groups, make_button) -> None:
+    def __init__(self, parent, groups, beside, make_button) -> None:
         super().__init__(parent, Qt.WindowType.Popup)
         self.setObjectName("marks")
         self.buttons, self.first, self._since = {}, None, 0.0
-        rows = QVBoxLayout(self)
-        rows.setContentsMargins(10, 8, 10, 10)
-        rows.setSpacing(5)
+        across = QHBoxLayout(self)
+        across.setContentsMargins(10, 8, 10, 10)
+        across.setSpacing(16)
+        rows, side = QVBoxLayout(), QVBoxLayout()
+        for column in (rows, side):
+            column.setSpacing(5)
+            across.addLayout(column)
         self.band = QFrame()
         self.band.setProperty("band", True)
         self.tip = label(self.TIP)
@@ -333,6 +338,14 @@ class MarkMenu(QFrame):
                 grid.addWidget(one, number // 3, number % 3)
             grid.setColumnStretch(3, 1)
             rows.addLayout(grid)
+        rows.addStretch(1)
+        for heading, made in beside:
+            side.addWidget(label(heading, group=True))
+            for words, name, tip in made:
+                one = make_button(words, name, tip, lambda name=name: self.start(name))
+                one.setMinimumSize(132, 32)
+                side.addWidget(one)
+        side.addStretch(1)
         self._timer = QTimer(self, interval=40, timeout=self._wait)
         self._flashes = 0
         self._flash_timer = QTimer(self, interval=260, timeout=self._flash)
@@ -355,6 +368,12 @@ class MarkMenu(QFrame):
         self._look_on(name)
         self._say(f"Click [{self.buttons[name].text().rstrip(chr(0x25be) + ' ')}] again now to lock it on.")
         self._timer.start()
+
+    def start(self, name: str) -> None:
+        """A command, not a tool: there is nothing to lock."""
+        self.first = None
+        self.hide()
+        self.chosen.emit(name, False)
 
     def decide(self, locked: bool) -> None:
         """The choice is made: close, and turn the tool on."""

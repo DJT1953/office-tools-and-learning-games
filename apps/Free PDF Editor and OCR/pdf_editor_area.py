@@ -28,6 +28,7 @@ import cv2
 import numpy as np
 import pymupdf
 
+import pdf_editor_flat as flat
 import pdf_editor_settings as settings
 from pdf_editor_scan import page_kind, whiten
 
@@ -133,7 +134,7 @@ def _without_cut_shapes(page, rect, copy):
     page = copy[0]
     for xref in [annot.xref for annot in page.annots() if not rect.contains(annot.rect)]:
         page.delete_annot(next(annot for annot in page.annots() if annot.xref == xref))
-    copy.bake()                                # markups and form boxes become part of the page
+    flat.flatten(copy, keep=False)             # markups and form boxes become part of the page
     page = copy[0]
     far = 20_000
     outside = [(-far, -far, far, rect.y0), (-far, rect.y1, far, far),

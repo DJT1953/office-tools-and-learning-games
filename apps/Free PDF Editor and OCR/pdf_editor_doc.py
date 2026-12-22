@@ -46,6 +46,8 @@ from typing import Callable
 import pymupdf
 from pymupdf import mupdf
 
+import pdf_editor_flat as flat
+import pdf_editor_sheet as sheet
 from pdf_editor_redact import find as find_words
 from pdf_editor_undo import History
 
@@ -412,10 +414,13 @@ def _page_numbers_in_tree(doc) -> set[int]:
 
 
 def _annot_numbers(page_obj) -> set[int]:
+    """The page's markups and form boxes, also those a flattened page keeps inside."""
     annots = mupdf.pdf_dict_gets(page_obj, "Annots")
     numbers = set()
     for index in range(mupdf.pdf_array_len(annots)):
         _add_if_indirect(mupdf.pdf_array_get(annots, index), numbers)
+    for annot in flat.kept_annots(page_obj):
+        _add_if_indirect(annot, numbers)
     return numbers
 
 
@@ -450,16 +455,22 @@ def _prune_form_fields(copy) -> None:
     """Keep only form fields that still have a box on a page in the page tree.
 
     Fields without any box (hidden data fields) are kept. A parent field
-    whose boxes are all gone goes too, and so does its entry in /CO.
+    whose boxes are all gone goes too, and so does its entry in /CO. The same
+    goes for the lists that a flattened PDF keeps for Unflatten.
     """
     pdf = pymupdf._as_pdf_document(copy)
-    form = mupdf.pdf_dict_gets(mupdf.pdf_dict_gets(mupdf.pdf_trailer(pdf), "Root"), "AcroForm")
-    fields = mupdf.pdf_dict_gets(form, "Fields")
-    if not mupdf.pdf_is_array(fields):
-        return
     on_pages: set[int] = set()
     for pno in range(copy.page_count):
         on_pages |= _annot_numbers(mupdf.pdf_lookup_page_obj(pdf, pno))
+    for form in (mupdf.pdf_dict_gets(mupdf.pdf_dict_gets(mupdf.pdf_trailer(pdf), "Root"), "AcroForm"),
+                 *flat.kept_forms(pdf)):
+        _prune_fields_of(form, on_pages)
+
+
+def _prune_fields_of(form, on_pages: set[int]) -> None:
+    fields = mupdf.pdf_dict_gets(form, "Fields")
+    if not mupdf.pdf_is_array(fields):
+        return
     kept: set[int] = set()
     visited: set[int] = set()
 
@@ -526,6 +537,21 @@ def _cut_removed_pages(copy, known_pages: set[int]) -> None:
     _prune_form_fields(copy)
 
 
+def _reorder_pages(doc, order: list[int]) -> None:
+    """doc.select(order) with every page still there, but keep the catalog.
+
+    MuPDF's page rearranging leaves little in the catalog but the pages and
+    the bookmarks: a form's fill-in boxes would become plain annotations, and
+    the page labels would be gone. No page goes away here, so all of it still holds.
+    """
+    catalog = doc.pdf_catalog()
+    text = doc.xref_object(catalog, compressed=True)
+    doc.select(order)
+    pages = doc.xref_get_key(catalog, "Pages")[1]
+    doc.update_object(catalog, text)
+    doc.xref_set_key(catalog, "Pages", pages)
+
+
 def _select_pages_keeping_form(copy, pages: list[int]) -> None:
     """copy.select(pages), but keep the form's field list.
 
@@ -536,7 +562,10 @@ def _select_pages_keeping_form(copy, pages: list[int]) -> None:
     catalog = copy.pdf_catalog()
     kind, value = copy.xref_get_key(catalog, "AcroForm")
     form_text = copy.xref_object(int(value.split()[0])) if kind == "xref" else value
+    flat_kind, flat_text = copy.xref_get_key(catalog, flat.KEY)      # what Unflatten needs of a form
     copy.select(pages)
+    if flat_kind == "dict":
+        copy.xref_set_key(catalog, flat.KEY, flat_text)
     if kind in ("xref", "dict") and copy.xref_get_key(catalog, "AcroForm")[0] == "null":
         if kind == "xref":
             number = int(value.split()[0])
@@ -622,6 +651,8 @@ class PdfDoc:
         self.password = password
         self.other_lock = ""             # what a saved file can't keep, see _other_lock
         self.history = History()
+        # Told when pages were made smaller or larger: {page object: how much}.
+        self.scaled: Callable[[dict[int, float]], object] = lambda factors: None
         # Every page object that has been in the page tree. A save leaves out
         # the ones no longer in it (see _cut_removed_pages).
         self._known_pages = _page_numbers_in_tree(doc)
@@ -687,6 +718,13 @@ class PdfDoc:
         pdf = cls(doc, None)
         pdf.history.mark_never_saved()
         return pdf
+
+    @classmethod
+    def blank(cls, wide: float, tall: float) -> "PdfDoc":
+        """A new, unsaved PDF with one empty page of so many points."""
+        doc = pymupdf.open()
+        doc.new_page(width=wide, height=tall)
+        return cls(doc, None)
 
     def close(self) -> None:
         """Close the PDF and delete the working copy. Safe to call twice."""
@@ -858,7 +896,7 @@ class PdfDoc:
         order = left[:at] + moving + left[at:]
         if order == list(range(self.page_count)):
             return
-        self._change_structure(_page_label_text(moving, "Move", "Move"), lambda: self.doc.select(order))
+        self._change_structure(_page_label_text(moving, "Move", "Move"), lambda: _reorder_pages(self.doc, order))
 
     def turn(self, pnos: list[int], degrees: int) -> None:
         """Turn pages by 90 (right), -90 (left) or 180 degrees. One undo step."""
@@ -885,6 +923,118 @@ class PdfDoc:
     def _set_rotate_entries(self, xrefs: list[int], values: list[str]) -> None:
         for xref, value in zip(xrefs, values):
             self.doc.xref_set_key(xref, "Rotate", value)  # "null" removes it
+
+    # -- sheet size and edges -------------------------------------------
+
+    def put_on_sheet(self, pnos: list[int], wide: float, tall: float, way: str = "page",
+                     enlarge: bool = True) -> list[int]:
+        """Put pages in the middle of a sheet of `wide` x `tall` points, everything
+        on them shrunk or enlarged to fit. way: "page" (the sheet lies as each
+        page does), "upright" or "sideways". enlarge=False only shrinks what
+        doesn't fit. One undo step. Returns the pages that weren't that size yet."""
+        sheets = {}
+        for pno in self._check_pages(pnos):
+            page = self.doc[pno]
+            size = sheet.sheet_for(page, wide, tall, way)
+            if not sheet.is_same(page, *size):
+                sheets[pno] = size
+        if not sheets:
+            return []
+        factors = self._change_paper("Sheet size", list(sheets),
+                                     lambda edits: sheet.put_on_sheets(edits, sheets, enlarge),
+                                     lambda factors: self.scaled(factors))
+        self.scaled(factors)
+        return list(sheets)
+
+    def crop(self, pnos: list[int], trims, same_size: bool = False) -> None:
+        """Trim so many points off the left, top, right and bottom of pages, as
+        they are shown. One undo step. It only hides them: see uncrop.
+        same_size: the pages keep their size, and what is left is enlarged to
+        fill them; then only Undo brings the edges back."""
+        numbers = self._check_pages(pnos)
+        if not numbers or not any(trims):
+            return
+
+        def change(edits):
+            sizes = {pno: tuple(self.doc[pno].rect.br) for pno in numbers}
+            for pno in numbers:
+                sheet.crop(edits, pno, trims)
+            return sheet.put_on_sheets(edits, sizes, True) if same_size else {}
+        self.scaled(self._change_paper("Crop", numbers, change, lambda factors: self.scaled(factors)))
+
+    def trimmed(self, pnos: list[int]) -> list[int]:
+        """Those of the pages that have edges that don't show."""
+        return [pno for pno in self._check_pages(pnos) if sheet.is_trimmed(self.doc, pno)]
+
+    def uncrop(self, pnos: list[int]) -> list[int]:
+        """Show trimmed edges again. One undo step. Returns the pages that had any."""
+        numbers = self.trimmed(pnos)
+        if numbers:
+            self._change_paper("Uncrop", numbers, lambda edits: [sheet.uncrop(edits, pno) for pno in numbers])
+        return numbers
+
+    def _change_paper(self, label: str, pnos: list[int], change: Callable[[sheet.Edits], object],
+                      told: Callable[[dict[int, float]], object] | None = None):
+        """Run a change that says which objects it is about to edit, as one undo step."""
+        edits = sheet.Edits(self.doc)
+        try:
+            result = change(edits)
+        except ValueError:
+            self._put_markups_back(edits.before)
+            raise
+        except Exception as error:
+            self._put_markups_back(edits.before)
+            raise ValueError("Part of this PDF is damaged, so that can't be done. Nothing was changed.") from error
+        before, after = edits.before, edits.after()
+        mupdf.pdf_sync_open_pages(edits.pdf)
+        self.doc._reset_page_refs()
+        back = {number: 1 / by for number, by in result.items()} if told else {}
+
+        def undo():
+            self._put_markups_back(before)
+            if told:
+                told(back)
+
+        def redo():
+            self._put_markups_back(after)
+            if told:
+                told(result)
+        self.history.record(label, undo, redo, pnos)
+        return result
+
+    # -- flatten and unflatten ------------------------------------------
+
+    def flatten(self, keep: bool) -> flat.Flat:
+        """Make all markups and form answers part of their pages. One undo step.
+        keep: they stay in the file as well, for unflatten."""
+        return self._change_markups("Flatten", lambda: flat.flatten(self.doc, keep))
+
+    def unflatten(self) -> flat.Flat:
+        """Bring back the markups and form boxes that flatten(keep=True) kept."""
+        return self._change_markups("Unflatten", lambda: flat.unflatten(self.doc))
+
+    def _change_markups(self, label: str, change: Callable[[], flat.Flat]) -> flat.Flat:
+        """Run a change that stays inside the page objects and the catalog, as one
+        undo step. (Copying whole pages would take far too much room here.)"""
+        watched = {self.doc.page_xref(pno): pno for pno in range(self.page_count)}
+        watched[self.doc.pdf_catalog()] = None
+        before = _object_texts(self.doc, watched)
+        try:
+            result = change()
+        except Exception as error:
+            self._put_markups_back(before)
+            raise ValueError("Part of this PDF is damaged, so that can't be done. Nothing was changed.") from error
+        after = _object_texts(self.doc, watched)
+        changed = [number for number, text in before.items() if after[number] != text]
+        if changed:
+            self.history.record(label, lambda: self._put_markups_back({n: before[n] for n in changed}),
+                                lambda: self._put_markups_back({n: after[n] for n in changed}),
+                                sorted(watched[n] for n in changed if watched[n] is not None))
+        return result
+
+    def _put_markups_back(self, texts: dict[int, str]) -> None:
+        self._put_back(texts)
+        mupdf.pdf_sync_open_pages(pymupdf._as_pdf_document(self.doc))
 
     # -- reading out ---------------------------------------------------
 
@@ -940,7 +1090,7 @@ class PdfDoc:
                   new_password=KEEP, shrink_dpi: int | None = None) -> None:
         """Save to `path` (replacing a file already there, whole and safely).
 
-        flatten: lock markups and form answers into the page.
+        flatten: make markups and form answers part of the page, for good.
         scrub: remove hidden information (author, title and other document
             details, XML metadata, page thumbnails). Old versions kept inside
             a file are always dropped, because every save writes a fresh file.
@@ -1069,7 +1219,7 @@ class PdfDoc:
                 page.delete_annot(page.load_annot(xref))
         _drop_xfa_copy(copy)
         if flatten:
-            copy.bake(annots=True, widgets=True)
+            flat.flatten(copy, keep=False)
         if scrub:
             # Only document details. PyMuPDF's other scrub choices would wipe
             # form answers, links and the invisible OCR text, so they are off.
@@ -1078,4 +1228,5 @@ class PdfDoc:
                        redactions=False, remove_links=False, reset_fields=False,
                        reset_responses=False, thumbnails=True, xml_metadata=True)
         if shrink_dpi:
+            flat.forget(copy)       # every page is written anew, so its markups couldn't be taken out again
             copy.rewrite_images(options=_shrink_options(shrink_dpi))

@@ -129,6 +129,8 @@ import numpy as np
 import pymupdf
 from pymupdf import mupdf
 
+import pdf_editor_sheet as sheet
+
 NOT_A_SCAN = "This page isn't a scan, so it has nothing to straighten."
 LAYERED = "This page is stored in layers, so cleaning it would lose part of it."
 HAS_MARKUPS = ("This page has markups, so straightening would leave them in the wrong "
@@ -247,7 +249,8 @@ def _look(page):
     """Read the page's own contents (markups left out).
 
     Returns (number of visible words, the pictures covering at least 90% of
-    the page, in drawing order). Words of hidden text (an OCR layer, ruling
+    the page, in drawing order; margins that [Sheet size] put around it don't
+    count). Words of hidden text (an OCR layer, ruling
     R25) don't count. Each picture's info is in the page's shown
     coordinates: its "transform" maps the picture (columns across, rows
     down, each 0 to 1) onto the page as shown, /Rotate included. Nothing
@@ -257,9 +260,9 @@ def _look(page):
     flags = pymupdf.TEXTFLAGS_WORDS | pymupdf.TEXT_PRESERVE_IMAGES
     textpage = pymupdf.TextPage(contents.get_textpage(flags=flags))
     words = textpage.extractWORDS()
-    shown = pymupdf.Rect(contents.rect)
+    shown, paper = pymupdf.Rect(contents.rect), sheet.paper(page)
     pictures = [info for info in textpage.extractIMGINFO(hashes=True)   # in drawing order
-                if _share_covered(pymupdf.Rect(info["bbox"]), shown) >= SCAN_SHARE]
+                if _share_covered(pymupdf.Rect(info["bbox"]), paper) >= SCAN_SHARE]
     count = len(words)
     if count >= WORD_LIMIT:
         hidden = [rect * page.rotation_matrix for rect in _hidden_text(page)[0]]
@@ -277,7 +280,7 @@ def _page_log(page) -> list[tuple[str, pymupdf.Rect]]:
 
 def _top_picture_entry(page, log) -> int | None:
     """The place in the page log of the last picture covering 90% of the page."""
-    whole = page.rect * page.derotation_matrix
+    whole = sheet.paper(page) * page.derotation_matrix
     found = None
     for number, (kind, rect) in enumerate(log):
         if kind in ("fill-image", "fill-imgmask") and _share_covered(rect, whole) >= SCAN_SHARE:

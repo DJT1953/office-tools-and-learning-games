@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (QApplication, QColorDialog, QComboBox, QFileDialo
 
 import pdf_editor_area as area
 import pdf_editor_dialogs as dialogs
+import pdf_editor_flat as flat
 import pdf_editor_fonts as fonts
 import pdf_editor_forms as forms
 import pdf_editor_jobs as jobs
@@ -33,37 +34,46 @@ import pdf_editor_markup as markup
 import pdf_editor_ocr as ocr
 import pdf_editor_scan as scan
 import pdf_editor_settings as settings
+import pdf_editor_sheet as sheet
 import pdf_editor_tools as tools
 import pdf_editor_typing as typing_tools
 from pdf_editor_dialogs import TITLE, ask, button, label, pages_words, say
 from pdf_editor_doc import (PICTURE_TYPES, OpenError, PdfDoc, SaveError, clean_work_folder, pages_in,
                             suggested_copy_name)
 from pdf_editor_panels import FindPanel, MarkMenu, PageList, ResultBox
-from pdf_editor_view import PageView
+from pdf_editor_view import PageView, picture_of
 
 GUIDES = ("PDF Editor - How to use.txt", "How to use.txt")     # the second in downloaded copies
 SAFE_EVERY = 120                 # seconds, at least, between two safety copies of work that isn't saved yet
 SAFE_BIGGEST = 300_000_000       # bytes; copying a bigger file would hold up the window for too long
 OPEN_FIRST = "Open a PDF first: press [Open] in part 1."
+NOT_FLAT = ("There is nothing to unflatten. [Unflatten] works on a PDF that was flattened with this program's "
+            "[Flatten] button, in the way that can be undone later.")
 
 # The groups of buttons: (heading, [(words on the button, its name, what it does)]).
 TOP = (
     ("1  OPEN", (
         ("Open", "open", "Open a PDF, or make one from pictures (Ctrl+O)"),
+        ("New\nPDF", "new", "Start with an empty page: pick the size of the sheet (Ctrl+N)"),
         ("Recent", "recent", "The files opened last"),
+        ("Unflatten", "unflatten", "Bring back markups and form boxes that were flattened in this program, "
+                                   "in the way that can be undone"),
         ("Print", "print", "Print pages (Ctrl+P)"),
         ("Find\nwords", "find", "Find words in the whole PDF (Ctrl+F)"),
         ("Go to\npage", "go_to_page", "Go to a page by its number (Ctrl+G)"))),
-    ("4  MARK UP", (
-        ("Mark up \u25be", "mark_up", "Text, lines, shapes, stamps, pictures. Double-click a tool in the list to lock it on"),
+    ("4  EDIT", (
+        ("Edit \u25be", "edit", "Type, draw, stamp and highlight; add, remove, rotate, crop or resize pages"),
         ("Select", "select", "Drag across words to copy them. Click a markup to move, resize or delete it"),
         ("Delete\nmarkup", "delete_mark", "Take the picked markup off the page (Delete)"))),
-    ("CHANGED YOUR MIND?", (
+    ("TAKE IT BACK", (
         ("Undo", "undo", "Take back the last change (Ctrl+Z)"),
         ("Redo", "redo", "Do again what was taken back (Ctrl+Y)"))),
+    ("6  FLATTEN", (
+        ("Flatten", "flatten", "Make all markups and form answers part of the page, so nobody can move, change or "
+                               "delete them"),)),
     ("7  SAVE", (
         ("Save", "save", "Save. The first time, it asks where to put a copy (Ctrl+S)"),
-        ("More saving\nchoices", "save_more", "Save over the original, make it smaller, add a password, lock markups"))),
+        ("More saving\nchoices", "save_more", "Save over the original, make it smaller, add a password, flatten only the saved file"))),
     ("HELP", (
         ("Check for\nupdates", "updates", "See whether there is a newer version"),
         ("How\nto use", "guide", "How everything works"))),
@@ -85,16 +95,10 @@ LEFT = (
                                      "click both ends of a length you know"),
         ("Measure area", "area", "How many square feet, square yards..."),
         ("Set scale", "scale", "Type the scale of the drawing, such as 1\" = 20', or change it"))),
-    ("5  PAGES", (
-        ("Add pages", "add_pages", "From a PDF or pictures, or blank"),
-        ("Remove pages", "remove_pages", "Take pages out"),
-        ("Rotate pages", "rotate_pages", "Rotate pages right, left or upside down"),
-        ("Export pages", "export_pages", "Save pages as a new PDF, pictures, Word or text"),
-        ("Arrange pages", "arrange", "See all pages small, side by side, and drag them into order"))),
-    ("6  FORMS", (
+    ("5  FORMS", (
         ("Fill in form", "form", "Type in the boxes of a fillable form"),)),
 )
-MARKS = (                                                     # what [Mark up] drops down
+MARKS = (                                                     # the markup tools [Edit] drops down
     ("WORDS", (
         ("Type", "type", "Click anywhere on the page and type. The words look like the ones printed beside them"),
         ("Type over", "type_over", "A white box over printed words, with new words on it in the same lettering. "
@@ -118,8 +122,18 @@ MARKS = (                                                     # what [Mark up] d
         ("White-out", "whiteout", "Cover something in white. It only covers: the words under it stay in the file"),
         ("Copy or clip", "piece", "Drag a box, then copy it, save it as PNG or PDF, or make it a stamp"))),
 )
+PAGES = (                                                     # and beside them, what it does to whole pages
+    ("PAGES", (
+        ("Add pages", "add_pages", "From a PDF or pictures, or blank"),
+        ("Remove pages", "remove_pages", "Take pages out"),
+        ("Rotate pages", "rotate_pages", "Rotate pages right, left or upside down"),
+        ("Arrange pages", "arrange", "See all pages small, side by side, and drag them into order"),
+        ("Sheet size", "sheet_size", "Put pages on a standard size of paper, such as Letter or 11 x 17"),
+        ("Crop edges", "crop", "Trim the edges of pages"),
+        ("Export pages", "export_pages", "Save pages as a new PDF, pictures, Word or text"))),
+)
 MARK_WORDS = {name: words.rstrip("\u25be ") for _, made in MARKS for words, name, _ in made}
-KEEP_LOCKED = ("mark_up", "undo", "redo", "save", "copy", "find", "go_to_page", "zoom_in", "zoom_out", "fit_width",
+KEEP_LOCKED = ("edit", "undo", "redo", "save", "copy", "find", "go_to_page", "zoom_in", "zoom_out", "fit_width",
                "fit_page")                                    # every other button ends a locked tool
 TOOLS = {
     "type": typing_tools.TypeTool, "type_over": typing_tools.TypeOverTool, "words": typing_tools.words_tool,
@@ -132,7 +146,8 @@ TOOLS = {
     "area": lambda desk: tools.PolyTool(desk, "area"), "length": tools.MeasureTool, "calibrate": tools.CalibrateTool,
     "stamp": tools.StampTool, "picture": tools.PictureTool, "signature": tools.PictureTool,
 }
-ALWAYS = ("open", "recent", "updates", "guide")               # buttons that need no PDF
+MATCH = "Match the page"                                      # the longest words in LOOK OF MARKUPS
+ALWAYS = ("open", "new", "recent", "updates", "guide")        # buttons that need no PDF
 COLORS = (("Red", "#d90000"), ("Blue", "#1450c8"), ("Green", "#0a7d28"), ("Black", "#000000"),
           ("Orange", "#e87400"), ("Purple", "#8a1fb0"))
 WIDTHS = (("Thin", 0.75), ("Medium", 1.5), ("Thick", 3.0), ("Very thick", 6.0))
@@ -143,7 +158,7 @@ STAMPS = {"APPROVED": "APPROVED", "DRAFT": "DRAFT", "REVIEWED": "REVIEWED", "CHE
 
 
 # Changes after which words are in another place on their page.
-MOVES_WORDS = ("Rotate", "Straighten", "Clean up", "Make searchable")
+MOVES_WORDS = ("Rotate", "Straighten", "Clean up", "Make searchable", "Sheet size", "Crop", "Uncrop")
 
 
 def swatch(color: str) -> QIcon:
@@ -225,24 +240,23 @@ class MainWindow(QMainWindow):
         rows.setContentsMargins(6, 2, 6, 4)
         rows.setSpacing(4)
         top = QHBoxLayout()
-        top.setSpacing(9)
+        top.setSpacing(6)
         for heading, made in TOP:
             group = QVBoxLayout()
             group.setSpacing(1)
-            group.addWidget(label(heading, group=True))
+            words = label(heading, group=True)
+            words.setWordWrap(False)
+            group.addWidget(words)
             line = QHBoxLayout()
-            line.setSpacing(4)
+            line.setSpacing(3)
             for words, name, tip in made:
-                one = self.make_button(words, name, tip)
-                one.setProperty("tall", True)
-                line.addWidget(one)
+                line.addWidget(self.make_button(words, name, tip, kind=(
+                    dialogs.StepButton if name in ("undo", "redo") else dialogs.TallButton)))
             group.addLayout(line)
             top.addLayout(group)
         top.addStretch(1)
-        for name in ("undo", "redo"):
-            self.buttons[name].setFixedWidth(104)
         rows.addLayout(top)
-        self.marks = MarkMenu(self, MARKS, self.make_button)
+        self.marks = MarkMenu(self, MARKS, PAGES, self.make_button)
         self.marks.chosen.connect(self.press)
 
         self.view = PageView()
@@ -259,8 +273,16 @@ class MainWindow(QMainWindow):
         self.chapters = QTreeWidget()
         self.chapters.setHeaderHidden(True)
         self.chapters.itemClicked.connect(lambda row, _: self._go_to(row.data(0, Qt.ItemDataRole.UserRole)))
-        self.lists = QTabWidget()
-        self.lists.addTab(self.pages, "Pages")
+        self.arranged = button("Done arranging", lambda: self.press("arrange"), main=True)
+        self.arranged.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.arranged.hide()
+        self.lists, listed = QTabWidget(), QWidget()
+        rows_of_list = QVBoxLayout(listed)
+        rows_of_list.setContentsMargins(0, 0, 0, 0)
+        rows_of_list.setSpacing(4)
+        rows_of_list.addWidget(self.arranged)
+        rows_of_list.addWidget(self.pages, 1)
+        self.lists.addTab(listed, "Pages")
         self.lists.addTab(self.chapters, "Chapters")
         self.finder = FindPanel()
         self.finder.show_hits.connect(self.view.show_hits)
@@ -305,8 +327,9 @@ class MainWindow(QMainWindow):
             bottom.addWidget(self.make_button(words, name, tip))
         self.where = label("")
         self.where.setWordWrap(False)
-        self.where.setMinimumWidth(170)
+        self.where.setMinimumWidth(250)
         self.status = QLabel("")
+        self.status.setWordWrap(True)
         self.status.setMinimumWidth(100)
         bottom.addWidget(self.where)
         bottom.addWidget(self.status, 1)
@@ -325,6 +348,8 @@ class MainWindow(QMainWindow):
         line = QHBoxLayout()
         line.addStretch(1)
         line.addWidget(button("Open a PDF or pictures...", lambda: self.press("open"), main=True))
+        line.addSpacing(12)
+        line.addWidget(button("Start a new PDF...", lambda: self.press("new"), main=True))
         line.addStretch(1)
         rows.addLayout(line)
         words = label("Or drop a file on this window.")
@@ -333,8 +358,8 @@ class MainWindow(QMainWindow):
         rows.addStretch(3)
         return page
 
-    def make_button(self, words: str, name: str, tip: str, pressed=None):
-        made = button(words, pressed or (lambda: self.press(name)))
+    def make_button(self, words: str, name: str, tip: str, pressed=None, **kind):
+        made = button(words, pressed or (lambda: self.press(name)), **kind)
         made.setToolTip(tip)
         made.setFocusPolicy(Qt.FocusPolicy.TabFocus)      # a click leaves the keys to the page
         self.buttons[name] = made
@@ -356,8 +381,8 @@ class MainWindow(QMainWindow):
         self.size_box.setEditable(True)
         self.size_box.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         for box in (self.color, self.size_box.lineEdit()):
-            box.setPlaceholderText("Match the page")
-        self.font_box.addItem("Match the page", "")
+            box.setPlaceholderText(MATCH)
+        self.font_box.addItem(MATCH, "")
         for face in fonts.usual_faces():
             self.font_box.addItem(face.title, face.name)
         self.font_box.setToolTip("For words made with [Type] and [Type over]")
@@ -365,7 +390,6 @@ class MainWindow(QMainWindow):
                                             ("Text size", self.size_box), ("Font", self.font_box))):
             grid.addWidget(QLabel(words), row, 0)
             grid.addWidget(box, row, 1)
-            box.setMinimumWidth(60)
         grid.setColumnStretch(1, 1)
         self.color.activated.connect(self._pick_color)
         self.width_box.activated.connect(lambda: self._restyle(width=self.width_box.currentData()))
@@ -387,13 +411,17 @@ class MainWindow(QMainWindow):
         super().showEvent(event)
         if event.spontaneous():                   # only back from the taskbar
             return
+        for box in (self.color, self.width_box, self.size_box, self.font_box):       # and for the words in the lists
+            box.setMinimumWidth(box.fontMetrics().horizontalAdvance(MATCH) + 36)
+        self.scroller.widget().layout().activate()          # count with the new widths right away
         self.scroller.setFixedWidth(self.scroller.widget().minimumSizeHint().width()
                                     + self.scroller.verticalScrollBar().sizeHint().width() + 4)
         for made in self.buttons.values():
             if made.property("tall"):
                 made.setFixedHeight(2 * made.fontMetrics().lineSpacing() + 10)
-        made = self.buttons["mark_up"]
-        made.setFixedWidth(24 + max(made.fontMetrics().horizontalAdvance(f"{words} (locked)")
+        self.status.setFixedHeight(2 * self.status.fontMetrics().lineSpacing() + 2)     # room for a long message
+        made = self.buttons["edit"]
+        made.setFixedWidth(12 + max(made.fontMetrics().horizontalAdvance(f"{words} (locked)")
                                     for words in MARK_WORDS.values()))
         self._share_room()
 
@@ -406,7 +434,7 @@ class MainWindow(QMainWindow):
         self.parts.setSizes([lists, max(room - lists, 200), finder])
 
     def _shortcuts(self) -> None:
-        for keys, name in (("Ctrl+O", "open"), ("Ctrl+P", "print"), ("Ctrl+F", "find"), ("Ctrl+G", "go_to_page"),
+        for keys, name in (("Ctrl+O", "open"), ("Ctrl+N", "new"), ("Ctrl+P", "print"), ("Ctrl+F", "find"), ("Ctrl+G", "go_to_page"),
                            ("Ctrl+Z", "undo"), ("Ctrl+Y", "redo"), ("Ctrl+S", "save"), ("Ctrl++", "zoom_in"),
                            ("Ctrl+=", "zoom_in"), ("Ctrl+-", "zoom_out"), ("Ctrl+C", "copy"),
                            ("Ctrl+V", "paste")):
@@ -428,6 +456,9 @@ class MainWindow(QMainWindow):
             return "There is nothing to redo. [Redo] brings back what [Undo] took away."
         if name == "delete_mark" and self._selecting("picked_mark") is None:
             return "Pick a markup first: press [Select], then click the markup."
+        if name == "unflatten" and not flat.can_unflatten(self.pdf.doc):
+            return NOT_FLAT + (" To take back the flattening you just did, press [Undo]."
+                               if self.pdf.history.undo_label == "Flatten" else "")
         return None
 
     def _selecting(self, what: str):
@@ -475,28 +506,27 @@ class MainWindow(QMainWindow):
         for name, made in self.buttons.items():
             look = {"off": self.button_reason(name) is not None, "on": self.pdf is not None and (
                 name == self._tool_name or (name == "arrange" and self._arranging)
-                or (name == "mark_up" and self._tool_name in MARK_WORDS)
+                or (name == "edit" and self._tool_name in MARK_WORDS)
                 or (self._tool_name == "calibrate" and name == self.view.tool.then))}
             if any(made.property(key) != value for key, value in look.items()):
                 for key, value in look.items():
                     made.setProperty(key, value)
                 made.style().unpolish(made)
                 made.style().polish(made)
-        words, made = MARK_WORDS.get(self._tool_name) if self.pdf else None, self.buttons["mark_up"]
+        words, made = MARK_WORDS.get(self._tool_name) if self.pdf else None, self.buttons["edit"]
         locked = self.view.tool is not None and self.view.tool.locked
-        made.setText("Mark up \u25be" + (f"\n{words} ({'locked' if locked else 'once'})" if words else ""))
+        made.setText("Edit \u25be" + (f"\n{words} ({'locked' if locked else 'once'})" if words else ""))
         history = self.pdf.history if self.pdf else None
         for name, what in (("undo", history and history.undo_label), ("redo", history and history.redo_label)):
-            made = self.buttons[name]
-            short = made.fontMetrics().elidedText(what or "", Qt.TextElideMode.ElideRight, 86)
-            made.setText(name.capitalize() + (f"\n{short}" if what else ""))
-            made.setToolTip(f"{name.capitalize()}: {what}" if what else f"Nothing to {name} yet")
+            self.buttons[name].show_step(what or "")
         self.setWindowTitle(f"{self.name}{' (not saved yet)' if history.changed else ''} - {TITLE}" if self.pdf else TITLE)
         self._show_page()
 
     def _show_page(self) -> None:
-        self.where.setText(f"Page {self.view.current_page() + 1} of {self.pdf.page_count}   "
-                           f"{round(self.view.zoom * 100)}%" if self.pdf else "")
+        pno = self.view.current_page()
+        size = self.view.size_of(pno) if self.pdf else (0, 0)
+        self.where.setText(f"Page {pno + 1} of {self.pdf.page_count}   {round(self.view.zoom * 100)}%   "
+                           f"{sheet.inches(size[0])} x {sheet.inches(size[1])} in" if self.pdf else "")
 
     @property
     def name(self) -> str:
@@ -623,8 +653,21 @@ class MainWindow(QMainWindow):
     def _remember_scales(self) -> None:
         """For the next time: by page number, for the file they are in."""
         for path in {self.pdf.copy_path, self.pdf.path if not self.pdf.copy_path else None} - {None}:
-            settings.set_page_scales(path, {pno: self._scales[xref] for pno in range(self.pdf.page_count)
-                                            if (xref := self.pdf.doc.page_xref(pno)) in self._scales})
+            scales = {}
+            for pno in range(self.pdf.page_count):
+                xref = self.pdf.doc.page_xref(pno)
+                if xref in self._scales:          # the file still has the size it was saved with
+                    scales[pno] = (markup.scale_when_resized(self._scales[xref], 1 / self._resized[xref])
+                                   if xref in self._resized else self._scales[xref])
+            settings.set_page_scales(path, scales)
+
+    def _pages_resized(self, factors: dict[int, float]) -> None:
+        """Pages were made larger or smaller, or that was undone: their scales go along."""
+        for xref, by in factors.items():
+            if abs(by - 1) > 1e-9:
+                self._resized[xref] = self._resized.get(xref, 1.0) * by
+                if xref in self._scales:
+                    self._scales[xref] = markup.scale_when_resized(self._scales[xref], by)
 
     def ask_distance(self):
         answer = dialogs.ask_distance(self, self.pdf.page_count, settings.load().get("unit", "ft"))
@@ -654,7 +697,7 @@ class MainWindow(QMainWindow):
         window.exec()
         if self._tool_name == "piece" and not self.view.tool.locked:
             self.use("select")
-        self.tell("Your stamp is under [Mark up], [Stamp]." if window.stamped else
+        self.tell("Your stamp is under [Edit], [Stamp]." if window.stamped else
                   "Drag another box. Esc or another button stops it." if self._tool_name == "piece" else
                   "The clip is finished. The PDF itself isn't changed.")
 
@@ -690,7 +733,7 @@ class MainWindow(QMainWindow):
         name, tool = self.font_box.currentData(), self.view.tool
         if "font" not in self._tool_look():
             self._show_look()
-            return self.tell("The font is for words made with [Type] or [Type over], under [Mark up].")
+            return self.tell("The font is for words made with [Type] or [Type over], under [Edit].")
         if not name and isinstance(tool, tools.SelectTool):
             page = self.pdf.doc[tool.picked[0]]
             name = typing_tools.font_beside(page, markup.typed_line(page, tool.picked[1])[0])
@@ -800,6 +843,14 @@ class MainWindow(QMainWindow):
         if paths:
             self.open_files(paths)
 
+    def do_new(self) -> None:
+        size = dialogs.NewPdf(self).ask()
+        if size is None or not self._may_leave():
+            return
+        self._drop_safety()
+        self._take(PdfDoc.blank(*size))
+        self.tell(f"A new PDF, {sheet.size_words(*size)}. [Edit] has the tools to type and draw, and [Add pages].")
+
     def open_files(self, paths: list[str]) -> None:
         """A PDF, or pictures that become a new PDF."""
         paths = [os.path.abspath(path) for path in paths]
@@ -830,6 +881,8 @@ class MainWindow(QMainWindow):
         if self._has_form(pdf):
             self.use("form")
             self.tell(f"Opened {self.name}. It is a form: click a blue box to fill it in.")
+        elif flat.can_unflatten(pdf.doc):
+            self.tell(f"Opened {self.name}. It was flattened: [Unflatten] brings its markups back.")
 
     @staticmethod
     def _has_form(pdf) -> bool:
@@ -851,6 +904,7 @@ class MainWindow(QMainWindow):
         self._mark_anyway, self._rescued = set(), None
         self._scales = {pdf.doc.page_xref(pno): text for pno, text in settings.page_scales(pdf.path).items()
                         if pno < pdf.page_count}
+        self._resized, pdf.scaled = {}, self._pages_resized
         self.safety = settings.SafetyCopy(pdf.path)
         self._look_for(pdf)
         self.middle.setCurrentWidget(self.view)
@@ -883,17 +937,27 @@ class MainWindow(QMainWindow):
 
     def do_print(self) -> None:
         picked = self.pages.picked()
-        pnos = dialogs.PagesAsk(self, self.pdf.page_count, self.view.current_page(), picked, "Print which pages?",
-                                "Pick the printer...", "picked" if len(picked) > 1 else "all").ask()
-        if not pnos:
+        answer = dialogs.PrintAsk(self, self.pdf.doc, self.view.current_page(), picked).ask()
+        if not answer:
             return
+        pnos, real_size = answer
         printer = QPrinter(QPrinter.PrinterMode.HighResolution)
         printer.setDocName(self.name)
         window = QPrintDialog(printer, self)
         window.setOption(QPrintDialog.PrintDialogOption.PrintPageRange, False)
         if window.exec() != QPrintDialog.DialogCode.Accepted:
             return self.tell("Nothing was printed.")
-        job, count = self.run_job("Printing", jobs.print_pages(self.pdf.doc, pnos, printer))
+        if real_size and (large := jobs.too_large(self.pdf.doc, pnos, printer)):
+            paper = printer.pageLayout().pageSize().sizePoints()
+            size = self.pdf.doc[large[0]].rect
+            how = ask(self, "The paper is smaller than the page",
+                      f"Page {large[0] + 1} is {sheet.size_words(size.width, size.height)}, and the paper in the printer is "
+                      f"{sheet.size_words(paper.width(), paper.height())}. At real size its edges would be cut off.",
+                      (("Fit it to the paper", "fit"), ("Real size anyway", "real"), ("Don't print", None)))
+            if how is None:
+                return self.tell("Nothing was printed.")
+            real_size = how == "real"
+        job, count = self.run_job("Printing", jobs.print_pages(self.pdf.doc, pnos, printer, real_size))
         self.tell("Printing was stopped." if job.stopped else f"Sent {pages_words(count)} to the printer.")
 
     def do_find(self) -> None:
@@ -1091,10 +1155,10 @@ class MainWindow(QMainWindow):
             QApplication.clipboard().setText(words)
             self.tell(f"Copied {len(words.split()):,} words from {jobs.pages_listed(pnos)}. Ctrl+V pastes them.")
 
-    # ------------------------------------------------------------ 4 mark up
+    # ------------------------------------------------------------ 4 edit: mark up
 
-    def do_mark_up(self) -> None:
-        self.marks.open_under(self.buttons["mark_up"])
+    def do_edit(self) -> None:
+        self.marks.open_under(self.buttons["edit"])
 
     def do_stamp(self) -> None:
         menu = QMenu(self)
@@ -1113,7 +1177,7 @@ class MainWindow(QMainWindow):
             for name, path in own:
                 away.addAction(name.replace("&", "&&")).triggered.connect(
                     lambda _=False, name=name, path=path: self._delete_stamp(name, path))
-        self._show_menu(menu, "mark_up")
+        self._show_menu(menu, "edit")
 
     def _start_stamp(self) -> None:
         self._lock = False
@@ -1173,7 +1237,7 @@ class MainWindow(QMainWindow):
         """Ctrl+V: a picture that was copied, here or in another program."""
         image = QApplication.clipboard().image()
         if image.isNull():
-            return self.tell("There is no copied picture to paste. [Mark up], [Copy or clip] copies one from a page.")
+            return self.tell("There is no copied picture to paste. [Edit], [Copy or clip] copies one from a page.")
         buffer = QBuffer()
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
         image.save(buffer, "PNG")
@@ -1201,12 +1265,13 @@ class MainWindow(QMainWindow):
             self._keep_scale(pnos, text)
             if pno in pnos:
                 self.use("length")
-            self.tell(f"The scale of {jobs.pages_listed(pnos)} is {text}. Now click two spots to measure between them.")
+            self.tell(f"The scale of {jobs.pages_listed(pnos)} is {markup.short_scale(text)}. "
+                      "Now click two spots to measure between them.")
 
     def do_form(self) -> None:
         if not self._has_form(self.pdf):
             return say(self, "This PDF has no boxes to fill in",
-                       "It may still look like a form. Use [Mark up], [Text box] to type on it.")
+                       "It may still look like a form. Use [Edit], [Text box] to type on it.")
         self.use("form")
         pno = self.view.current_page()
         for page in (*range(pno, self.pdf.page_count), *range(pno)):
@@ -1215,7 +1280,7 @@ class MainWindow(QMainWindow):
                     self.view.go_to(page)
                 return
 
-    # ------------------------------------------------------------ 5 pages
+    # ------------------------------------------------------------ 4 edit: pages
 
     def do_add_pages(self) -> None:
         answer = dialogs.AddPages(self, self.pdf.page_count, self.view.current_page()).ask()
@@ -1283,12 +1348,86 @@ class MainWindow(QMainWindow):
     def do_arrange(self) -> None:
         """Split the window: all pages small on the left, the page itself on the right."""
         self._arranging = not self._arranging
-        self.lists.setCurrentWidget(self.pages)
+        self.lists.setCurrentIndex(0)
         self.pages.set_medium(self._arranging)
+        self.arranged.setVisible(self._arranging)
         self._share_room()
         self.pages.follow(self.view.current_page())
         self.tell("Drag a page to its new place. Hold Ctrl and click to pick several and drag them together. "
-                  "Press [Arrange pages] again when done." if self._arranging else "The page list is narrow again.")
+                  "Press [Done arranging] when you are done." if self._arranging else "The page list is narrow again.")
+
+    def _new_paper(self, pnos: list[int], words: str) -> None:
+        """Pages have other edges now."""
+        self._forget_places()
+        self.changed(pnos)
+        self.tell(words)
+
+    def do_sheet_size(self) -> None:
+        here = self.view.current_page()
+        answer = dialogs.SheetSize(self, self.pdf.page_count, here, self.pages.picked(),
+                                   self.pdf.doc[here].rect.br, self._sheet_words).ask()
+        if not answer:
+            return
+        pnos, (wide, tall), way, enlarge = answer
+        changed = self.pdf.put_on_sheet(pnos, wide, tall, way, enlarge)
+        if not changed:
+            return self.tell("Those pages were that size already.")
+        sizes = [self.pdf.doc[pno].rect.br for pno in changed]
+        self._new_paper(changed, f"{pages_words(len(changed))} changed to {self._size_list(sizes)}. [Undo] takes it back.")
+
+    @staticmethod
+    def _size_list(sizes) -> str:
+        """The size of these sheets, some of which may lie sideways."""
+        wide, tall = sizes[0]
+        if all(abs(one[0] - wide) < 1 for one in sizes):
+            return sheet.size_words(wide, tall)
+        return f"{sheet.size_words(*sorted((wide, tall)))}, some of them sideways"
+
+    def _sheet_words(self, pnos: list[int], size, way: str, enlarge: bool) -> str:
+        """What a new sheet size will do, before it is done."""
+        factors, changing, sizes = [], [], []
+        for pno in pnos:
+            page = self.pdf.doc[pno]
+            lies = sheet.sheet_for(page, *size, way)
+            if not sheet.is_same(page, *lies):
+                factors.append(sheet.factor_for(page, *lies, enlarge))
+                changing.append(pno)
+                sizes.append(lies)
+        if not factors:
+            return "That size already: nothing to change."
+        words = f"{pages_words(len(factors))} will change to {self._size_list(sizes)}"
+        words += f"; {len(pnos) - len(factors)} already that size. " if len(factors) < len(pnos) else ". "
+        least, most = (f"{round(100 * by)}%" for by in (min(factors), max(factors)))
+        if least == most == "100%":
+            return words + "What is on the page keeps its size."
+        return (words + f"What is on the page becomes {least if least == most else f'{least} to {most}'} of its size now."
+                + self._scale_words(changing))
+
+    def _scale_words(self, pnos: list[int]) -> str:
+        """What happens to the scales of pages that become larger or smaller."""
+        pages = [self.pdf.doc[pno] for pno in pnos]
+        if any(page.xref in self._scales for page in pages):
+            return " The scale you set for measuring changes with it; one printed on a drawing won't fit any more."
+        if any(min(page.rect.width, page.rect.height) > BIG_SHEET for page in pages):
+            return " A scale printed on a drawing won't fit any more."
+        return ""
+
+    def do_crop(self) -> None:
+        here = self.view.current_page()
+        page = self.pdf.doc[here]
+        zoom = 660 / max(page.rect.width, page.rect.height)
+        picture = picture_of(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False))
+        answer = dialogs.CropEdges(self, self.pdf.doc, here, self.pages.picked(), picture, self._scale_words).ask()
+        if not answer:
+            return
+        pnos, trims, same_size = answer
+        if trims is None:
+            pnos = self.pdf.uncrop(pnos)
+            return self._new_paper(pnos, f"The trimmed edges of {jobs.pages_listed(pnos)} are back.")
+        self.pdf.crop(pnos, trims, same_size)
+        self._new_paper(pnos, f"Trimmed {pages_words(len(pnos))}. " + (
+            "The sheet size is the same. [Undo] takes it back." if same_size else
+            "[Undo] takes it back. So does [Crop edges], [Bring back trimmed edges], also later."))
 
     def do_export_pages(self) -> None:
         answer = dialogs.ExportPages(self, self.pdf.page_count, self.view.current_page(), self.pages.picked()).ask()
@@ -1325,12 +1464,62 @@ class MainWindow(QMainWindow):
         menu.addAction("Rotate left").triggered.connect(lambda: self.attempt(self._turn, pnos, -90))
         menu.addSeparator()
         for words, name in (("Add pages...", "add_pages"), ("Remove pages...", "remove_pages"),
+                            ("Sheet size...", "sheet_size"), ("Crop edges...", "crop"),
                             ("Export pages...", "export_pages")):
             menu.addAction(words).triggered.connect(lambda _=False, name=name: self.press(name))
         self._menu = menu
         menu.popup(self.pages.viewport().mapToGlobal(spot))
 
-    # ------------------------------------------------------------ 7 save
+    # ------------------------------------------------------------ 7 flatten
+
+    def do_flatten(self) -> None:
+        """Ask which way, then make every markup and form answer part of its page."""
+        found, kept = flat.to_flatten(self.pdf.doc), flat.can_unflatten(self.pdf.doc)
+        if not found and not kept:
+            return say(self, "There is nothing to flatten", "This PDF has no markups and no form boxes. "
+                       "[Flatten] makes those part of the page.")
+        if found:
+            notes = ("" if not found.notes else "\n\nSticky notes: only the small picture stays on the page. "
+                     "The words in them won't show any more.")
+            keep = ask(
+                self, "Flatten all markups and form answers?",
+                "They become part of the page, on every page. Nobody can move, change or delete them after that."
+                "\n\nPermanent: once it is saved, not even this program can bring them back."
+                "\n\nCan be undone later: the file keeps them inside. Anyone who opens it in this program can "
+                f"press [Unflatten] and change them again.{notes}",
+                (("Permanent", False), ("Can be undone later", True), ("Cancel", None)))
+        else:
+            keep = ask(self, "This PDF is flattened already",
+                       "It was done in the way that can be undone later. You can make it permanent: once it is "
+                       "saved, not even this program can bring the markups back.",
+                       (("Make it permanent", False), ("Leave it", None)))
+        if keep is None:
+            return self.tell("Nothing was flattened.")
+        self.use("select")
+        self.run_job("Flattening", jobs.in_one_go(lambda: self.pdf.flatten(keep)), "")
+        self.changed(found.pages)
+        what = f"Flattened {self._things(found)}" if found else "Flattened"
+        self.tell(f"{what}, {'and it can be undone later' if keep else 'for good'}. "
+                  "Now press [Save]. Until you close the PDF, [Undo] takes it back.")
+
+    def do_unflatten(self) -> None:
+        self.use("select")
+        found = self.run_job("Unflattening", jobs.in_one_go(self.pdf.unflatten), "")[1]
+        self.changed(found.pages)
+        if found.stuck:
+            say(self, "Some pages stay flat", "These pages were written anew after the PDF was flattened, "
+                "often by another program, so the markups there can't be taken out of the page: "
+                f"{', '.join(str(pno + 1) for pno in found.stuck)}.")
+        self.tell(f"Brought back {self._things(found)}. They can be changed again." if found else
+                  "The pages that were flattened aren't in this PDF any more, or can't be changed back.")
+
+    @staticmethod
+    def _things(found) -> str:
+        """Such as "3 markups and 1 form box"."""
+        return " and ".join(f"{count} {one if count == 1 else many}" for count, one, many in (
+            (found.markups, "markup", "markups"), (found.boxes, "form box", "form boxes")) if count)
+
+    # ------------------------------------------------------------ 8 save
 
     def do_save(self) -> bool:
         """Save to the copy; the first time, ask where that is to be."""
@@ -1362,6 +1551,7 @@ class MainWindow(QMainWindow):
             return False
         self._drop_safety()
         self.safety = settings.SafetyCopy(self.pdf.path)
+        self._resized.clear()
         self._remember_scales()
         settings.remember_recent(path)
         self._show_state()
@@ -1382,7 +1572,8 @@ class MainWindow(QMainWindow):
 
     def do_save_more(self) -> None:
         original = os.path.basename(self.pdf.path) if self.pdf.path else None
-        answer = dialogs.SaveChoices(self, original, bool(self.pdf.password)).ask()
+        answer = dialogs.SaveChoices(self, original, bool(self.pdf.password),
+                                     flat.can_unflatten(self.pdf.doc)).ask()
         if answer is None:
             return
         if answer["over"]:
