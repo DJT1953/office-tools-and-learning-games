@@ -32,7 +32,7 @@ button:focus-visible{outline:calc(4px*var(--z)) solid var(--caution);outline-off
 .coach-btn{background:transparent;border:calc(1px*var(--z)) solid var(--steel-2);color:var(--muted);border-radius:calc(8px*var(--z));padding:calc(6px*var(--z)) calc(12px*var(--z));font-size:calc(14px*var(--z))}
 .coach-btn:hover{color:var(--chalk);border-color:var(--muted)}
 
-.scene-wrap{position:relative;border-radius:calc(14px*var(--z));overflow:hidden;border:calc(2px*var(--z)) solid var(--steel-2);background:#0d1626;height:clamp(calc(240px*var(--z)),50vh,calc(460px*var(--z)))}
+.scene-wrap{position:relative;border-radius:calc(14px*var(--z));overflow:hidden;border:calc(2px*var(--z)) solid var(--steel-2);background:#0d1626;height:clamp(calc(240px*var(--k)),50vh*var(--k),calc(460px*var(--z)))}
 #scene{display:block;width:100%;height:100%}
 .flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-family:var(--display);font-weight:900;font-size:clamp(calc(46px*var(--z)),8.5vw,calc(96px*var(--z)));letter-spacing:.04em;color:var(--caution);text-shadow:0 calc(4px*var(--z)) 0 #000,0 0 calc(30px*var(--z)) rgba(242,194,48,.5);opacity:0;transform:scale(.7)}
 .flash.show{animation:flash 900ms ease-out forwards}
@@ -54,10 +54,12 @@ button:focus-visible{outline:calc(4px*var(--z)) solid var(--caution);outline-off
 .rig{background:var(--steel);border:calc(3px*var(--z)) solid var(--steel-2);border-radius:calc(12px*var(--z));padding:calc(6px*var(--z)) calc(8px*var(--z)) calc(8px*var(--z));display:grid;justify-items:center;gap:calc(2px*var(--z));width:calc(140px*var(--z))}
 .rig canvas{width:calc(120px*var(--z));height:calc(64px*var(--z))}
 .rig .nm{font-family:var(--display);font-weight:700;font-size:calc(18px*var(--z));letter-spacing:.04em;text-transform:uppercase}
-.rig .lk{font-size:calc(12px*var(--z));color:var(--muted)}
+.rig .lk{font-size:calc(14px*var(--z));color:var(--muted)}
 .rig:hover:not(:disabled){border-color:var(--muted)}
 .rig.sel{border-color:var(--caution);background:#2b2a22}
-.rig:disabled{cursor:not-allowed;opacity:.5}
+.rig:disabled{cursor:not-allowed}
+.rig:disabled canvas{opacity:.55}
+.rig:disabled .nm{color:var(--muted)}
 .big-btn{background:var(--caution);color:var(--ink);border:0;border-radius:calc(14px*var(--z));padding:calc(14px*var(--z)) calc(34px*var(--z));font-family:var(--display);font-weight:900;font-size:clamp(calc(26px*var(--z)),4vw,calc(38px*var(--z)));letter-spacing:.06em;text-transform:uppercase;box-shadow:0 calc(6px*var(--z)) 0 #8a6c10;transition:transform .08s,box-shadow .08s}
 .big-btn:hover{transform:translateY(calc(-2px*var(--z)));box-shadow:0 calc(8px*var(--z)) 0 #8a6c10}
 .big-btn:active{transform:translateY(calc(4px*var(--z)));box-shadow:0 calc(2px*var(--z)) 0 #8a6c10}
@@ -149,13 +151,12 @@ td.p img{width:calc(26px*var(--z));height:calc(26px*var(--z));vertical-align:mid
 .small-btn.danger{background:#4a1f18;color:#ffb4a6}
 .settings select{background:var(--asphalt);color:var(--chalk);border:calc(1px*var(--z)) solid var(--steel-2);border-radius:calc(8px*var(--z));padding:calc(6px*var(--z)) calc(8px*var(--z));max-width:calc(280px*var(--z));font-size:calc(14px*var(--z))}
 .copy-out{width:100%;min-height:calc(120px*var(--z));background:var(--asphalt);color:var(--chalk);border:calc(1px*var(--z)) solid var(--steel-2);border-radius:calc(8px*var(--z));padding:calc(10px*var(--z));font-size:calc(13px*var(--z))}
-.nosound{background:#4a1f18;color:#ffd2c8;border-radius:calc(10px*var(--z));padding:calc(10px*var(--z)) calc(14px*var(--z));font-size:calc(15px*var(--z));margin:0;max-width:65ch}
 
 @media (max-width:560px){
   .brand small{display:none}
   .pip{width:calc(24px*var(--z));height:calc(24px*var(--z));font-size:calc(14px*var(--z))}
   .pip img{width:calc(17px*var(--z));height:calc(17px*var(--z))}
-  .scene-wrap{height:clamp(calc(200px*var(--z)),38vh,calc(300px*var(--z)))}
+  .scene-wrap{height:clamp(calc(200px*var(--k)),38vh*var(--k),calc(300px*var(--z)))}
   .pcard{width:calc(104px*var(--z));height:calc(96px*var(--z))}
   .pcard .emo{font-size:calc(52px*var(--z))}
   .pcard img{width:calc(62px*var(--z));height:calc(62px*var(--z))}
@@ -183,7 +184,6 @@ td.p img{width:calc(26px*var(--z));height:calc(26px*var(--z));vertical-align:mid
         <h1>Menu <span>Run</span></h1>
         <div class="stats-row" id="startStats"></div>
       </div>
-      <p class="nosound" id="noSound" hidden>No speaking voice was found in this browser, and the game needs one. Open it in Chrome or Edge on this computer, and check that the sound is on.</p>
       <p class="rig-label">Pick your ride</p>
       <div class="rigs" id="rigs"></div>
       <button class="big-btn" id="startBtn" type="button">Pull Up</button>
@@ -265,9 +265,307 @@ td.p img{width:calc(26px*var(--z));height:calc(26px*var(--z));vertical-align:mid
     <textarea class="copy-out" id="copyOut" readonly hidden></textarea>
   </div>
 </div>
+<!--kit-->
+<style>
+/* Shared by all six games: Pause, Sound check, version. Sizes follow the game's own scale (--z). */
+:root{--k:1}
+.gk-bar{display:flex;align-items:center;gap:calc(8px*var(--z,1));margin-left:auto}
+.gk-b{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:calc(16px*var(--z,1));line-height:1.15;color:#111;background:#f2c230;border:0;border-radius:calc(9px*var(--z,1));padding:calc(8px*var(--z,1)) calc(14px*var(--z,1));white-space:nowrap;cursor:pointer;text-decoration:none;display:inline-block}
+.gk-b.soft{background:#d9e4ee}
+.gk-b:hover{filter:brightness(1.08)}
+.gk-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gk-b[hidden],.gk-over[hidden],.gk-ver[hidden]{display:none!important}
+.gk-ver{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-size:calc(14px*var(--z,1));color:#c3ccd6;white-space:nowrap}
+.gk-over{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(6,10,14,.78);padding:12px;overflow:auto}
+.gk-box{width:min(640px,100%);box-sizing:border-box;background:#f4f1e8;color:#161616;border-radius:16px;padding:clamp(14px,3vh,22px) 26px;font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-size:clamp(14.4px,2.9vh,18px);line-height:1.4;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.gk-box h2{margin:0 0 10px;font-size:1.65em;line-height:1.1;color:#161616;font-family:inherit;font-weight:700;letter-spacing:0;text-transform:none;text-shadow:none}
+.gk-box p{margin:8px 0;color:#161616;font-size:1em}
+.gk-box ul{margin:8px 0;padding-left:24px}.gk-box li{margin:5px 0}
+.gk-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.gk-box .gk-b{font-size:1.1em;border-radius:11px;padding:.6em 1em}
+.gk-box .gk-b:focus-visible{outline-color:#1a4f8a}
+.gk-step{background:#e6eef5;border-radius:12px;padding:12px 14px;margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.gk-step.b{background:#eef0df}
+.gk-step span{flex:1 1 190px}
+.gk-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;background:#f2c230;color:#111;font:700 18px 'Atkinson Hyperlegible',Verdana,sans-serif;padding:10px 20px;border-radius:12px;max-width:92vw;text-align:center}
+</style>
+<script>
+/* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
+window.GameKit = (() => {
+'use strict';
+const VERSION = '1.0.0';
+const $ = s => document.querySelector(s);
+
+/* ---------- A clock that can stop ----------
+   The games take their timers from here, so Pause stops everything at once (waits, moving pictures, hints) and goes on from the same spot.
+   drop() forgets every timer: after Quit no step of the old round can ever go on. */
+const real = {st:window.setTimeout.bind(window), ct:window.clearTimeout.bind(window), raf:window.requestAnimationFrame.bind(window), caf:window.cancelAnimationFrame.bind(window), now:() => performance.now()};
+let away = 0, stopAt = 0, nextId = 1, paused = false;
+const timers = new Map(), frames = new Map();
+const now = () => (paused ? stopAt : real.now()) - away;
+function arm(id, t){ t.h = real.st(() => { if(t.every != null){ t.due += t.every; arm(id, t); } else timers.delete(id); t.fn(...t.args); }, Math.max(0, t.due - now())); }
+function setT(fn, ms, args, every){ const id = nextId++, t = {fn, args, every, due:now() + (+ms || 0)}; timers.set(id, t); if(!paused) arm(id, t); return id; }
+function clearT(id){ const t = timers.get(id); if(t){ real.ct(t.h); timers.delete(id); } }
+function runFrame(id){ const f = frames.get(id); if(f){ frames.delete(id); f.fn(now()); } }
+const clock = {
+  setTimeout:(fn, ms, ...a) => setT(fn, ms, a), clearTimeout:clearT,
+  setInterval:(fn, ms, ...a) => setT(fn, ms, a, Math.max(4, +ms || 0)), clearInterval:clearT,
+  requestAnimationFrame(fn){ const id = nextId++; frames.set(id, {fn}); if(!paused) frames.get(id).h = real.raf(() => runFrame(id)); return id; },
+  cancelAnimationFrame(id){ const f = frames.get(id); if(f){ real.caf(f.h); frames.delete(id); } },
+  performance:{now}
+};
+function drop(){ [...timers.keys()].forEach(clearT); [...frames.keys()].forEach(clock.cancelAnimationFrame); }
+
+/* ---------- Sound that stops with the clock ---------- */
+const sounds = [], Ctx = window.AudioContext || window.webkitAudioContext;
+if(Ctx) window.AudioContext = window.webkitAudioContext = class extends Ctx {
+  constructor(...a){ super(...a); sounds.push(this); }
+  resume(){ return paused ? Promise.resolve() : super.resume(); }
+};
+
+/* ---------- Pause ---------- */
+const holds = new Set(); let moving = [], letGo = null, gateP = Promise.resolve();
+function hold(why){
+  if(holds.has(why)) return; holds.add(why);
+  if(paused) return;
+  stopAt = real.now(); paused = true; gateP = new Promise(r => letGo = r);
+  timers.forEach(t => real.ct(t.h)); frames.forEach(f => real.caf(f.h));
+  sounds.forEach(c => { if(c.state === 'running') c.suspend(); });
+  moving = document.getAnimations ? document.getAnimations().filter(a => a.playState === 'running') : []; moving.forEach(a => a.pause());
+  voice.stopForPause();
+}
+function release(why){
+  if(!holds.delete(why) || holds.size) return;
+  voice.endSamples();
+  away += real.now() - stopAt; paused = false;
+  timers.forEach((t, id) => arm(id, t)); frames.forEach((f, id) => { f.h = real.raf(() => runFrame(id)); });
+  sounds.forEach(c => { if(c.state === 'suspended') c.resume(); });
+  moving.forEach(a => { try{ a.play(); }catch(e){} }); moving = [];
+  letGo();
+}
+// the window changed size while everything stands still: draw one picture so it is not left blank
+addEventListener('resize', () => { if(paused) real.st(() => { if(paused) [...frames.keys()].forEach(runFrame); }, 60); });
+
+/* ---------- The voice ----------
+   Every line is a recording that comes with the game. Words that are not in the recordings (a typed name) use a voice of this computer. */
+const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+let pack = null, packState = 'none', packDone; const packP = new Promise(r => packDone = r);
+const missed = [], pieced = [], jobs = new Set(), bad = new Set();
+let tail = Promise.resolve(), sampleTail = Promise.resolve();
+function loadPack(url){
+  packState = 'loading';
+  const s = document.createElement('script'); s.async = true; s.src = url;
+  s.onerror = () => { packState = 'failed'; packDone(); };
+  s.onload = () => { if(packState === 'loading'){ packState = 'failed'; packDone(); } };
+  document.head.appendChild(s);
+}
+function setPack(clips){ pack = clips; packState = 'ready'; packDone(); }
+// the recordings that say one sentence: the whole sentence, or its start and end around a sum of money
+function plan(who, sentence){
+  if(!pack) return null;
+  const n = norm(sentence); if(!n) return [];
+  const get = k => pack[who + '|' + k];
+  if(get(n)) return [get(n)];
+  const w = n.split(' '), N = w.length;
+  const cover = i => {
+    if(i === N) return [];
+    for(let j = N; j > i; j--){
+      const p = w.slice(i, j).join(' '), c = (i > 0 && j === N && get('~' + p)) || (j < N && get(p + '~')) || (j - i > 1 || /^\d+$/.test(p) ? get(p) : null);
+      if(c){ const rest = cover(j); if(rest) return [c, ...rest]; }
+    }
+    return null;
+  };
+  const c = cover(0); if(c) pieced.push(who + '|' + n);
+  return c;
+}
+const english = () => { try{ return speechSynthesis.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)); }catch(e){ return []; } };
+function pcVoice(name){
+  const all = english(), pick = name && all.find(v => v.name === name && !bad.has(name));
+  if(pick) return pick;
+  const score = v => (v.localService ? 100 : 0) + (/\b(david|mark|guy|daniel|george|alex|fred|james|tom|aaron)\b|\bmale\b/i.test(v.name) ? 20 : 0) + (/en[-_]us/i.test(v.lang) ? 5 : 0);
+  return all.filter(v => !bad.has(v.name)).sort((a, b) => score(b) - score(a))[0] || null;
+}
+function part(j, start){ return new Promise(res => { let over = false; j.halt = r => { if(over) return; over = true; j.halt = null; j.stopSound && j.stopSound(); j.stopSound = null; res(r); }; start(j.halt); }); }
+function playClip(j, b64){
+  return part(j, done => {
+    const a = new Audio('data:audio/mpeg;base64,' + b64), rate = Math.max(.5, Math.min(2, j.o.rate || 1));
+    a.preservesPitch = true; a.defaultPlaybackRate = a.playbackRate = rate; a.volume = Math.max(0, Math.min(1, j.o.vol == null ? 1 : j.o.vol));
+    const guard = real.st(() => done('fail'), 3000 + b64.length * .19 / rate);   // 32 kbit sound: 4,000 bytes a second
+    j.stopSound = () => { real.ct(guard); a.onended = a.onerror = null; a.pause(); a.removeAttribute('src'); };
+    a.onended = () => done('ok'); a.onerror = () => { j.stopSound = null; real.ct(guard); viaContext(j, b64, rate, done); };
+    const p = a.play(); if(p) p.catch(e => { if(e.name !== 'AbortError') done('fail'); });
+  });
+}
+// a browser that will not play sound from inside the page this way gets the same recording another way
+let spare = null;
+function viaContext(j, b64, rate, done){
+  try{
+    spare = spare || new Ctx(); const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    spare.decodeAudioData(bytes.buffer).then(buf => { const s = spare.createBufferSource(), g = spare.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = j.o.vol == null ? 1 : j.o.vol; s.connect(g).connect(spare.destination); s.onended = () => done('ok'); j.stopSound = () => { s.onended = null; try{ s.stop(); }catch(e){} }; s.start(); }, () => done('fail'));
+  }catch(e){ done('fail'); }
+}
+function playPC(j, text, name){
+  const v = pcVoice(name);
+  if(!v || typeof SpeechSynthesisUtterance === 'undefined') return Promise.resolve('fail');
+  return part(j, done => {
+    const u = new SpeechSynthesisUtterance(text); u.voice = v; u.rate = Math.max(.5, (j.o.rate || 1) * .92); u.pitch = j.o.pitch == null ? 1 : j.o.pitch; u.volume = j.o.vol == null ? 1 : j.o.vol;
+    let begun = false; const fail = () => { bad.add(v.name); done('fail'); };
+    const early = real.st(() => { if(!begun) fail(); }, 3500), late = real.st(() => done('ok'), 6000 + text.length * 160);
+    j.stopSound = () => { real.ct(early); real.ct(late); u.onend = u.onerror = u.onstart = null; speechSynthesis.cancel(); };
+    u.onstart = () => { begun = true; }; u.onend = () => begun ? done('ok') : fail(); u.onerror = fail;
+    speechSynthesis.cancel(); real.st(() => { if(j.halt) speechSynthesis.speak(u); }, 60); j.u = u;
+  });
+}
+const pause_ = ms => new Promise(r => real.st(r, ms));
+async function run(j){
+  if(packState === 'loading'){ const slow = real.st(() => toast('Loading the voices…'), 500); await Promise.race([packP, pause_(45000)]); real.ct(slow); toast(''); }
+  if(j.over) return;
+  if(!j.sample) await gateP;
+  if(j.over) return;
+  j.o.onstart && j.o.onstart();
+  const list = j.text.match(/[^.!?]+[.!?]*/g) || [], who = j.o.who || 'n';
+  for(let i = 0; i < list.length; i++){
+    const s = list[i].trim(); if(!/\w/.test(s)) continue;
+    let how = 'again';
+    while(how === 'again' && !j.over){
+      if(!j.sample) await gateP;
+      if(j.over) return;
+      how = 'fail';
+      if(j.o.pc) how = await playPC(j, s, j.o.pc);
+      if(how === 'fail' && !j.over){
+        const clips = plan(who, s) || (who !== 'n' && plan('n', s)) || null;
+        if(clips) for(const c of clips){ how = await playClip(j, c); if(how !== 'ok' || j.over) break; }
+        else { missed.push(who + '|' + s); how = await playPC(j, s); }
+      }
+    }
+    if(j.over) return;
+    if(i < list.length - 1) await pause_(110 / (j.o.rate || 1));
+  }
+}
+function speak(text, o = {}){
+  const sample = paused;   // only the Coach and the Sound check speak while the game stands still
+  if(!o.queue && !sample) cancel(); if(sample && !o.queue) endSamples();
+  return new Promise(res => {
+    const j = {text:String(text), o, sample, over:false};
+    j.end = () => { if(j.over) return; j.over = true; jobs.delete(j); j.halt && j.halt('cut'); res(); };
+    j.forget = () => { j.over = true; jobs.delete(j); j.halt && j.halt('cut'); };
+    jobs.add(j);
+    const p = (sample ? sampleTail : tail).then(() => j.over ? 0 : run(j)).then(j.end, e => { console.error(e); j.end(); });
+    if(sample) sampleTail = p; else tail = p;
+  });
+}
+function cancel(){ [...jobs].forEach(j => { if(!j.sample) j.end(); }); }
+function endSamples(){ [...jobs].forEach(j => { if(j.sample) j.end(); }); }
+const voice = {
+  speak, cancel, endSamples,
+  stopForPause(){ jobs.forEach(j => { if(!j.sample && j.halt) j.halt('again'); }); },
+  forget(){ [...jobs].forEach(j => j.forget()); tail = Promise.resolve(); sampleTail = Promise.resolve(); },
+  get speaking(){ return jobs.size > 0; }, get state(){ return packState; }, plan, norm, english, missed, pieced, bad
+};
+// fills a Coach voice box: the built-in voice first, then the voices of this computer
+function fillVoices(sel, chosen){
+  sel.innerHTML = ''; const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+  add('', 'Built-in voice (needs no internet)'); english().forEach(v => add(v.name, v.name + (v.localService ? '' : ' (needs the internet)')));
+  sel.value = chosen || ''; if(sel.selectedIndex < 0) sel.value = '';
+}
+
+/* ---------- Messages, Pause and Sound check ---------- */
+let toastEl = null, toastT = 0;
+function toast(t, ms){ if(!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'gk-toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); } real.ct(toastT); toastEl.hidden = !t; toastEl.style.display = t ? '' : 'none'; toastEl.textContent = t; if(ms) toastT = real.st(() => toast(''), ms); }
+function over(id, html){ const d = document.createElement('div'); d.className = 'gk-over'; d.id = id; d.hidden = true; d.innerHTML = `<div class="gk-box" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(d); return d; }
+function btn(text, cls, fn){ const b = document.createElement('button'); b.type = 'button'; b.className = 'gk-b ' + (cls || ''); b.textContent = text; b.addEventListener('click', fn); return b; }
+let G = null, playing = false, pauseOver, soundOver, pauseBtn, quitBtn, homeBtn, hearBtn, verEl, back = null;
+function setPlaying(on){ playing = on; pauseBtn.hidden = quitBtn.hidden = !on; verEl.hidden = on; if(hearBtn) hearBtn.hidden = !on; document.body.classList.toggle('gk-title', !on); if(homeBtn) homeBtn.hidden = on; fit(); }
+function openPause(){ if(!playing || !pauseOver.hidden) return; hold('pause'); pauseOver.hidden = false; pauseOver.querySelector('button').focus(); }
+function goOn(){ pauseOver.hidden = true; release('pause'); }
+function quit(){
+  pauseOver.hidden = true; voice.forget(); drop();
+  document.querySelectorAll('.fly').forEach(e => e.remove());
+  holds.clear(); holds.add('quit'); if(!paused){ holds.clear(); hold('quit'); }
+  moving = []; release('quit');
+  setPlaying(false); G.onQuit();
+}
+function openSound(){ back = document.activeElement; hold('sound'); soundOver.hidden = false; soundStep(''); soundOver.querySelector('button').focus(); }
+function closeSound(){ endSamples(); soundOver.hidden = true; release('sound'); back && back.focus && back.focus(); }
+let chimeCtx = null;
+function chime(){
+  try{
+    chimeCtx = chimeCtx || new Ctx(); Ctx.prototype.resume.call(chimeCtx);
+    [523, 659, 784, 1047].forEach((f, i) => { const o = chimeCtx.createOscillator(), g = chimeCtx.createGain(), t = chimeCtx.currentTime + .05 + i * .28; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .9); o.connect(g).connect(chimeCtx.destination); o.start(t); o.stop(t + 1); });
+    return true;
+  }catch(e){ return false; }
+}
+async function noSpeaker(){ try{ const d = await navigator.mediaDevices.enumerateDevices(); return d.length > 0 && !d.some(x => x.kind === 'audiooutput'); }catch(e){ return false; } }
+const heard = {music:null, voice:null};
+async function soundStep(what){
+  const out = $('#gkOut'); if(what === ''){ heard.music = heard.voice = null; out.innerHTML = '<p>Click <b>Play music</b>, then <b>Play voice</b>.</p>'; if(await noSpeaker()) out.innerHTML += '<p><b>This computer says it has no speaker or headphones.</b> Plug some in, then try again.</p>'; return; }
+  if(what === 'music' && !chime()){ out.innerHTML = '<p>This browser cannot make sound. Try Edge or Chrome.</p>'; return; }
+  if(what === 'voice') voice.speak('This is the voice. If you can hear it, the sound is working.', {vol:1, rate:1, pc:G.voiceName && G.voiceName()});
+  out.innerHTML = `<p>Did you hear the ${what}?</p>`;
+  const row = document.createElement('div'); row.className = 'gk-btns'; row.style.marginTop = '0'; const say = y => { heard[what] = y; soundAnswer(what); };
+  row.append(btn('Yes', '', () => say(true)), btn('No', 'soft', () => say(false))); out.append(row);
+}
+function soundAnswer(what){
+  const out = $('#gkOut'), other = what === 'music' ? 'voice' : 'music';
+  if(heard[what]){
+    if(heard[other] === false) out.innerHTML = what === 'voice' ? '<p>The voice works, and the music did not. Turn the volume up and click <b>Play music</b> once more.</p>' : voiceHelp();
+    else out.innerHTML = heard[other] ? '<p><b>The sound is working.</b> Click Close.</p>' : `<p>Good. Now click <b>Play ${other}</b>.</p>`;
+    return;
+  }
+  if(what === 'voice' && heard.music) out.innerHTML = voiceHelp();
+  else out.innerHTML = '<p><b>Try these, one at a time:</b></p><ul><li>Click the speaker picture at the bottom right of the screen. Turn the volume up. An X on the speaker means the sound is off: click it.</li><li>On a laptop, press the key with a speaker on it.</li><li>Unplug headphones, or put them on. A TV or a wireless speaker may be getting the sound.</li><li>Next to the volume, click the arrow and pick the speakers you want.</li></ul><p>Then click <b>Play music</b> again.</p>';
+}
+function voiceHelp(){ return packState === 'ready' ? '<p>The music works, and the voice did not. Close this, click <b>Coach</b>, and set Voice to <b>Built-in voice</b>. Then try again.</p>' : '<p>The voices did not load. Close the game and open it again. If you got the game as files, its <b>voices</b> folder must sit beside it.</p>'; }
+
+/* Makes the whole game fit the window, so no button is ever under the edge. The pictures shrink first and most (--k);
+   the letters shrink with them, but not below 80% unless the window is tiny (the number given to G.fit). */
+let fitT = 0, squeeze = 0;
+function fit(){
+  if(!G) return;
+  const root = document.documentElement;
+  const set = u => { squeeze = u; root.style.setProperty('--k', (1 - .68 * u).toFixed(4)); G.fit(+(u < .5 ? 1 - .4 * u : .8 - Math.max(0, u - .85) * 1.5).toFixed(4)); };
+  const fits = () => Math.max(root.scrollHeight, document.body.scrollHeight) <= innerHeight;
+  set(0);
+  if(!fits()){ let lo = 0, hi = 1; for(let i = 0; i < 7; i++){ const m = (lo + hi) / 2; set(m); if(fits()) hi = m; else lo = m; } set(hi); }
+  const z = parseFloat(getComputedStyle(root).getPropertyValue('--z')); if(z) $(G.coach).style.setProperty('--z', Math.max(1.1, z));   // the Coach scrolls, so its letters stay readable
+  G.onFit && G.onFit();
+}
+const fitSoon = () => { real.ct(fitT); fitT = real.st(fit, 40); };
+
+function init(o){
+  G = o;
+  const icon = document.createElement('link'); icon.rel = 'icon'; icon.type = 'image/svg+xml'; icon.href = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Cpath d=%22M28 118c0-52 44-82 100-82s100 30 100 82z%22 fill=%22%23e0912f%22/%3E%3Cg fill=%22%23fff3d0%22%3E%3Cellipse cx=%2292%22 cy=%2274%22 rx=%229%22 ry=%226%22/%3E%3Cellipse cx=%22130%22 cy=%2260%22 rx=%229%22 ry=%226%22/%3E%3Cellipse cx=%22168%22 cy=%2276%22 rx=%229%22 ry=%226%22/%3E%3Cellipse cx=%22130%22 cy=%2292%22 rx=%229%22 ry=%226%22/%3E%3C/g%3E%3Cpath d=%22M20 118h216v16q-18 26-36 0-18 26-36 0-18 26-36 0-18 26-36 0-18 26-36 0-18 26-36 0z%22 fill=%22%2349a83c%22/%3E%3Crect x=%2224%22 y=%22142%22 width=%22208%22 height=%2234%22 rx=%2217%22 fill=%22%236d3517%22/%3E%3Cpath d=%22M28 184h200v10a34 34 0 0 1-34 34H62a34 34 0 0 1-34-34z%22 fill=%22%23e0912f%22/%3E%3C/svg%3E'; document.head.appendChild(icon);
+  document.title = `Free ${o.name} ${VERSION}`;
+  const bar = document.createElement('div'); bar.className = 'gk-bar';
+  verEl = document.createElement('span'); verEl.className = 'gk-ver'; verEl.textContent = 'Version ' + VERSION;
+  pauseBtn = btn('Pause', '', openPause); pauseBtn.id = 'gkPause'; quitBtn = btn('Quit', 'soft', quit); quitBtn.id = 'gkQuit'; pauseBtn.hidden = quitBtn.hidden = true;
+  const snd = btn('Sound check', 'soft', openSound); snd.id = 'gkSound';
+  bar.append(verEl); if(o.hear){ hearBtn = btn('Hear it', '', o.hear); hearBtn.id = 'gkHear'; hearBtn.hidden = true; bar.append(hearBtn); } bar.append(pauseBtn, quitBtn);
+  if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = '../index.html'; homeBtn.textContent = 'All games'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  if(location.protocol === 'file:'){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = 'https://djt1953.github.io/office-tools-and-learning-games/'; homeBtn.target = '_blank'; homeBtn.rel = 'noopener'; homeBtn.textContent = 'Update check'; homeBtn.title = 'Opens the web page of the games. A newer version is there if its number is higher than ' + VERSION + '.'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  bar.append(snd); const coach = $(o.coachBtn); coach.classList.add('gk-b', 'soft'); coach.before(bar); bar.append(coach);
+  pauseOver = over('gkPauseBox', '<h2>Paused</h2><p>Nothing moves until you click Keep playing.</p><div class="gk-btns"></div>');
+  pauseOver.querySelector('.gk-btns').append(btn('Keep playing', '', goOn), btn('Sound check', 'soft', openSound), btn(o.quitText || 'Quit', 'soft', quit));
+  soundOver = over('gkSoundBox', '<h2>Sound check</h2><div class="gk-step"><span>1. Music</span></div><div class="gk-step b"><span>2. Voice</span></div><div id="gkOut" aria-live="polite" style="min-height:120px"></div><div class="gk-btns"></div>');
+  const st = soundOver.querySelectorAll('.gk-step'); st[0].append(btn('Play music', '', () => soundStep('music'))); st[1].append(btn('Play voice', '', () => soundStep('voice')));
+  soundOver.querySelector('.gk-btns').append(btn('Close', 'soft', closeSound));
+  const sheet = $(o.coach); new MutationObserver(() => sheet.hidden ? release('coach') : hold('coach')).observe(sheet, {attributes:true, attributeFilter:['hidden']});
+  addEventListener('keydown', e => {
+    if(e.key !== 'Escape') return; e.stopImmediatePropagation();
+    if(!soundOver.hidden) closeSound(); else if(!sheet.hidden) $(o.coachClose).click(); else if(!pauseOver.hidden) goOn(); else openPause();
+  }, true);
+  document.addEventListener('visibilitychange', () => { if(document.hidden) openPause(); });   // another tab or a minimized window: the game waits
+  addEventListener('resize', fitSoon); new ResizeObserver(() => { if(squeeze < 1 && document.documentElement.scrollHeight > innerHeight) fit(); }).observe($('.app')); if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+  loadPack(o.voices); fit();
+}
+return {VERSION, clock, voice, init, setPack, fillVoices, setPlaying, fit, fitSoon, toast, hold, release, quit, openPause, get paused(){ return paused; }, get playing(){ return playing; }};
+})();
+</script>
+<!--/kit-->
 <script>
 (() => {
 'use strict';
+const {setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance} = GameKit.clock;   // timers that Pause can stop
 const $ = s => document.querySelector(s);
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -276,8 +574,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
    Canvases hold the screen's real pixels (up to 3 per point). If frames start running long, sharpness steps down and stays below the level that struggled. */
 const DESIGN = {w:1100, sceneH:464};
 let Z = 1;
-function fitScale(){
-  const z = Math.max(1, Math.min(0.5 * innerHeight / DESIGN.sceneH, innerWidth / DESIGN.w)), changed = Math.abs(z - Z) > 0.005;
+function fitScale(k = 1){   // k: how much GameKit shrinks a game that is taller than the window
+  const z = k * Math.max(1, Math.min(0.5 * innerHeight / DESIGN.sceneH, innerWidth / DESIGN.w)), changed = Math.abs(z - Z) > 0.005;
   Z = z; document.documentElement.style.setProperty('--z', z.toFixed(4));
   return changed;
 }
@@ -851,7 +1149,6 @@ function resize(){
   const r = cv.getBoundingClientRect(); CW = r.width / Z; CH = r.height / Z;
   cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); ctx.setTransform(d * Z, 0, 0, d * Z, 0, 0);
 }
-window.addEventListener('resize', () => { if(fitScale() && !$('#startScreen').hidden) renderStart(); resize(); });
 
 function geo(){
   const Wd = CW, H = CH, type = P.rig;
@@ -1615,45 +1912,12 @@ function updateAudio(){
   EN.ace.set(rpm, vol, load);
 }
 /* ---------- Voice ---------- */
-const hasVoice = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
-let voice = null, speaking = false;
-// Best available low male voice. "Natural"/"Online" voices (Microsoft Edge) and enhanced voices sound most human.
-function scoreVoice(v){
-  const n = v.name.toLowerCase(); let sc = 0;
-  if(/natural|neural|online|premium|enhanced/.test(n)) sc += 50;
-  if(/google uk english male/.test(n)) sc += 30;
-  if(/\b(guy|andrew|christopher|eric|davis|brian|roger|steffan|tony|jason|ryan|thomas|daniel|evan|aaron|tom|alex|fred|david|mark|james|george|reed|ralph)\b/.test(n)) sc += 20;
-  if(/\bmale\b/.test(n)) sc += 15;
-  if(/female|zira|aria|jenny|samantha|victoria|karen|moira|tessa|susan|hazel|libby|sonia|emma|ava|michelle|serena|kate|ana\b/.test(n)) sc -= 80;
-  if(/en[-_]us/i.test(v.lang)) sc += 5;
-  return sc;
+// The recorded voice that comes with the game (see GameKit), or the computer voice picked in Coach.
+let speaking = false;
+function say(text, who){
+  return GameKit.voice.speak(text, {who, rate:P.rate / 0.9, pc:P.voiceName, onstart(){ speaking = true; $('#hearBtn').classList.add('talking'); }})
+    .then(() => { if(!GameKit.voice.speaking){ speaking = false; $('#hearBtn').classList.remove('talking'); } });
 }
-const englishVoices = () => hasVoice ? speechSynthesis.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => scoreVoice(b) - scoreVoice(a)) : [];
-function pickVoice(){
-  if(!hasVoice) return;
-  const en = englishVoices();
-  voice = (P.voiceName && en.find(v => v.name === P.voiceName)) || en[0] || null;
-}
-if(hasVoice){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-let speakId = 0;
-function say(text){
-  return new Promise(res => {
-    if(!hasVoice){ setTimeout(res, 500); return; }
-    const id = ++speakId;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    if(voice) u.voice = voice;
-    u.rate = P.rate; u.volume = 1;
-    u.pitch = voice && /natural|neural|online/i.test(voice.name) ? 1 : 0.82;   // deepen the plainer voices; natural voices sound worse when pitched
-    let done = false;
-    const fin = () => { if(done) return; done = true; if(id === speakId){ speaking = false; $('#hearBtn').classList.remove('talking'); } res(); };
-    u.onend = fin; u.onerror = fin;
-    setTimeout(fin, 1500 + text.length * 95 / P.rate);   // safety net if the browser never reports the end
-    speaking = true; $('#hearBtn').classList.add('talking');
-    setTimeout(() => { if(id === speakId) speechSynthesis.speak(u); }, 70); // Chrome drops speech queued right after cancel()
-  });
-}
-
 // Ace's name in about one spoken line in three, on top of the start, finish, unlock and reminder lines.
 let nameTick = 0;
 const named = (plain, withName) => (++nameTick % 3 === 0) ? withName : plain;
@@ -1740,7 +2004,7 @@ const aceCmd = line => line.replace(/(Find|Click) ([\w ]+)\.$/, (m, verb, word) 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-function show(id){ ['startScreen', 'raceScreen', 'finishScreen'].forEach(s => $('#' + s).hidden = s !== id); }
+function show(id){ ['startScreen', 'raceScreen', 'finishScreen'].forEach(s => $('#' + s).hidden = s !== id); GameKit.setPlaying(id === 'raceScreen'); }
 function clearIdle(){ if(R.idle){ clearTimeout(R.idle); R.idle = null; } }
 function armIdle(){
   clearIdle();
@@ -2018,10 +2282,6 @@ function renderStart(){
     box.appendChild(b);
   });
 }
-function checkVoice(){
-  if(!hasVoice){ $('#noSound').hidden = false; return; }
-  setTimeout(() => { if(speechSynthesis.getVoices().length === 0) $('#noSound').hidden = false; }, 2500);
-}
 function parkView(){
   S.ride.off = 0; S.ride.roll = null; S.ride.moving = false;
   Object.assign(S.bot, {x:null, at:'home', dur:0, carry:null, mood:'idle', moodUntil:0, spin:0});
@@ -2034,8 +2294,8 @@ function renderCoach(){
   const intro = introduced(), races = P.races, recent = races.slice(-5);
   const rr = recent.length ? Math.round(100 * recent.reduce((a, r) => a + r.first, 0) / recent.reduce((a, r) => a + r.asks, 0)) : 0;
   $('#coachSummary').textContent = races.length
-    ? `${races.length} orders played. ${intro.length} of ${WORDS.length} words introduced. First-try accuracy over the last ${recent.length} orders: ${rr}%. Cards shown: ${choiceCount()}. Progress is saved in this browser on this computer only; Back up progress gives you a code to keep it safe.`
-    : 'No orders yet. Words come in two at a time, most common menu words first; new ones arrive only when the earlier ones are holding. Progress is saved in this browser on this computer only; Back up progress gives you a code to keep it safe.';
+    ? `${races.length} orders played. ${intro.length} of ${WORDS.length} words introduced. First-try accuracy over the last ${recent.length} orders: ${rr}%. Cards shown: ${choiceCount()}. Progress is saved on this computer only; Back up progress gives you a code to keep it safe.`
+    : 'No orders yet. Words come in two at a time, most common menu words first; new ones arrive only when the earlier ones are holding. Progress is saved on this computer only; Back up progress gives you a code to keep it safe.';
   const upNext = WORDS.filter(w => !P.words[w] || !P.words[w].intro).slice(0, 4);
   $('#coachRows').innerHTML = WORDS.filter(w => (P.words[w] && P.words[w].intro) || upNext.includes(w)).map(w => {
     const s = P.words[w] || {seen:0, first:0, streak:0, last:null, rseen:0, rfirst:0}, st = status(w);
@@ -2049,9 +2309,7 @@ function renderCoach(){
   document.querySelectorAll('#caseSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === P.kase));
   document.querySelectorAll('#animalSeg button').forEach(b => b.classList.toggle('on', +b.dataset.a === P.animals));
   document.querySelectorAll('#lenSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === raceLen()));
-  const sel = $('#voiceSel'), vs = englishVoices();
-  sel.innerHTML = vs.length ? vs.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name}</option>`).join('') : '<option>No voices found</option>';
-  if(voice) sel.value = voice.name;
+  GameKit.fillVoices($('#voiceSel'), P.voiceName);
   $('#resetBtn').textContent = 'Reset all progress'; $('#resetBtn').dataset.arm = '';
 }
 function report(){
@@ -2070,7 +2328,7 @@ $('#choiceSeg').addEventListener('click', e => { const b = e.target.closest('but
 $('#engSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; P.eng = +b.dataset.e; save(); renderCoach(); if(!EN.ace) revOnce(P.rig); });
 $('#caseSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; P.kase = b.dataset.k; save(); renderCoach(); });
 $('#animalSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; P.animals = +b.dataset.a; save(); renderCoach(); });
-$('#voiceSel').addEventListener('change', e => { P.voiceName = e.target.value; save(); pickVoice(); say('Ace, find chicken.'); });
+$('#voiceSel').addEventListener('change', e => { P.voiceName = e.target.value; save(); say('Ace, find chicken.'); });
 $('#voiceTest').addEventListener('click', () => say('Nailed it, Ace. Ace, find chicken.'));
 $('#copyBtn').addEventListener('click', () => {
   backupUI('report'); const txt = report(), out = $('#copyOut');
@@ -2083,6 +2341,7 @@ $('#resetBtn').addEventListener('click', e => {
   const b = e.currentTarget;
   if(!b.dataset.arm){ b.dataset.arm = '1'; b.textContent = 'Click again to erase everything'; return; }
   Object.assign(P, {words:{}, races:[], wins:0, rig:'dually', choices:2, choiceLock:0});
+  if(GameKit.playing) GameKit.quit();
   save(); renderCoach(); renderStart();
 });
 
@@ -2126,7 +2385,7 @@ $('#restoreBtn').addEventListener('click', () => {
   R.token++; clearIdle(); stopEngine();
   Object.keys(P).forEach(k => delete P[k]); Object.assign(P, JSON.parse(JSON.stringify(P_DEF)), r.data);
   if(!RIGS.some(x => x.id === P.rig && P.wins >= x.wins)) P.rig = 'dually';
-  save(); pickVoice(); show('startScreen'); parkView(); renderStart(); renderCoach();
+  save(); show('startScreen'); parkView(); renderStart(); renderCoach();
   out.value = ''; backupUI(null, `Progress restored: ${P.wins} orders done, ${introduced().length} words met.`);
 });
 
@@ -2170,8 +2429,10 @@ function frame(ts){
 ENGINE_FX.pop = (ms, big) => setTimeout(() => { S.ride.flame = Math.max(S.ride.flame || 0, big ? 1 : 0.6); }, ms);
 if(window.__TEST__){ window.__R = R; window.__P = P; window.__FROM = FROM; window.__S = S; window.__WORDS = WORDS; window.__picHTML = picHTML; window.__disp = disp; }
 if(MENU.length !== 80) console.warn('menu list length', MENU.length);
+GameKit.init({name:'Menu Run', voices:'voices/menu-run.js', coachBtn:'#coachBtn', coach:'#coach', coachClose:'#coachClose', quitText:'Quit to start', voiceName:() => P.voiceName,
+  fit(k){ fitScale(k); resize(); }, onFit(){ if(!$('#startScreen').hidden) renderStart(); },
+  onQuit(){ R.token++; R.locked = true; speaking = false; $('#hearBtn').classList.remove('talking'); clearIdle(); stopEngine(); show('startScreen'); renderStart(); parkView(); requestAnimationFrame(frame); }});
 renderStart();
-checkVoice();
 show('startScreen');
 parkView();
 requestAnimationFrame(t => { resize(); frame(t); });

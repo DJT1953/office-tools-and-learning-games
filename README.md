@@ -8,18 +8,18 @@ You may download and use everything here for free, but do not modify or redistri
 
 ## Learning games
 
-The games speak out loud and run in a web browser, with nothing to install. Turn the sound on. They were built for developing adults practicing remedial reading and everyday money/counting skills. Each has a coach panel for adults adjusting the lessons, and progress stays in that browser on that computer.
+The games speak out loud and run in a web browser, with nothing to install, or as a program on a Windows PC. Turn the sound on; if you hear nothing, click Sound check in the game. They were built for developing adults practicing remedial reading and everyday money/counting skills. Each has a coach panel for adults adjusting the lessons, and progress stays in that browser on that computer.
 
-| Game | Practice | Play |
-|---|---|---|
-| Word Race | Hear a word, then find it, while racing a rival | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/word-race.html) |
-| Oval Showdown | Match words in upper and lower case on an oval track | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/oval-showdown.html) |
-| Haunted House Payday | Count out dollar bills and get change back | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/haunted-house-payday.html) |
-| Christmas Gift Run | Pay with bills and coins and watch your change | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/christmas-gift-run.html) |
-| Menu Run | Read menu words and learn where food comes from | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/menu-run.html) |
-| Carol Match | Match real photos to words; each match spells the word aloud and plays a note of a Christmas carol | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/carol-match.html) |
+| Game | Practice | Play | Install |
+|---|---|---|---|
+| Free Word Race | Hear a word, then find it, while racing a rival | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/word-race.html) | [Easy installer 1.0.0](https://github.com/DJT1953/DJT-apps/releases/download/word-race-v1.0.0/Free.Word.Race.Setup.1.0.0.exe) |
+| Free Oval Showdown | Match words in upper and lower case on an oval track | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/oval-showdown.html) | [Easy installer 1.0.0](https://github.com/DJT1953/DJT-apps/releases/download/oval-showdown-v1.0.0/Free.Oval.Showdown.Setup.1.0.0.exe) |
+| Free Haunted House Payday | Count out dollar bills and get change back | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/haunted-house-payday.html) | [Easy installer 1.0.0](https://github.com/DJT1953/DJT-apps/releases/download/haunted-house-payday-v1.0.0/Free.Haunted.House.Payday.Setup.1.0.0.exe) |
+| Free Christmas Gift Run | Pay with bills and coins and watch your change | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/christmas-gift-run.html) | [Easy installer 1.0.0](https://github.com/DJT1953/DJT-apps/releases/download/christmas-gift-run-v1.0.0/Free.Christmas.Gift.Run.Setup.1.0.0.exe) |
+| Free Menu Run | Read menu words and learn where food comes from | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/menu-run.html) | [Easy installer 1.0.0](https://github.com/DJT1953/DJT-apps/releases/download/menu-run-v1.0.0/Free.Menu.Run.Setup.1.0.0.exe) |
+| Free Carol Match | Match real photos to words; each match spells the word aloud and plays a note of a Christmas carol | [Play](https://djt1953.github.io/office-tools-and-learning-games/games/carol-match.html) | [Easy installer 1.0.0](https://github.com/DJT1953/DJT-apps/releases/download/carol-match-v1.0.0/Free.Carol.Match.Setup.1.0.0.exe) |
 
-[Download all six games](https://github.com/DJT1953/office-tools-and-learning-games/releases/latest/download/learning-games.zip) to play without an internet connection. Their lettering (fonts) comes inside the download.
+The Easy installer puts a game on a PC with Windows 10 or 11, where it needs no internet. The voices are recorded and come with the game; they were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache License 2.0).
 
 Carol Match's photos come from Wikimedia Commons and keep their own licenses (public domain, CC0, CC BY and CC BY-SA), listed in the game's Photo credits and in [the photo credits](docs/games/carol-match-photos/CREDITS.md).
 

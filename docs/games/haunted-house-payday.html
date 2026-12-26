@@ -35,7 +35,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:calc(3px*v
 .coachBtn:hover{color:var(--bone)}
 
 /* scene */
-.scene{position:relative;width:100%;max-width:calc(46vh * 16 / 9);min-width:min(100%,calc(320px*var(--z)));margin:0 auto;aspect-ratio:16/9;border-radius:calc(12px*var(--z));overflow:hidden;border:calc(1px*var(--z)) solid var(--line);container-type:inline-size;background:#000}
+.scene{position:relative;width:100%;max-width:calc(46vh * var(--k) * 16 / 9);min-width:min(100%,calc(320px*var(--z)));margin:0 auto;aspect-ratio:16/9;border-radius:calc(12px*var(--z));overflow:hidden;border:calc(1px*var(--z)) solid var(--line);container-type:inline-size;background:#000}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sign{position:absolute;left:54%;top:21%;width:14%;height:26%;background:linear-gradient(180deg,#7a5232,#5b3a20);border:calc(3px*var(--z)) solid #2e1c0e;border-radius:calc(6px*var(--z));box-shadow:0 calc(6px*var(--z)) calc(18px*var(--z)) rgba(0,0,0,.6),inset 0 0 0 calc(3px*var(--z)) rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:800;color:#fff3dc;font-size:9.5cqw;line-height:1;text-shadow:0 calc(3px*var(--z)) 0 #2e1c0e}
 .sign small{font-size:.45em;align-self:flex-start;margin-top:.5em;margin-right:.05em}
@@ -49,12 +49,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:calc(3px*v
 .ride{width:13cqw;padding:.5cqw;border-radius:1cqw;border:.3cqw solid var(--line);background:rgba(25,18,33,.85);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.3cqw;font-size:1.5cqw;font-family:var(--num);font-weight:700;letter-spacing:.03em;color:var(--dim)}
 .ride canvas{width:100%;height:auto;aspect-ratio:12/7;position:static}
 .ride.on{border-color:var(--candle);color:var(--bone)}
-.ride[disabled]{cursor:default;opacity:.45}
+.ride[disabled]{cursor:default}
+.ride[disabled] canvas{opacity:.65}
+/* before a run only the big picture shows: the money and the squares have nothing to do yet */
+.gk-title .meter,.gk-title .track,.gk-title .bench,.gk-title .walletWrap,.gk-title .caption,.gk-title .tags{display:none}
+body:not(.gk-title) .start{display:none}
+.gk-title .scene{max-width:calc(66vh * var(--k) * 16 / 9)}
+.start{display:flex;flex-direction:column;align-items:center;gap:calc(12px*var(--z))}
+.start .play{font-size:calc(30px*var(--z));padding:calc(10px*var(--z)) calc(46px*var(--z));border-width:calc(3px*var(--z));box-shadow:none}
+.start .rides{margin:0;gap:calc(10px*var(--z))}
+.start .ride{width:calc(146px*var(--z));padding:calc(5px*var(--z));gap:calc(3px*var(--z));border-width:calc(3px*var(--z));border-radius:calc(11px*var(--z));font-size:calc(15px*var(--z));color:var(--bone);background:rgba(12,14,26,.94)}
 
 /* counting road */
 .road{position:relative;padding-top:calc(24px*var(--z))}
 .track{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:calc(3px*var(--z))}
-.cell{position:relative;height:clamp(calc(34px*var(--z)),6.4vh,calc(56px*var(--z)));border-radius:calc(6px*var(--z));background:var(--panel);border:calc(2px*var(--z)) solid #2d2238;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:clamp(calc(13px*var(--z)),2vw,calc(24px*var(--z)));color:#6f6080;font-variant-numeric:tabular-nums;transition:background .15s,color .15s;box-sizing:border-box}
+.cell{position:relative;height:clamp(calc(34px*var(--z)),6.4vh*var(--k),calc(56px*var(--z)));border-radius:calc(6px*var(--z));background:var(--panel);border:calc(2px*var(--z)) solid #2d2238;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:clamp(calc(13px*var(--z)),2vw,calc(24px*var(--z)));color:#6f6080;font-variant-numeric:tabular-nums;transition:background .15s,color .15s;box-sizing:border-box}
 .cell.slot{border:calc(2px*var(--z)) dashed rgba(255,122,26,.65);color:#c9a98a}
 .cell.target{border:calc(3px*var(--z)) solid var(--pumpkin);color:var(--bone)}
 .cell.target::after{content:"";position:absolute;left:50%;top:calc(-24px*var(--z));width:calc(22px*var(--z));height:calc(20px*var(--z));transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Crect x='10' y='0' width='3' height='5' rx='1' fill='%234a7a2a'/%3E%3Cellipse cx='11' cy='12' rx='10' ry='7.5' fill='%23ff7a1a'/%3E%3Cpath d='M5 10l2.5-2.5L10 10zM12 10l2.5-2.5L17 10zM6 14h10l-2 2h-6z' fill='%233a1600'/%3E%3C/svg%3E") no-repeat center/contain}
@@ -162,10 +171,9 @@ th{color:var(--dim);font-weight:600;font-size:calc(12px*var(--z));letter-spacing
     <div class="banner" id="banner" hidden></div>
     <div class="title" id="title">
       <h2>Haunted House<br>Payday</h2>
-      <button class="play" id="play">PLAY</button>
-      <div class="rides" id="rides"></div>
     </div>
   </div>
+  <div class="start"><button class="play" id="play">PLAY</button><div class="rides" id="rides" role="group" aria-label="Pick your ride"></div></div>
 
   <div class="road"><div class="track" id="track"></div></div>
 
@@ -223,7 +231,7 @@ th{color:var(--dim);font-weight:600;font-size:calc(12px*var(--z));letter-spacing
     <p class="note">Nothing pays by itself: the player clicks the green hand when they think they have counted enough. Clicking it too soon gets "Not yet." Adding a bill past the price counts on into red squares, then the bill goes back with a gentle correction.</p>
     <p class="note">Each lit square on the counting road is one dollar. The player never adds or subtracts: every bill is counted one dot at a time, carrying on from the squares already lit. When they hand over a bill that is bigger than they need, change comes back counted up from the price, the way an honest cashier does it. On levels 4 and 5 a monster sometimes holds back a bill, and the player has to spot the empty blue squares.</p>
     <p class="note">Monsters speak with the computer's plain built-in voices, pitched up or down, because the smoother "Natural" voices mostly ignore pitch. On Windows that usually means David for most monsters and Zira for the Witch. If a monster is hard to understand, switch Monster voices to the narrator.</p>
-    <p class="note">Progress is saved in this browser only. Back up progress gives you a code to keep somewhere safe; Restore from backup puts it back, on this computer or another one.</p>
+    <p class="note">Progress is saved on this computer only. Back up progress gives you a code to keep somewhere safe; Restore from backup puts it back, on this computer or another one.</p>
     <div class="actions">
       <button class="btn" id="cCopy">Copy report</button>
       <button class="btn" id="cBackup">Back up progress</button>
@@ -235,23 +243,320 @@ th{color:var(--dim);font-weight:600;font-size:calc(12px*var(--z));letter-spacing
   </div>
 </div>
 
+<!--kit-->
+<style>
+/* Shared by all six games: Pause, Sound check, version. Sizes follow the game's own scale (--z). */
+:root{--k:1}
+.gk-bar{display:flex;align-items:center;gap:calc(8px*var(--z,1));margin-left:auto}
+.gk-b{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;font-size:calc(16px*var(--z,1));line-height:1.15;color:#111;background:#f2c230;border:0;border-radius:calc(9px*var(--z,1));padding:calc(8px*var(--z,1)) calc(14px*var(--z,1));white-space:nowrap;cursor:pointer;text-decoration:none;display:inline-block}
+.gk-b.soft{background:#d9e4ee}
+.gk-b:hover{filter:brightness(1.08)}
+.gk-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gk-b[hidden],.gk-over[hidden],.gk-ver[hidden]{display:none!important}
+.gk-ver{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-size:calc(14px*var(--z,1));color:#c3ccd6;white-space:nowrap}
+.gk-over{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(6,10,14,.78);padding:12px;overflow:auto}
+.gk-box{width:min(640px,100%);box-sizing:border-box;background:#f4f1e8;color:#161616;border-radius:16px;padding:clamp(14px,3vh,22px) 26px;font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-size:clamp(14.4px,2.9vh,18px);line-height:1.4;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.gk-box h2{margin:0 0 10px;font-size:1.65em;line-height:1.1;color:#161616;font-family:inherit;font-weight:700;letter-spacing:0;text-transform:none;text-shadow:none}
+.gk-box p{margin:8px 0;color:#161616;font-size:1em}
+.gk-box ul{margin:8px 0;padding-left:24px}.gk-box li{margin:5px 0}
+.gk-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.gk-box .gk-b{font-size:1.1em;border-radius:11px;padding:.6em 1em}
+.gk-box .gk-b:focus-visible{outline-color:#1a4f8a}
+.gk-step{background:#e6eef5;border-radius:12px;padding:12px 14px;margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.gk-step.b{background:#eef0df}
+.gk-step span{flex:1 1 190px}
+.gk-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;background:#f2c230;color:#111;font:700 18px 'Atkinson Hyperlegible',Verdana,sans-serif;padding:10px 20px;border-radius:12px;max-width:92vw;text-align:center}
+</style>
+<script>
+/* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
+window.GameKit = (() => {
+'use strict';
+const VERSION = '1.0.0';
+const $ = s => document.querySelector(s);
+
+/* ---------- A clock that can stop ----------
+   The games take their timers from here, so Pause stops everything at once (waits, moving pictures, hints) and goes on from the same spot.
+   drop() forgets every timer: after Quit no step of the old round can ever go on. */
+const real = {st:window.setTimeout.bind(window), ct:window.clearTimeout.bind(window), raf:window.requestAnimationFrame.bind(window), caf:window.cancelAnimationFrame.bind(window), now:() => performance.now()};
+let away = 0, stopAt = 0, nextId = 1, paused = false;
+const timers = new Map(), frames = new Map();
+const now = () => (paused ? stopAt : real.now()) - away;
+function arm(id, t){ t.h = real.st(() => { if(t.every != null){ t.due += t.every; arm(id, t); } else timers.delete(id); t.fn(...t.args); }, Math.max(0, t.due - now())); }
+function setT(fn, ms, args, every){ const id = nextId++, t = {fn, args, every, due:now() + (+ms || 0)}; timers.set(id, t); if(!paused) arm(id, t); return id; }
+function clearT(id){ const t = timers.get(id); if(t){ real.ct(t.h); timers.delete(id); } }
+function runFrame(id){ const f = frames.get(id); if(f){ frames.delete(id); f.fn(now()); } }
+const clock = {
+  setTimeout:(fn, ms, ...a) => setT(fn, ms, a), clearTimeout:clearT,
+  setInterval:(fn, ms, ...a) => setT(fn, ms, a, Math.max(4, +ms || 0)), clearInterval:clearT,
+  requestAnimationFrame(fn){ const id = nextId++; frames.set(id, {fn}); if(!paused) frames.get(id).h = real.raf(() => runFrame(id)); return id; },
+  cancelAnimationFrame(id){ const f = frames.get(id); if(f){ real.caf(f.h); frames.delete(id); } },
+  performance:{now}
+};
+function drop(){ [...timers.keys()].forEach(clearT); [...frames.keys()].forEach(clock.cancelAnimationFrame); }
+
+/* ---------- Sound that stops with the clock ---------- */
+const sounds = [], Ctx = window.AudioContext || window.webkitAudioContext;
+if(Ctx) window.AudioContext = window.webkitAudioContext = class extends Ctx {
+  constructor(...a){ super(...a); sounds.push(this); }
+  resume(){ return paused ? Promise.resolve() : super.resume(); }
+};
+
+/* ---------- Pause ---------- */
+const holds = new Set(); let moving = [], letGo = null, gateP = Promise.resolve();
+function hold(why){
+  if(holds.has(why)) return; holds.add(why);
+  if(paused) return;
+  stopAt = real.now(); paused = true; gateP = new Promise(r => letGo = r);
+  timers.forEach(t => real.ct(t.h)); frames.forEach(f => real.caf(f.h));
+  sounds.forEach(c => { if(c.state === 'running') c.suspend(); });
+  moving = document.getAnimations ? document.getAnimations().filter(a => a.playState === 'running') : []; moving.forEach(a => a.pause());
+  voice.stopForPause();
+}
+function release(why){
+  if(!holds.delete(why) || holds.size) return;
+  voice.endSamples();
+  away += real.now() - stopAt; paused = false;
+  timers.forEach((t, id) => arm(id, t)); frames.forEach((f, id) => { f.h = real.raf(() => runFrame(id)); });
+  sounds.forEach(c => { if(c.state === 'suspended') c.resume(); });
+  moving.forEach(a => { try{ a.play(); }catch(e){} }); moving = [];
+  letGo();
+}
+// the window changed size while everything stands still: draw one picture so it is not left blank
+addEventListener('resize', () => { if(paused) real.st(() => { if(paused) [...frames.keys()].forEach(runFrame); }, 60); });
+
+/* ---------- The voice ----------
+   Every line is a recording that comes with the game. Words that are not in the recordings (a typed name) use a voice of this computer. */
+const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+let pack = null, packState = 'none', packDone; const packP = new Promise(r => packDone = r);
+const missed = [], pieced = [], jobs = new Set(), bad = new Set();
+let tail = Promise.resolve(), sampleTail = Promise.resolve();
+function loadPack(url){
+  packState = 'loading';
+  const s = document.createElement('script'); s.async = true; s.src = url;
+  s.onerror = () => { packState = 'failed'; packDone(); };
+  s.onload = () => { if(packState === 'loading'){ packState = 'failed'; packDone(); } };
+  document.head.appendChild(s);
+}
+function setPack(clips){ pack = clips; packState = 'ready'; packDone(); }
+// the recordings that say one sentence: the whole sentence, or its start and end around a sum of money
+function plan(who, sentence){
+  if(!pack) return null;
+  const n = norm(sentence); if(!n) return [];
+  const get = k => pack[who + '|' + k];
+  if(get(n)) return [get(n)];
+  const w = n.split(' '), N = w.length;
+  const cover = i => {
+    if(i === N) return [];
+    for(let j = N; j > i; j--){
+      const p = w.slice(i, j).join(' '), c = (i > 0 && j === N && get('~' + p)) || (j < N && get(p + '~')) || (j - i > 1 || /^\d+$/.test(p) ? get(p) : null);
+      if(c){ const rest = cover(j); if(rest) return [c, ...rest]; }
+    }
+    return null;
+  };
+  const c = cover(0); if(c) pieced.push(who + '|' + n);
+  return c;
+}
+const english = () => { try{ return speechSynthesis.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)); }catch(e){ return []; } };
+function pcVoice(name){
+  const all = english(), pick = name && all.find(v => v.name === name && !bad.has(name));
+  if(pick) return pick;
+  const score = v => (v.localService ? 100 : 0) + (/\b(david|mark|guy|daniel|george|alex|fred|james|tom|aaron)\b|\bmale\b/i.test(v.name) ? 20 : 0) + (/en[-_]us/i.test(v.lang) ? 5 : 0);
+  return all.filter(v => !bad.has(v.name)).sort((a, b) => score(b) - score(a))[0] || null;
+}
+function part(j, start){ return new Promise(res => { let over = false; j.halt = r => { if(over) return; over = true; j.halt = null; j.stopSound && j.stopSound(); j.stopSound = null; res(r); }; start(j.halt); }); }
+function playClip(j, b64){
+  return part(j, done => {
+    const a = new Audio('data:audio/mpeg;base64,' + b64), rate = Math.max(.5, Math.min(2, j.o.rate || 1));
+    a.preservesPitch = true; a.defaultPlaybackRate = a.playbackRate = rate; a.volume = Math.max(0, Math.min(1, j.o.vol == null ? 1 : j.o.vol));
+    const guard = real.st(() => done('fail'), 3000 + b64.length * .19 / rate);   // 32 kbit sound: 4,000 bytes a second
+    j.stopSound = () => { real.ct(guard); a.onended = a.onerror = null; a.pause(); a.removeAttribute('src'); };
+    a.onended = () => done('ok'); a.onerror = () => { j.stopSound = null; real.ct(guard); viaContext(j, b64, rate, done); };
+    const p = a.play(); if(p) p.catch(e => { if(e.name !== 'AbortError') done('fail'); });
+  });
+}
+// a browser that will not play sound from inside the page this way gets the same recording another way
+let spare = null;
+function viaContext(j, b64, rate, done){
+  try{
+    spare = spare || new Ctx(); const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    spare.decodeAudioData(bytes.buffer).then(buf => { const s = spare.createBufferSource(), g = spare.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = j.o.vol == null ? 1 : j.o.vol; s.connect(g).connect(spare.destination); s.onended = () => done('ok'); j.stopSound = () => { s.onended = null; try{ s.stop(); }catch(e){} }; s.start(); }, () => done('fail'));
+  }catch(e){ done('fail'); }
+}
+function playPC(j, text, name){
+  const v = pcVoice(name);
+  if(!v || typeof SpeechSynthesisUtterance === 'undefined') return Promise.resolve('fail');
+  return part(j, done => {
+    const u = new SpeechSynthesisUtterance(text); u.voice = v; u.rate = Math.max(.5, (j.o.rate || 1) * .92); u.pitch = j.o.pitch == null ? 1 : j.o.pitch; u.volume = j.o.vol == null ? 1 : j.o.vol;
+    let begun = false; const fail = () => { bad.add(v.name); done('fail'); };
+    const early = real.st(() => { if(!begun) fail(); }, 3500), late = real.st(() => done('ok'), 6000 + text.length * 160);
+    j.stopSound = () => { real.ct(early); real.ct(late); u.onend = u.onerror = u.onstart = null; speechSynthesis.cancel(); };
+    u.onstart = () => { begun = true; }; u.onend = () => begun ? done('ok') : fail(); u.onerror = fail;
+    speechSynthesis.cancel(); real.st(() => { if(j.halt) speechSynthesis.speak(u); }, 60); j.u = u;
+  });
+}
+const pause_ = ms => new Promise(r => real.st(r, ms));
+async function run(j){
+  if(packState === 'loading'){ const slow = real.st(() => toast('Loading the voices…'), 500); await Promise.race([packP, pause_(45000)]); real.ct(slow); toast(''); }
+  if(j.over) return;
+  if(!j.sample) await gateP;
+  if(j.over) return;
+  j.o.onstart && j.o.onstart();
+  const list = j.text.match(/[^.!?]+[.!?]*/g) || [], who = j.o.who || 'n';
+  for(let i = 0; i < list.length; i++){
+    const s = list[i].trim(); if(!/\w/.test(s)) continue;
+    let how = 'again';
+    while(how === 'again' && !j.over){
+      if(!j.sample) await gateP;
+      if(j.over) return;
+      how = 'fail';
+      if(j.o.pc) how = await playPC(j, s, j.o.pc);
+      if(how === 'fail' && !j.over){
+        const clips = plan(who, s) || (who !== 'n' && plan('n', s)) || null;
+        if(clips) for(const c of clips){ how = await playClip(j, c); if(how !== 'ok' || j.over) break; }
+        else { missed.push(who + '|' + s); how = await playPC(j, s); }
+      }
+    }
+    if(j.over) return;
+    if(i < list.length - 1) await pause_(110 / (j.o.rate || 1));
+  }
+}
+function speak(text, o = {}){
+  const sample = paused;   // only the Coach and the Sound check speak while the game stands still
+  if(!o.queue && !sample) cancel(); if(sample && !o.queue) endSamples();
+  return new Promise(res => {
+    const j = {text:String(text), o, sample, over:false};
+    j.end = () => { if(j.over) return; j.over = true; jobs.delete(j); j.halt && j.halt('cut'); res(); };
+    j.forget = () => { j.over = true; jobs.delete(j); j.halt && j.halt('cut'); };
+    jobs.add(j);
+    const p = (sample ? sampleTail : tail).then(() => j.over ? 0 : run(j)).then(j.end, e => { console.error(e); j.end(); });
+    if(sample) sampleTail = p; else tail = p;
+  });
+}
+function cancel(){ [...jobs].forEach(j => { if(!j.sample) j.end(); }); }
+function endSamples(){ [...jobs].forEach(j => { if(j.sample) j.end(); }); }
+const voice = {
+  speak, cancel, endSamples,
+  stopForPause(){ jobs.forEach(j => { if(!j.sample && j.halt) j.halt('again'); }); },
+  forget(){ [...jobs].forEach(j => j.forget()); tail = Promise.resolve(); sampleTail = Promise.resolve(); },
+  get speaking(){ return jobs.size > 0; }, get state(){ return packState; }, plan, norm, english, missed, pieced, bad
+};
+// fills a Coach voice box: the built-in voice first, then the voices of this computer
+function fillVoices(sel, chosen){
+  sel.innerHTML = ''; const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+  add('', 'Built-in voice (needs no internet)'); english().forEach(v => add(v.name, v.name + (v.localService ? '' : ' (needs the internet)')));
+  sel.value = chosen || ''; if(sel.selectedIndex < 0) sel.value = '';
+}
+
+/* ---------- Messages, Pause and Sound check ---------- */
+let toastEl = null, toastT = 0;
+function toast(t, ms){ if(!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'gk-toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); } real.ct(toastT); toastEl.hidden = !t; toastEl.style.display = t ? '' : 'none'; toastEl.textContent = t; if(ms) toastT = real.st(() => toast(''), ms); }
+function over(id, html){ const d = document.createElement('div'); d.className = 'gk-over'; d.id = id; d.hidden = true; d.innerHTML = `<div class="gk-box" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(d); return d; }
+function btn(text, cls, fn){ const b = document.createElement('button'); b.type = 'button'; b.className = 'gk-b ' + (cls || ''); b.textContent = text; b.addEventListener('click', fn); return b; }
+let G = null, playing = false, pauseOver, soundOver, pauseBtn, quitBtn, homeBtn, hearBtn, verEl, back = null;
+function setPlaying(on){ playing = on; pauseBtn.hidden = quitBtn.hidden = !on; verEl.hidden = on; if(hearBtn) hearBtn.hidden = !on; document.body.classList.toggle('gk-title', !on); if(homeBtn) homeBtn.hidden = on; fit(); }
+function openPause(){ if(!playing || !pauseOver.hidden) return; hold('pause'); pauseOver.hidden = false; pauseOver.querySelector('button').focus(); }
+function goOn(){ pauseOver.hidden = true; release('pause'); }
+function quit(){
+  pauseOver.hidden = true; voice.forget(); drop();
+  document.querySelectorAll('.fly').forEach(e => e.remove());
+  holds.clear(); holds.add('quit'); if(!paused){ holds.clear(); hold('quit'); }
+  moving = []; release('quit');
+  setPlaying(false); G.onQuit();
+}
+function openSound(){ back = document.activeElement; hold('sound'); soundOver.hidden = false; soundStep(''); soundOver.querySelector('button').focus(); }
+function closeSound(){ endSamples(); soundOver.hidden = true; release('sound'); back && back.focus && back.focus(); }
+let chimeCtx = null;
+function chime(){
+  try{
+    chimeCtx = chimeCtx || new Ctx(); Ctx.prototype.resume.call(chimeCtx);
+    [523, 659, 784, 1047].forEach((f, i) => { const o = chimeCtx.createOscillator(), g = chimeCtx.createGain(), t = chimeCtx.currentTime + .05 + i * .28; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .9); o.connect(g).connect(chimeCtx.destination); o.start(t); o.stop(t + 1); });
+    return true;
+  }catch(e){ return false; }
+}
+async function noSpeaker(){ try{ const d = await navigator.mediaDevices.enumerateDevices(); return d.length > 0 && !d.some(x => x.kind === 'audiooutput'); }catch(e){ return false; } }
+const heard = {music:null, voice:null};
+async function soundStep(what){
+  const out = $('#gkOut'); if(what === ''){ heard.music = heard.voice = null; out.innerHTML = '<p>Click <b>Play music</b>, then <b>Play voice</b>.</p>'; if(await noSpeaker()) out.innerHTML += '<p><b>This computer says it has no speaker or headphones.</b> Plug some in, then try again.</p>'; return; }
+  if(what === 'music' && !chime()){ out.innerHTML = '<p>This browser cannot make sound. Try Edge or Chrome.</p>'; return; }
+  if(what === 'voice') voice.speak('This is the voice. If you can hear it, the sound is working.', {vol:1, rate:1, pc:G.voiceName && G.voiceName()});
+  out.innerHTML = `<p>Did you hear the ${what}?</p>`;
+  const row = document.createElement('div'); row.className = 'gk-btns'; row.style.marginTop = '0'; const say = y => { heard[what] = y; soundAnswer(what); };
+  row.append(btn('Yes', '', () => say(true)), btn('No', 'soft', () => say(false))); out.append(row);
+}
+function soundAnswer(what){
+  const out = $('#gkOut'), other = what === 'music' ? 'voice' : 'music';
+  if(heard[what]){
+    if(heard[other] === false) out.innerHTML = what === 'voice' ? '<p>The voice works, and the music did not. Turn the volume up and click <b>Play music</b> once more.</p>' : voiceHelp();
+    else out.innerHTML = heard[other] ? '<p><b>The sound is working.</b> Click Close.</p>' : `<p>Good. Now click <b>Play ${other}</b>.</p>`;
+    return;
+  }
+  if(what === 'voice' && heard.music) out.innerHTML = voiceHelp();
+  else out.innerHTML = '<p><b>Try these, one at a time:</b></p><ul><li>Click the speaker picture at the bottom right of the screen. Turn the volume up. An X on the speaker means the sound is off: click it.</li><li>On a laptop, press the key with a speaker on it.</li><li>Unplug headphones, or put them on. A TV or a wireless speaker may be getting the sound.</li><li>Next to the volume, click the arrow and pick the speakers you want.</li></ul><p>Then click <b>Play music</b> again.</p>';
+}
+function voiceHelp(){ return packState === 'ready' ? '<p>The music works, and the voice did not. Close this, click <b>Coach</b>, and set Voice to <b>Built-in voice</b>. Then try again.</p>' : '<p>The voices did not load. Close the game and open it again. If you got the game as files, its <b>voices</b> folder must sit beside it.</p>'; }
+
+/* Makes the whole game fit the window, so no button is ever under the edge. The pictures shrink first and most (--k);
+   the letters shrink with them, but not below 80% unless the window is tiny (the number given to G.fit). */
+let fitT = 0, squeeze = 0;
+function fit(){
+  if(!G) return;
+  const root = document.documentElement;
+  const set = u => { squeeze = u; root.style.setProperty('--k', (1 - .68 * u).toFixed(4)); G.fit(+(u < .5 ? 1 - .4 * u : .8 - Math.max(0, u - .85) * 1.5).toFixed(4)); };
+  const fits = () => Math.max(root.scrollHeight, document.body.scrollHeight) <= innerHeight;
+  set(0);
+  if(!fits()){ let lo = 0, hi = 1; for(let i = 0; i < 7; i++){ const m = (lo + hi) / 2; set(m); if(fits()) hi = m; else lo = m; } set(hi); }
+  const z = parseFloat(getComputedStyle(root).getPropertyValue('--z')); if(z) $(G.coach).style.setProperty('--z', Math.max(1.1, z));   // the Coach scrolls, so its letters stay readable
+  G.onFit && G.onFit();
+}
+const fitSoon = () => { real.ct(fitT); fitT = real.st(fit, 40); };
+
+function init(o){
+  G = o;
+  const icon = document.createElement('link'); icon.rel = 'icon'; icon.type = 'image/svg+xml'; icon.href = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Ccircle cx=%22128%22 cy=%22128%22 r=%22118%22 fill=%22%23ff7a1a%22/%3E%3Cpath d=%22M66 212V112a62 62 0 0 1 124 0v100l-21-18-20 18-21-18-21 18-20-18z%22 fill=%22%23fff%22/%3E%3Cellipse cx=%22105%22 cy=%22112%22 rx=%2211%22 ry=%2216%22 fill=%22%231a1020%22/%3E%3Cellipse cx=%22151%22 cy=%22112%22 rx=%2211%22 ry=%2216%22 fill=%22%231a1020%22/%3E%3Cellipse cx=%22128%22 cy=%22150%22 rx=%2211%22 ry=%2214%22 fill=%22%231a1020%22/%3E%3C/svg%3E'; document.head.appendChild(icon);
+  document.title = `Free ${o.name} ${VERSION}`;
+  const bar = document.createElement('div'); bar.className = 'gk-bar';
+  verEl = document.createElement('span'); verEl.className = 'gk-ver'; verEl.textContent = 'Version ' + VERSION;
+  pauseBtn = btn('Pause', '', openPause); pauseBtn.id = 'gkPause'; quitBtn = btn('Quit', 'soft', quit); quitBtn.id = 'gkQuit'; pauseBtn.hidden = quitBtn.hidden = true;
+  const snd = btn('Sound check', 'soft', openSound); snd.id = 'gkSound';
+  bar.append(verEl); if(o.hear){ hearBtn = btn('Hear it', '', o.hear); hearBtn.id = 'gkHear'; hearBtn.hidden = true; bar.append(hearBtn); } bar.append(pauseBtn, quitBtn);
+  if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = '../index.html'; homeBtn.textContent = 'All games'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  if(location.protocol === 'file:'){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = 'https://djt1953.github.io/office-tools-and-learning-games/'; homeBtn.target = '_blank'; homeBtn.rel = 'noopener'; homeBtn.textContent = 'Update check'; homeBtn.title = 'Opens the web page of the games. A newer version is there if its number is higher than ' + VERSION + '.'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  bar.append(snd); const coach = $(o.coachBtn); coach.classList.add('gk-b', 'soft'); coach.before(bar); bar.append(coach);
+  pauseOver = over('gkPauseBox', '<h2>Paused</h2><p>Nothing moves until you click Keep playing.</p><div class="gk-btns"></div>');
+  pauseOver.querySelector('.gk-btns').append(btn('Keep playing', '', goOn), btn('Sound check', 'soft', openSound), btn(o.quitText || 'Quit', 'soft', quit));
+  soundOver = over('gkSoundBox', '<h2>Sound check</h2><div class="gk-step"><span>1. Music</span></div><div class="gk-step b"><span>2. Voice</span></div><div id="gkOut" aria-live="polite" style="min-height:120px"></div><div class="gk-btns"></div>');
+  const st = soundOver.querySelectorAll('.gk-step'); st[0].append(btn('Play music', '', () => soundStep('music'))); st[1].append(btn('Play voice', '', () => soundStep('voice')));
+  soundOver.querySelector('.gk-btns').append(btn('Close', 'soft', closeSound));
+  const sheet = $(o.coach); new MutationObserver(() => sheet.hidden ? release('coach') : hold('coach')).observe(sheet, {attributes:true, attributeFilter:['hidden']});
+  addEventListener('keydown', e => {
+    if(e.key !== 'Escape') return; e.stopImmediatePropagation();
+    if(!soundOver.hidden) closeSound(); else if(!sheet.hidden) $(o.coachClose).click(); else if(!pauseOver.hidden) goOn(); else openPause();
+  }, true);
+  document.addEventListener('visibilitychange', () => { if(document.hidden) openPause(); });   // another tab or a minimized window: the game waits
+  addEventListener('resize', fitSoon); new ResizeObserver(() => { if(squeeze < 1 && document.documentElement.scrollHeight > innerHeight) fit(); }).observe($('.app')); if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+  loadPack(o.voices); fit();
+}
+return {VERSION, clock, voice, init, setPack, fillVoices, setPlaying, fit, fitSoon, toast, hold, release, quit, openPause, get paused(){ return paused; }, get playing(){ return playing; }};
+})();
+</script>
+<!--/kit-->
 <script>
 (()=>{
 'use strict';
+const {setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance} = GameKit.clock;   // timers that Pause can stop
 const $=s=>document.querySelector(s);
 const FAST=!!window.__FAST;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* screen size and sharpness: on big screens everything scales up evenly (Z) until the picture fills about half the screen height;
    the canvas holds the screen's real pixels (up to 3 per point) and steps down, staying below the level that struggled, if frames run long */
 const DESIGN={w:1120,sceneH:612};let Z=1;
-function fitScale(){const z=Math.max(1,Math.min(.5*innerHeight/DESIGN.sceneH,innerWidth/DESIGN.w)),ch=Math.abs(z-Z)>.005;Z=z;document.documentElement.style.setProperty('--z',z.toFixed(4));return ch}
+function fitScale(k=1){const z=k*Math.max(1,Math.min(.5*innerHeight/DESIGN.sceneH,innerWidth/DESIGN.w)),ch=Math.abs(z-Z)>.005;Z=z;document.documentElement.style.setProperty('--z',z.toFixed(4));return ch}
 fitScale();
 const Q={s:1,ceil:1,bad:0,good:0,base:1};
 function adapt(raw){if(!(raw>0)||raw>.1)return;Q.base=Math.min(Q.base,raw);
   if(raw>Math.max(.026,Q.base*1.6)){Q.bad+=raw;Q.good=0}else{Q.bad=Math.max(0,Q.bad-raw*.5);Q.good+=raw}
   if(Q.bad>1&&Q.s>.5){Q.ceil=Q.s-.05;Q.s=Math.max(.5,Q.s-.25);Q.bad=0}else if(Q.good>10&&Q.s<Q.ceil){Q.s=Math.min(Q.ceil,Q.s+.1);Q.good=0}}
 const pixelRatio=()=>Math.max(.75,Math.min(3,window.devicePixelRatio||1)*Q.s);
-addEventListener('resize',()=>{if(fitScale()&&!$('#title').hidden)renderRides()});
 const wait=ms=>new Promise(r=>setTimeout(r,FAST?1:ms));
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -264,10 +569,12 @@ const capFirst=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const KEY='aces-garage-g3-v1';
 const DEF={stage:1,auto:true,escapes:0,runs:0,ride:'dually',stats:{},recent:{},cheats:{caught:0,missed:0,falseAlarm:0},
   set:{dots:'on',trick:'sometimes',count:'normal',rate:0.95,voice:'',vol:'normal',mvoices:'character'}};
+// a damaged save must not stop the game: anything of the wrong kind goes back to its starting value
+function tidy(o){for(const k in DEF){const d=DEF[k];if(d!==null&&(typeof o[k]!==typeof d||o[k]===null||Array.isArray(o[k])!==Array.isArray(d)))o[k]=JSON.parse(JSON.stringify(d))}o.stage=Math.min(5,Math.max(1,Math.round(o.stage)||1));return o}
 function load(raw){
   const base=JSON.parse(JSON.stringify(DEF));
   try{const j=raw!==undefined?raw:JSON.parse(localStorage.getItem(KEY)||'null');
-    if(j&&typeof j==='object'){return Object.assign(base,j,{set:Object.assign(base.set,j.set||{}),cheats:Object.assign(base.cheats,j.cheats||{}),stats:j.stats||{},recent:j.recent||{}});}
+    if(j&&typeof j==='object'){return tidy(Object.assign(base,j,{set:Object.assign(base.set,j.set||{}),cheats:Object.assign(base.cheats,j.cheats||{}),stats:j.stats||{},recent:j.recent||{}}));}
   }catch(e){}
   return base;
 }
@@ -452,49 +759,17 @@ function engine(k){
 }
 
 /* ---------------- voice ---------------- */
-const VO={v:null,pitch:1,list:[]};
-const hasSpeech='speechSynthesis' in window;
-function loadVoices(){
-  if(!hasSpeech)return;const all=speechSynthesis.getVoices();
-  VO.list=all.filter(v=>/^en([-_]|$)/i.test(v.lang));if(!VO.list.length)VO.list=all;
-  chooseVoice();fillVoiceSelect();
-}
-function chooseVoice(){
-  let v=null;
-  if(P.set.voice)v=VO.list.find(x=>x.name===P.set.voice)||null;
-  if(!v){const pr=[/Natural.*\b(Guy|Andrew|Brian|Christopher|Eric|Davis|Roger|Steffan|Ryan|Thomas|Tony|Jason)\b/i,/\b(Guy|Andrew|Brian|Christopher|Davis|Roger|Eric|Steffan)\b.*Natural/i,/Natural/i,/Google UK English Male/i,/\b(Daniel|Alex|Fred|Aaron|Arthur|Rishi|Gordon|Tom|Evan|Nathan|David|Mark)\b/i,/\bmale\b/i];
-    for(const r of pr){v=VO.list.find(x=>r.test(x.name));if(v)break}}
-  VO.v=v||VO.list[0]||null;
-  VO.pitch=VO.v&&/Natural|Neural|Online/i.test(VO.v.name)?.95:.8;
-}
-const keepU=[];
 function caption(t){$('#caption').textContent=t}
+// The recorded voices that come with the game (see GameKit), or the computer voice picked in Coach.
+let LAST='',ENG=null;
 function say(text,o={}){
-  caption(text);
-  return new Promise(res=>{
-    if(FAST||!hasSpeech){setTimeout(res,FAST?1:Math.max(500,text.length*65));return}
-    const u=new SpeechSynthesisUtterance(text);const vv=o.voice||VO.v;if(vv)u.voice=vv;u.rate=o.rate||P.set.rate;u.pitch=o.pitch!=null?o.pitch:VO.pitch;
-    let fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(to);const i=keepU.indexOf(u);if(i>=0)keepU.splice(i,1);res()};
-    u.onend=end;u.onerror=end;keepU.push(u);
-    const to=setTimeout(end,3000+text.length*120/u.rate);
-    speechSynthesis.speak(u);
-  });
+  if(!o.hover){caption(text);LAST=[text,o]}
+  if(FAST)return new Promise(r=>setTimeout(r,1));
+  return GameKit.voice.speak(text,{queue:true,who:o.who,rate:(o.rate||P.set.rate)/.95,pc:o.who?'':P.set.voice});
 }
 function sayCount(n){return Promise.all([say(String(n),{rate:Math.min(1.3,P.set.rate*1.1)}),wait(P.set.count==='slow'?1000:640)])}
-if(hasSpeech){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 
-/* monster voices: each monster talks in its own voice. Plain local voices honor pitch; Edge "Natural" voices mostly ignore it, so those are avoided here. */
-const MV={skeleton:{pitch:1.8,rate:.92},werewolf:{pitch:.15,rate:.82},zombie:{pitch:.3,rate:.68},mummy:{pitch:.05,rate:.72},witch:{pitch:1.9,rate:1.02,female:true},ghost:{pitch:1.3,rate:.85}};
-const FEM=/Zira|Hazel|Susan|Samantha|Victoria|Karen|Moira|Tessa|Fiona|Female|Catherine|Linda|Heera|Eva|Aria|Jenny|Libby|Sonia|Emma|Michelle|Ana\b/i;
-function charVoice(k){
-  const pr=MV[k]||MV.ghost;
-  if(P.set.mvoices==='plain')return{voice:VO.v,pitch:VO.pitch,rate:P.set.rate};
-  const plain=VO.list.filter(v=>!/Natural|Online|Neural/i.test(v.name));
-  let v=null;
-  if(pr.female)v=plain.find(x=>FEM.test(x.name))||VO.list.find(x=>FEM.test(x.name));
-  else v=plain.find(x=>/\b(David|Mark|Daniel|Fred|George|James|Richard|Alex|Tom|Rishi|Ralph|Albert)\b|Male/i.test(x.name))||plain.find(x=>!FEM.test(x.name));
-  return{voice:v||VO.v,pitch:pr.pitch,rate:Math.max(.5,pr.rate*P.set.rate/.95)};
-}
+const charVoice=k=>P.set.mvoices==='plain'?{}:{who:k};   // each monster has recordings of its own
 const PRON={skeleton:'him',werewolf:'him',zombie:'him',mummy:'him',witch:'her'};
 const PRON2={skeleton:'He',werewolf:'He',zombie:'He',mummy:'He',witch:'She'};
 const LINES={
@@ -833,11 +1108,11 @@ function drawExterior(t,dt){
   circ(cx,760,120,58,'#f1e7cc');circ(cx,742,104,10,'rgba(0,0,0,.07)');circ(cx,780,135,14,'rgba(0,0,0,.06)');
   for(let i=0;i<2;i++){const x=((t*9+i*600)%1300)-200;ell(cx,x,90+i*60,120,18,'rgba(14,10,22,.75)')}
   cx.fillStyle='#0d0a14';cx.beginPath();cx.moveTo(0,420);cx.quadraticCurveTo(250,330,520,400);cx.quadraticCurveTo(760,350,960,410);cx.lineTo(960,540);cx.lineTo(0,540);cx.fill();
-  const hc='#120c19';cx.fillStyle=hc;cx.fillRect(110,250,300,230);poly(cx,[[90,252],[260,150],[430,252]],hc);cx.fillRect(330,170,80,310);poly(cx,[[320,172],[370,58],[420,172]],hc);cx.fillRect(56,330,84,150);poly(cx,[[46,332],[98,288],[150,332]],hc);
+  const hc='#2c2140';cx.fillStyle=hc;cx.fillRect(110,250,300,230);poly(cx,[[90,252],[260,150],[430,252]],hc);cx.fillRect(330,170,80,310);poly(cx,[[320,172],[370,58],[420,172]],hc);cx.fillRect(56,330,84,150);poly(cx,[[46,332],[98,288],[150,332]],hc);
   const win=[[150,290],[210,290],[290,290],[150,370],[290,370],[355,210],[355,300],[78,370]];
   win.forEach((p,i)=>{const lit=i%3!==1;const f=.8+.2*Math.sin(t*(3+i)+i);cx.fillStyle=lit?`rgba(255,${170+30*f|0},72,${.75+.25*f})`:'#1e1626';cx.fillRect(p[0],p[1],34,46);cx.fillStyle=hc;cx.fillRect(p[0]+15,p[1],4,46);cx.fillRect(p[0],p[1]+20,34,4)});
   cx.fillStyle='#ffcf7a';cx.beginPath();cx.moveTo(232,480);cx.lineTo(232,420);cx.arc(256,420,24,Math.PI,0);cx.lineTo(280,480);cx.fill();
-  cx.strokeStyle='#07050a';cx.lineCap='round';[[560,480,560,300,12],[560,360,500,300,6],[560,330,620,270,6],[540,320,520,250,4],[600,290,640,280,3]].forEach(b=>{cx.lineWidth=b[4];cx.beginPath();cx.moveTo(b[0],b[1]);cx.lineTo(b[2],b[3]);cx.stroke()});
+  cx.strokeStyle='#1a1326';cx.lineCap='round';[[560,480,560,300,12],[560,360,500,300,6],[560,330,620,270,6],[540,320,520,250,4],[600,290,640,280,3]].forEach(b=>{cx.lineWidth=b[4];cx.beginPath();cx.moveTo(b[0],b[1]);cx.lineTo(b[2],b[3]);cx.stroke()});
   jack(160,470,t);jack(380,470,t);
   cx.fillStyle='#0a0810';for(let x=430;x<W;x+=20){poly(cx,[[x,486],[x,456],[x+6,448],[x+12,456],[x+12,486]],'#0a0810')}cx.fillRect(430,462,530,5);
   cx.fillStyle='#17131c';cx.fillRect(0,486,W,54);
@@ -1022,7 +1297,7 @@ function idleArm(ms){idleClear();if(FAST)return;idleT=setTimeout(async()=>{
 
 async function startRun(){
   ac();
-  if(hasSpeech&&!FAST){try{speechSynthesis.cancel()}catch(e){}}
+  GameKit.voice.cancel();GameKit.setPlaying(true);
   $('#title').hidden=true;
   R=newRun();R.phase='spin';
   renderPips();renderWallet();trackReset(0);clearCounter();readout('');hideSign();
@@ -1129,7 +1404,7 @@ async function onPay(){
   }finally{busy=false}
 }
 payBtn.addEventListener('click',onPay);
-payBtn.addEventListener('mouseenter',()=>{clearTimeout(hoverT);hoverT=setTimeout(()=>{if(hasSpeech&&!speechSynthesis.speaking&&!payBtn.disabled)say('Pay.')},500)});
+payBtn.addEventListener('mouseenter',()=>{clearTimeout(hoverT);hoverT=setTimeout(()=>{if(!FAST&&!GameKit.voice.speaking&&!payBtn.disabled)say('Pay.',{hover:true})},500)});
 payBtn.addEventListener('mouseleave',()=>clearTimeout(hoverT));
 async function tooMuch(v,need){
   const d=R.cur;d.clean=false;d.refusals++;
@@ -1191,7 +1466,7 @@ function askChoice(){return new Promise(res=>{
 })}
 let hoverT=null;
 [['#chAll','All back.'],['#chShort','Short. Some is missing.']].forEach(([id,txt])=>{const b=$(id);
-  b.addEventListener('mouseenter',()=>{clearTimeout(hoverT);hoverT=setTimeout(()=>{if(hasSpeech&&!speechSynthesis.speaking)say(txt)},500)});
+  b.addEventListener('mouseenter',()=>{clearTimeout(hoverT);hoverT=setTimeout(()=>{if(!FAST&&!GameKit.voice.speaking)say(txt,{hover:true})},500)});
   b.addEventListener('mouseleave',()=>clearTimeout(hoverT))});
 async function paidInFull(praise){
   R.phase='done';idleClear();walletOn(false);clearGlow();payOff();
@@ -1233,7 +1508,7 @@ async function finish(){
     await say(`You kept ${money(kept)}. Smart money, Ace.`);
   }else await say('You spent it all.');
   sfx.crank();await wait(800);
-  const eng=engine(P.ride);SC.smokeOn=true;SC.shake=.5;await wait(1100);
+  const eng=ENG=engine(P.ride);SC.smokeOn=true;SC.shake=.5;await wait(1100);
   eng.rev();SC.flame=1;SC.shake=1;await wait(950);
   eng.rev();SC.flame=1;SC.shake=1;await wait(950);
   SC.burn=1;SC.shake=.8;sfx.screech();eng.rev();await wait(1300);
@@ -1250,6 +1525,7 @@ async function finish(){
   showTitle(true);
 }
 function showTitle(again){
+  GameKit.setPlaying(false);
   SC.mode='title';SC.rideX=650;SC.rideGo=0;SC.fw=[];SC.fwOn=false;SC.smoke=[];SC.smokeOn=false;SC.flame=0;SC.burn=0;SC.spinX=0;hideSign();
   $('#play').textContent=again?'PLAY AGAIN':'PLAY';
   $('#title').hidden=false;$('#wins').textContent=P.escapes;
@@ -1259,7 +1535,7 @@ function renderRides(){
   const box=$('#rides');box.innerHTML='';
   RIDES.forEach(r=>{const open=P.escapes>=r.at;const b=document.createElement('button');b.className='ride'+(P.ride===r.k?' on':'');b.disabled=!open;
     const c=document.createElement('canvas'),f=Math.max(1,Z*Math.min(3,window.devicePixelRatio||1)*.6);c.width=Math.round(240*f);c.height=Math.round(140*f);const g=c.getContext('2d');g.setTransform(f,0,0,f,0,0);drawRide(g,r.k,120,128,{monster:.5,tractor:.6,dually:.45}[r.k]||.75,0,false);
-    b.appendChild(c);const s=document.createElement('span');s.textContent=open?r.name:`${r.at} escapes`;b.appendChild(s);
+    b.appendChild(c);const s=document.createElement('span');s.textContent=open?r.name:`${r.at} escapes to unlock`;b.appendChild(s);
     b.setAttribute('aria-label',open?r.name:`${r.name}, unlocks at ${r.at} escapes`);
     if(open)b.addEventListener('click',()=>{P.ride=r.k;save();renderRides()});
     box.appendChild(b)});
@@ -1268,14 +1544,11 @@ $('#play').addEventListener('click',()=>{if(R&&R.phase!=='idle')return;startRun(
 $('#spin').addEventListener('click',doSpin);
 
 /* ---------------- coach ---------------- */
-function fillVoiceSelect(){const s=$('#cVoice');if(!s)return;s.innerHTML='';
-  const a=document.createElement('option');a.value='';a.textContent='Automatic'+(VO.v&&!P.set.voice?` (${VO.v.name})`:'');s.appendChild(a);
-  VO.list.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name;s.appendChild(o)});s.value=P.set.voice||''}
 function stageLabel(n){return `${n} · ${STAGES[n].name}`}
 function renderCoach(){
   $('#cLevel').value=P.auto?'auto':String(P.stage);
   $('#cLevel').options[0].textContent=`Automatic (now ${stageLabel(P.stage)})`;
-  $('#cTrick').value=P.set.trick;$('#cDots').value=P.set.dots;$('#cCount').value=P.set.count;$('#cRate').value=P.set.rate;$('#cVol').value=P.set.vol;$('#cMV').value=P.set.mvoices;fillVoiceSelect();
+  $('#cTrick').value=P.set.trick;$('#cDots').value=P.set.dots;$('#cCount').value=P.set.count;$('#cRate').value=P.set.rate;$('#cVol').value=P.set.vol;$('#cMV').value=P.set.mvoices;GameKit.fillVoices($('#cVoice'),P.set.voice);
   let h='<tr><th>Level</th><th>Doors</th><th>Clean first try</th><th>Overpaid</th><th>Paid too soon</th><th>Last 6 doors</th></tr>';
   for(let n=1;n<=5;n++){const s=P.stats[n]||{doors:0,clean:0,tooBig:0};const r=(P.recent[n]||[]).slice(-6);
     h+=`<tr><td>${stageLabel(n)}${n===P.stage?' ◂':''}</td><td>${s.doors}</td><td>${s.doors?s.clean+' ('+Math.round(s.clean/s.doors*100)+'%)':'—'}</td><td>${s.tooBig}</td><td>${s.early||0}</td><td>${r.length?r.map(x=>x?'✓':'✗').join(' '):'—'}</td></tr>`}
@@ -1298,7 +1571,7 @@ $('#cDots').addEventListener('change',e=>{P.set.dots=e.target.value;applyDots();
 $('#cCount').addEventListener('change',e=>{P.set.count=e.target.value;save()});
 $('#cRate').addEventListener('input',e=>{P.set.rate=+e.target.value;save()});
 $('#cVol').addEventListener('change',e=>{P.set.vol=e.target.value;if(A.ctx)A.master.gain.value=VOL[P.set.vol];save()});
-$('#cVoice').addEventListener('change',e=>{P.set.voice=e.target.value;chooseVoice();save()});
+$('#cVoice').addEventListener('change',e=>{P.set.voice=e.target.value;save()});
 $('#cTest').addEventListener('click',()=>{ac();say('Ace, pay 7 dollars. 1, 2, 3.')});
 $('#cMV').addEventListener('change',e=>{P.set.mvoices=e.target.value;save()});
 $('#cTestM').addEventListener('click',async()=>{ac();for(const k of ['skeleton','werewolf','zombie','mummy','witch'])await sayAs(k,LINES[k].price(7))});
@@ -1308,7 +1581,7 @@ $('#cCopy').addEventListener('click',()=>{bkMode(false);const t=report(),ta=$('#
 let resetArm=false,resetT=null;
 $('#cReset').addEventListener('click',()=>{const b=$('#cReset');
   if(!resetArm){resetArm=true;b.textContent='Click again to erase all progress';resetT=setTimeout(()=>{resetArm=false;b.textContent='Reset progress'},4000);return}
-  clearTimeout(resetT);resetArm=false;b.textContent='Reset progress';const keepSet=P.set;P=load();P=JSON.parse(JSON.stringify(DEF));P.set=keepSet;save();renderCoach();$('#wins').textContent=0;renderRides();$('#cMsg').textContent='Progress erased.'});
+  clearTimeout(resetT);resetArm=false;b.textContent='Reset progress';if(GameKit.playing)GameKit.quit();const keepSet=P.set;P=load();P=JSON.parse(JSON.stringify(DEF));P.set=keepSet;save();renderCoach();$('#wins').textContent=0;renderRides();$('#cMsg').textContent='Progress erased.'});
 /* backup: the whole progress record as one code to keep somewhere safe; restore puts it back on any computer. Codes only restore into the game that made them. */
 function toCode(o){const b=new TextEncoder().encode(JSON.stringify(o));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return `ACESGARAGE|${KEY}|${btoa(s)}`}
 function fromCode(code){const m=String(code).replace(/\s+/g,'').match(/^[A-Z]+GARAGE\|([\w-]+)\|([A-Za-z0-9+/=]+)$/);
@@ -1322,12 +1595,17 @@ $('#cBackup').addEventListener('click',()=>{bkMode(false);const t=toCode(P),ta=$
   try{navigator.clipboard.writeText(t).then(()=>{$('#cMsg').textContent='Backup code copied. Paste it somewhere safe, like an email to yourself.'},fb)}catch(e){fb()}});
 $('#cRestore').addEventListener('click',()=>{const ta=$('#cReport');
   if(!restoring){bkMode(true);ta.value='';ta.hidden=false;ta.focus();$('#cMsg').textContent='This replaces the progress on this computer with the backup.';return}
-  if(R&&R.phase!=='idle'){$('#cMsg').textContent='Finish this run first, then restore from the title screen.';return}
-  const r=fromCode(ta.value);if(r.err){$('#cMsg').textContent=r.err;return}
-  P=load(r.data);save();chooseVoice();applyDots();if(A.ctx)A.master.gain.value=VOL[P.set.vol];bkMode(false);ta.value='';ta.hidden=true;renderCoach();showTitle(false);
+    const r=fromCode(ta.value);if(r.err){$('#cMsg').textContent=r.err;return}if(GameKit.playing)GameKit.quit();
+  P=load(r.data);save();applyDots();if(A.ctx)A.master.gain.value=VOL[P.set.vol];bkMode(false);ta.value='';ta.hidden=true;renderCoach();showTitle(false);
   $('#cMsg').textContent=`Progress restored: ${P.escapes} escapes, level ${stageLabel(P.stage)}.`});
 function applyDots(){document.body.classList.toggle('nodots',P.set.dots==='off')}
 
+GameKit.init({name:'Haunted House Payday',voices:'voices/haunted-house-payday.js',coachBtn:'#coachOpen',coach:'#coach',coachClose:'#coachClose',quitText:'Quit to start',voiceName:()=>P.set.voice,
+  fit(k){fitScale(k)},onFit(){if(!$('#title').hidden)renderRides()},
+  hear(){const t=R&&R.phase==='pay'&&R.cur?(R.cur.total?`Ace, you have ${R.cur.total}. `:'')+`Ace, pay ${money(R.cur.price)}.`:'';if(GameKit.voice.speaking)GameKit.toast('The voice is talking now.',1500);else if(t)say(t);else if(LAST)say(...LAST)},
+  onQuit(){if(R){R.phase='idle';R.wallet=[]}busy=false;idleClear();clearTimeout(hoverT);if(ENG)try{ENG.stop()}catch(e){}ENG=null;
+    $('#spin').hidden=true;clearTimeout(spinT);trackReset(0);$('#choices').hidden=true;$('#wallet').hidden=false;$('#chAll').onclick=$('#chShort').onclick=null;$('#banner').hidden=true;SC.fade=SC.flash=SC.shake=0;SC.mood='idle';
+    clearCounter();readout('');payOff();renderWallet();caption('');showTitle(false);requestAnimationFrame(frame)}});
 applyDots();renderWallet();showTitle(false);
 window.__aceG3={get R(){return R},get P(){return P},fits,canMake,pickPrice,changeBills,get busy(){return busy}};
 })();
