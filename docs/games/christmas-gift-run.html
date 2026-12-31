@@ -43,8 +43,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:calc(3px*v
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .banner{position:absolute;left:0;right:0;top:7%;text-align:center;font-family:var(--display);font-size:8cqw;color:var(--gold);text-shadow:0 0 2cqw rgba(255,201,74,.8),0 .5cqw 0 #5a1010;pointer-events:none;animation:bannerIn .5s ease-out}
 .title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4cqw;gap:2cqw;background:linear-gradient(180deg,rgba(6,10,22,.65),rgba(6,10,22,0) 55%)}
-.title h2{font-family:var(--display);font-weight:400;font-size:7cqw;line-height:1;margin:0;color:var(--gold);text-shadow:0 0 2.5cqw rgba(255,201,74,.5),0 .5cqw 0 #6a0f14;text-align:center}
-.title h2 span{color:#ff5a5f}
+.title h2{font-family:var(--display);font-weight:400;font-size:7cqw;line-height:1;margin:0;color:var(--gold);--g:var(--gold);filter:drop-shadow(0 .4cqw 0 #6a0f14) drop-shadow(0 0 1.6cqw rgba(255,201,74,.55));text-align:center}
+.title h2 span{color:#ff5a5f;--g:#ff5a5f}
 .play{font-family:var(--display);font-size:3.2cqw;letter-spacing:.06em;padding:1.1cqw 4.5cqw;border-radius:calc(99px*var(--z));border:.4cqw solid #5a0d12;background:linear-gradient(180deg,#ff6a6f,var(--red));color:#160406;cursor:pointer;box-shadow:0 0 3cqw rgba(226,56,63,.6)}
 .play:hover{filter:brightness(1.1)}
 .rides{display:flex;gap:1.2cqw;flex-wrap:wrap;justify-content:center;margin-top:auto;margin-bottom:2cqw}
@@ -239,7 +239,7 @@ th{color:var(--dim);font-weight:600;font-size:calc(12px*var(--z));letter-spacing
     </div>
     <div class="banner" id="banner" hidden></div>
     <div class="title" id="title">
-      <h2>Christmas<br><span>Gift Run</span></h2>
+      <h2 class="gk-glit">Christmas<br><span>Gift Run</span></h2>
     </div>
   </div>
   <div class="start"><button class="play" id="play">PLAY</button><div class="rides" id="rides" role="group" aria-label="Pick your ride"></div></div>
@@ -267,7 +267,7 @@ th{color:var(--dim);font-weight:600;font-size:calc(12px*var(--z));letter-spacing
 
 <div class="coach" id="coach" hidden>
   <div class="sheet" role="dialog" aria-labelledby="coachH">
-    <header><h3 id="coachH">Coach panel</h3><button class="btn" id="coachClose">Close</button></header>
+    <header><h3 id="coachH">Coach Panel</h3><button class="btn" id="coachClose">Close</button></header>
     <div class="cgrid">
       <label for="cLevel">Level
         <select id="cLevel">
@@ -296,7 +296,7 @@ th{color:var(--dim);font-weight:600;font-size:calc(12px*var(--z));letter-spacing
         <select id="cMusic"><option value="on">Normal</option><option value="soft">Soft</option><option value="off">Off</option></select></label>
       <label for="cRV">Robot clerk voices
         <select id="cRV"><option value="character">Each robot in character</option><option value="plain">Narrator voice for all</option></select></label>
-      <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" id="cTest">Test voice</button><button class="btn" id="cTestR">Test robots</button></div>
+      <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" id="cTest">Test Voice</button><button class="btn" id="cTestR">Test Robots</button></div>
     </div>
     <h4>Family</h4>
     <p class="note">Change a name to what the player calls that person. A photo makes the person easy to pick without reading. Photos stay on this computer only.</p>
@@ -308,12 +308,12 @@ th{color:var(--dim);font-weight:600;font-size:calc(12px*var(--z));letter-spacing
     <p class="note">The player never adds or subtracts. The meter has five boxes, one per dollar. Each small square is 5 cents, so a dollar bill fills a whole box, a quarter fills one row, a dime fills 2 squares and a nickel fills 1. The price is the square with the red bow. The player fills squares up to the bow, and the voice says the running total after every coin.</p>
     <p class="note">Nothing pays by itself: the player clicks the green Pay button when they think they have enough. Clicking too soon gets "Not yet." Adding a coin past the price lights red squares, then the coin goes back with a gentle correction. When they hand over more than the price, the robot counts the change back up from the price, the way an honest cashier does. On level 5 a robot sometimes holds back a coin, and the player has to spot the empty blue squares.</p>
     <p class="note">There are no pennies, because the U.S. stopped making them in 2025 and stores now round cash to the nearest nickel. Robots speak with the computer's plain built-in voices, pitched up or down. If one is hard to understand, switch robot voices to the narrator.</p>
-    <p class="note">Progress is saved on this computer only. Back up progress gives you a code to keep somewhere safe; Restore from backup puts it back, on this computer or another one.</p>
+    <p class="note">Progress is saved on this computer only. Back Up Progress gives you a code to keep somewhere safe; Restore From Backup puts it back, on this computer or another one.</p>
     <div class="actions">
-      <button class="btn" id="cCopy">Copy report</button>
-      <button class="btn" id="cBackup">Back up progress</button>
-      <button class="btn" id="cRestore">Restore from backup</button>
-      <button class="btn warn" id="cReset">Reset progress</button>
+      <button class="btn" id="cCopy">Copy Report</button>
+      <button class="btn" id="cBackup">Back Up Progress</button>
+      <button class="btn" id="cRestore">Restore From Backup</button>
+      <button class="btn warn" id="cReset">Reset Progress</button>
       <span class="note" id="cMsg"></span>
     </div>
     <textarea id="cReport" readonly hidden></textarea>
@@ -349,12 +349,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gk-step.b{background:#eef0df}
 .gk-step span{flex:1 1 190px}
 .gk-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;background:#f2c230;color:#111;font:700 18px 'Atkinson Hyperlegible',Verdana,sans-serif;padding:10px 20px;border-radius:12px;max-width:92vw;text-align:center}
+/* the game's name on its start screen: capitals, with glitter in the letters and sparkles around them */
+.gk-name{position:relative;width:max-content;max-width:100%;text-transform:uppercase}
+.gk-glit,.gk-glit span{background-color:var(--g,#ffd34d);background-image:radial-gradient(circle,#fff 0 11%,transparent 13%),radial-gradient(circle,rgba(255,255,255,.85) 0 8%,transparent 10%),radial-gradient(circle,rgba(0,0,0,.2) 0 12%,transparent 14%);background-size:.23em .29em,.17em .19em,.13em .11em;background-position:0 0,.07em .1em,.03em .05em;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gk-spark{position:absolute;width:var(--s,.3em);height:var(--s,.3em);margin:calc(var(--s,.3em)/-2);background:radial-gradient(circle,#fff 0 25%,var(--sc,#ffe9a8) 60%);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);pointer-events:none;opacity:0;animation:gk-spark 2.6s ease-in-out infinite}
+@keyframes gk-spark{0%,55%,100%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.gk-spark{animation:none!important;opacity:.9}}
 </style>
 <script>
 /* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
 window.GameKit = (() => {
 'use strict';
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const $ = s => document.querySelector(s);
 
 /* ---------- A clock that can stop ----------
@@ -504,7 +510,7 @@ async function run(j){
   }
 }
 function speak(text, o = {}){
-  const sample = paused;   // only the Coach and the Sound check speak while the game stands still
+  const sample = paused;   // only the Coach and the Sound Check speak while the game stands still
   if(!o.queue && !sample) cancel(); if(sample && !o.queue) endSamples();
   return new Promise(res => {
     const j = {text:String(text), o, sample, over:false};
@@ -530,7 +536,7 @@ function fillVoices(sel, chosen){
   sel.value = chosen || ''; if(sel.selectedIndex < 0) sel.value = '';
 }
 
-/* ---------- Messages, Pause and Sound check ---------- */
+/* ---------- Messages, Pause and Sound Check ---------- */
 let toastEl = null, toastT = 0;
 function toast(t, ms){ if(!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'gk-toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); } real.ct(toastT); toastEl.hidden = !t; toastEl.style.display = t ? '' : 'none'; toastEl.textContent = t; if(ms) toastT = real.st(() => toast(''), ms); }
 function over(id, html){ const d = document.createElement('div'); d.className = 'gk-over'; d.id = id; d.hidden = true; d.innerHTML = `<div class="gk-box" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(d); return d; }
@@ -559,7 +565,7 @@ function chime(){
 async function noSpeaker(){ try{ const d = await navigator.mediaDevices.enumerateDevices(); return d.length > 0 && !d.some(x => x.kind === 'audiooutput'); }catch(e){ return false; } }
 const heard = {music:null, voice:null};
 async function soundStep(what){
-  const out = $('#gkOut'); if(what === ''){ heard.music = heard.voice = null; out.innerHTML = '<p>Click <b>Play music</b>, then <b>Play voice</b>.</p>'; if(await noSpeaker()) out.innerHTML += '<p><b>This computer says it has no speaker or headphones.</b> Plug some in, then try again.</p>'; return; }
+  const out = $('#gkOut'); if(what === ''){ heard.music = heard.voice = null; out.innerHTML = '<p>Click <b>Play Music</b>, then <b>Play Voice</b>.</p>'; if(await noSpeaker()) out.innerHTML += '<p><b>This computer says it has no speaker or headphones.</b> Plug some in, then try again.</p>'; return; }
   if(what === 'music' && !chime()){ out.innerHTML = '<p>This browser cannot make sound. Try Edge or Chrome.</p>'; return; }
   if(what === 'voice') voice.speak('This is the voice. If you can hear it, the sound is working.', {vol:1, rate:1, pc:G.voiceName && G.voiceName()});
   out.innerHTML = `<p>Did you hear the ${what}?</p>`;
@@ -569,12 +575,12 @@ async function soundStep(what){
 function soundAnswer(what){
   const out = $('#gkOut'), other = what === 'music' ? 'voice' : 'music';
   if(heard[what]){
-    if(heard[other] === false) out.innerHTML = what === 'voice' ? '<p>The voice works, and the music did not. Turn the volume up and click <b>Play music</b> once more.</p>' : voiceHelp();
+    if(heard[other] === false) out.innerHTML = what === 'voice' ? '<p>The voice works, and the music did not. Turn the volume up and click <b>Play Music</b> once more.</p>' : voiceHelp();
     else out.innerHTML = heard[other] ? '<p><b>The sound is working.</b> Click Close.</p>' : `<p>Good. Now click <b>Play ${other}</b>.</p>`;
     return;
   }
   if(what === 'voice' && heard.music) out.innerHTML = voiceHelp();
-  else out.innerHTML = '<p><b>Try these, one at a time:</b></p><ul><li>Click the speaker picture at the bottom right of the screen. Turn the volume up. An X on the speaker means the sound is off: click it.</li><li>On a laptop, press the key with a speaker on it.</li><li>Unplug headphones, or put them on. A TV or a wireless speaker may be getting the sound.</li><li>Next to the volume, click the arrow and pick the speakers you want.</li></ul><p>Then click <b>Play music</b> again.</p>';
+  else out.innerHTML = '<p><b>Try these, one at a time:</b></p><ul><li>Click the speaker picture at the bottom right of the screen. Turn the volume up. An X on the speaker means the sound is off: click it.</li><li>On a laptop, press the key with a speaker on it.</li><li>Unplug headphones, or put them on. A TV or a wireless speaker may be getting the sound.</li><li>Next to the volume, click the arrow and pick the speakers you want.</li></ul><p>Then click <b>Play Music</b> again.</p>';
 }
 function voiceHelp(){ return packState === 'ready' ? '<p>The music works, and the voice did not. Close this, click <b>Coach</b>, and set Voice to <b>Built-in voice</b>. Then try again.</p>' : '<p>The voices did not load. Close the game and open it again. If you got the game as files, its <b>voices</b> folder must sit beside it.</p>'; }
 
@@ -614,22 +620,28 @@ function fit(){
 }
 const fitSoon = () => { real.ct(fitT); fitT = real.st(fit, 40); };
 
+/* sparkles around the game's name: places in percent of the name, size in letters, start in seconds */
+const SPARKS = [[1,4,.42,0],[13,96,.3,1.1],[24,-2,.34,.6],[37,101,.4,1.7],[49,-3,.3,2.1],[61,98,.34,.3],[73,2,.42,1.4],[86,100,.3,.9],[98,8,.38,1.9],[101,70,.32,.5],[-1,68,.3,1.5],[44,50,.22,.8],[80,48,.22,2.3],[17,46,.22,1.9]];
+function sparkle(){
+  const t = document.querySelector('.title h2, .hero h1, #startScreen h1'); if(!t) return; t.classList.add('gk-name');
+  for(const [x, y, s, d] of SPARKS){ const i = document.createElement('i'); i.className = 'gk-spark'; i.setAttribute('aria-hidden', 'true'); i.style.cssText = `left:${x}%;top:${y}%;--s:${s}em;animation-delay:-${d}s`; t.append(i); }
+}
 function init(o){
-  G = o;
+  G = o; sparkle();
   const icon = document.createElement('link'); icon.rel = 'icon'; icon.type = 'image/svg+xml'; icon.href = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Crect x=%2230%22 y=%22100%22 width=%22196%22 height=%22136%22 rx=%2210%22 fill=%22%23c4242b%22/%3E%3Crect x=%2218%22 y=%2276%22 width=%22220%22 height=%2246%22 rx=%2210%22 fill=%22%23e2383f%22/%3E%3Crect x=%22110%22 y=%2276%22 width=%2236%22 height=%22160%22 fill=%22%23ffd25a%22/%3E%3Cpath d=%22M126 76C80 76 56 56 66 34s44-10 62 42c18-52 52-64 62-42s-14 42-60 42z%22 fill=%22none%22 stroke=%22%23ffd25a%22 stroke-width=%2217%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E'; document.head.appendChild(icon);
   document.title = `Free ${o.name} ${VERSION}`;
   const bar = document.createElement('div'); bar.className = 'gk-bar';
   verEl = document.createElement('span'); verEl.className = 'gk-ver'; verEl.textContent = 'Version ' + VERSION;
   pauseBtn = btn('Pause', '', openPause); pauseBtn.id = 'gkPause'; quitBtn = btn('Quit', 'soft', quit); quitBtn.id = 'gkQuit'; pauseBtn.hidden = quitBtn.hidden = true;
-  const snd = btn('Sound check', 'soft', openSound); snd.id = 'gkSound';
-  bar.append(verEl); if(o.hear){ hearBtn = btn('Hear it', '', o.hear); hearBtn.id = 'gkHear'; hearBtn.hidden = true; bar.append(hearBtn); } bar.append(pauseBtn, quitBtn);
-  if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = '../index.html'; homeBtn.textContent = 'All games'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
-  if(location.protocol === 'file:'){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = 'https://djt1953.github.io/office-tools-and-learning-games/'; homeBtn.target = '_blank'; homeBtn.rel = 'noopener'; homeBtn.textContent = 'Update check'; homeBtn.title = 'Opens the web page of the games. A newer version is there if its number is higher than ' + VERSION + '.'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  const snd = btn('Sound Check', 'soft', openSound); snd.id = 'gkSound';
+  bar.append(verEl); if(o.hear){ hearBtn = btn('Hear It', '', o.hear); hearBtn.id = 'gkHear'; hearBtn.hidden = true; bar.append(hearBtn); } bar.append(pauseBtn, quitBtn);
+  if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = '../index.html'; homeBtn.textContent = 'All Games'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  if(location.protocol === 'file:'){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = 'https://djt1953.github.io/office-tools-and-learning-games/'; homeBtn.target = '_blank'; homeBtn.rel = 'noopener'; homeBtn.textContent = 'Update Check'; homeBtn.title = 'Opens the web page of the games. A newer version is there if its number is higher than ' + VERSION + '.'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
   bar.append(snd); const coach = $(o.coachBtn); coach.classList.add('gk-b', 'soft'); coach.before(bar); bar.append(coach);
-  pauseOver = over('gkPauseBox', '<h2>Paused</h2><p>Nothing moves until you click Keep playing.</p><div class="gk-btns"></div>');
-  pauseOver.querySelector('.gk-btns').append(btn('Keep playing', '', goOn), btn('Sound check', 'soft', openSound), btn(o.quitText || 'Quit', 'soft', quit));
-  soundOver = over('gkSoundBox', '<h2>Sound check</h2><div class="gk-step"><span>1. Music</span></div><div class="gk-step b"><span>2. Voice</span></div><div id="gkOut" aria-live="polite" style="min-height:120px"></div><div class="gk-btns"></div>');
-  const st = soundOver.querySelectorAll('.gk-step'); st[0].append(btn('Play music', '', () => soundStep('music'))); st[1].append(btn('Play voice', '', () => soundStep('voice')));
+  pauseOver = over('gkPauseBox', '<h2>Paused</h2><p>Nothing moves until you click Keep Playing.</p><div class="gk-btns"></div>');
+  pauseOver.querySelector('.gk-btns').append(btn('Keep Playing', '', goOn), btn('Sound Check', 'soft', openSound), btn(o.quitText || 'Quit', 'soft', quit));
+  soundOver = over('gkSoundBox', '<h2>Sound Check</h2><div class="gk-step"><span>1. Music</span></div><div class="gk-step b"><span>2. Voice</span></div><div id="gkOut" aria-live="polite" style="min-height:120px"></div><div class="gk-btns"></div>');
+  const st = soundOver.querySelectorAll('.gk-step'); st[0].append(btn('Play Music', '', () => soundStep('music'))); st[1].append(btn('Play Voice', '', () => soundStep('voice')));
   soundOver.querySelector('.gk-btns').append(btn('Close', 'soft', closeSound));
   const sheet = $(o.coach); new MutationObserver(() => sheet.hidden ? release('coach') : hold('coach')).observe(sheet, {attributes:true, attributeFilter:['hidden']});
   addEventListener('keydown', e => {
@@ -1867,8 +1879,8 @@ $('#cCopy').addEventListener('click',()=>{bkMode(false);const t=report(),ta=$('#
   try{navigator.clipboard.writeText(t).then(()=>{$('#cMsg').textContent='Report copied.'},fb)}catch(e){fb()}});
 let resetArm=false,resetT=null;
 $('#cReset').addEventListener('click',()=>{const b=$('#cReset');
-  if(!resetArm){resetArm=true;b.textContent='Click again to erase all progress';resetT=setTimeout(()=>{resetArm=false;b.textContent='Reset progress'},4000);return}
-  clearTimeout(resetT);resetArm=false;b.textContent='Reset progress';if(GameKit.playing)GameKit.quit();const keepSet=P.set,keepFam=P.fam,keepPh=P.photos;P=JSON.parse(JSON.stringify(DEF));P.set=keepSet;P.fam=keepFam;P.photos=keepPh;save();renderCoach();$('#wins').textContent=0;renderRides();$('#cMsg').textContent='Progress erased. Names and photos kept.'});
+  if(!resetArm){resetArm=true;b.textContent='Click Again To Erase All Progress';resetT=setTimeout(()=>{resetArm=false;b.textContent='Reset Progress'},4000);return}
+  clearTimeout(resetT);resetArm=false;b.textContent='Reset Progress';if(GameKit.playing)GameKit.quit();const keepSet=P.set,keepFam=P.fam,keepPh=P.photos;P=JSON.parse(JSON.stringify(DEF));P.set=keepSet;P.fam=keepFam;P.photos=keepPh;save();renderCoach();$('#wins').textContent=0;renderRides();$('#cMsg').textContent='Progress erased. Names and photos kept.'});
 /* backup: the whole progress record as one code to keep somewhere safe; restore puts it back on any computer. Codes only restore into the game that made them. */
 function toCode(o){const b=new TextEncoder().encode(JSON.stringify(o));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return `ACESGARAGE|${KEY}|${btoa(s)}`}
 function fromCode(code){const m=String(code).replace(/\s+/g,'').match(/^[A-Z]+GARAGE\|([\w-]+)\|([A-Za-z0-9+/=]+)$/);
@@ -1876,7 +1888,7 @@ function fromCode(code){const m=String(code).replace(/\s+/g,'').match(/^[A-Z]+GA
   try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))));if(o&&typeof o==='object'&&!Array.isArray(o))return{data:o}}catch(e){}
   return{err:'That code is damaged. Copy it again, all of it.'}}
 let restoring=false;
-function bkMode(on){restoring=on;const ta=$('#cReport');ta.readOnly=!on;ta.placeholder=on?'Paste the backup code here, then click Restore this code.':'';$('#cRestore').textContent=on?'Restore this code':'Restore from backup'}
+function bkMode(on){restoring=on;const ta=$('#cReport');ta.readOnly=!on;ta.placeholder=on?'Paste the backup code here, then click Restore this code.':'';$('#cRestore').textContent=on?'Restore this code':'Restore From Backup'}
 $('#cBackup').addEventListener('click',()=>{bkMode(false);const t=toCode(P),ta=$('#cReport');ta.value=t;ta.hidden=false;$('#cMsg').textContent='Here is the backup code. Copy it and keep it somewhere safe, like an email to yourself.';
   const fb=()=>{ta.focus();ta.select();$('#cMsg').textContent='Copy the code below and keep it somewhere safe, like an email to yourself.'};
   try{navigator.clipboard.writeText(t).then(()=>{$('#cMsg').textContent='Backup code copied. Paste it somewhere safe, like an email to yourself.'},fb)}catch(e){fb()}});

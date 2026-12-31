@@ -48,7 +48,7 @@ button:focus-visible{outline:calc(4px*var(--z)) solid var(--caution);outline-off
 .hero{display:grid;gap:calc(14px*var(--z));justify-items:start}
 .hero-row{display:flex;flex-wrap:wrap;align-items:center;gap:calc(14px*var(--z)) calc(22px*var(--z))}
 .hero h1{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(calc(40px*var(--z)),6vw,calc(64px*var(--z)));line-height:.9;letter-spacing:.02em;text-transform:uppercase}
-.hero h1 span{color:var(--caution)}
+.hero h1 span{color:var(--caution);--g:var(--caution)}
 .stats-row{display:flex;flex-wrap:wrap;gap:calc(10px*var(--z))}
 .stat{background:var(--steel);border:calc(1px*var(--z)) solid var(--steel-2);border-radius:calc(10px*var(--z));padding:calc(6px*var(--z)) calc(12px*var(--z));display:grid}
 .stat b{font-family:var(--display);font-size:calc(26px*var(--z));line-height:1;font-variant-numeric:tabular-nums}
@@ -126,7 +126,7 @@ button:focus-visible{outline:calc(4px*var(--z)) solid var(--caution);outline-off
 .chip:hover{box-shadow:0 0 0 calc(2px*var(--z)) var(--caution)}
 .btn-row{display:flex;gap:calc(14px*var(--z));flex-wrap:wrap}
 
-/* Coach panel */
+/* Coach Panel */
 .coach{position:fixed;inset:0;background:rgba(6,8,14,.84);display:grid;place-items:center;padding:calc(16px*var(--z));z-index:10}
 .coach-card{background:var(--steel);border:calc(1px*var(--z)) solid var(--steel-2);border-radius:calc(14px*var(--z));width:min(calc(820px*var(--z)),100%);max-height:90vh;overflow:auto;padding:calc(22px*var(--z));display:grid;gap:calc(16px*var(--z))}
 .coach-card h3{margin:0;font-family:var(--display);font-size:calc(30px*var(--z));letter-spacing:.04em;text-transform:uppercase}
@@ -184,12 +184,12 @@ td.w span{color:var(--muted);font-weight:400;margin-left:calc(6px*var(--z))}
   <section class="screen" id="startScreen">
     <div class="hero">
       <div class="hero-row">
-        <h1>Oval <span>Showdown</span></h1>
+        <h1 class="gk-glit" style="--g:#e9e6dc">Oval <span>Showdown</span></h1>
         <div class="stats-row" id="startStats"></div>
       </div>
       <p class="rig-label">Pick your ride</p>
       <div class="rigs" id="rigs"></div>
-      <button class="big-btn" id="startBtn" type="button">Ring the Bell</button>
+      <button class="big-btn" id="startBtn" type="button">Ring The Bell</button>
     </div>
   </section>
 
@@ -197,7 +197,7 @@ td.w span{color:var(--muted);font-weight:400;margin-left:calc(6px*var(--z))}
     <div class="prompt-row">
       <button class="hear" id="hearBtn" type="button" aria-label="Hear the word again">
         <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#f2c230"/><path d="M13 21h7l9-7v24l-9-7h-7z" fill="#121212"/><path class="wave" d="M33 19c3 4 3 10 0 14" stroke="#121212" stroke-width="3" fill="none" stroke-linecap="round"/><path class="wave" d="M37 15c5 6 5 16 0 22" stroke="#121212" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-        Hear it
+        Hear It
       </button>
       <span class="tag" id="newTag" hidden>New word</span>
       <div class="board-slot"><div class="board" id="board" role="img" aria-label="Pit board" hidden></div></div>
@@ -211,7 +211,7 @@ td.w span{color:var(--muted);font-weight:400;margin-left:calc(6px*var(--z))}
       <div class="finish-top">
         <canvas class="belt" id="beltCv" width="560" height="200" aria-label="Championship belt"></canvas>
         <div>
-          <h2 id="finishTitle">Ace wins!</h2>
+          <h2 id="finishTitle">Ace Wins!</h2>
           <div class="score"><b id="scoreNum">0/8</b><div class="pips" id="finishPips"></div></div>
         </div>
       </div>
@@ -219,8 +219,8 @@ td.w span{color:var(--muted);font-weight:400;margin-left:calc(6px*var(--z))}
       <p class="review-label">Click a word to hear it</p>
       <div class="chips" id="chips"></div>
       <div class="btn-row">
-        <button class="big-btn" id="againBtn" type="button">Race again</button>
-        <button class="big-btn ghost" id="parkBtn" type="button">Park it</button>
+        <button class="big-btn" id="againBtn" type="button">Race Again</button>
+        <button class="big-btn ghost" id="parkBtn" type="button">Park It</button>
       </div>
     </div>
   </section>
@@ -228,7 +228,7 @@ td.w span{color:var(--muted);font-weight:400;margin-left:calc(6px*var(--z))}
 
 <div class="coach" id="coach" hidden>
   <div class="coach-card" role="dialog" aria-labelledby="coachTitle">
-    <div class="coach-head"><h3 id="coachTitle">Coach view</h3><button class="close" id="coachClose" type="button">Close</button></div>
+    <div class="coach-head"><h3 id="coachTitle">Coach View</h3><button class="close" id="coachClose" type="button">Close</button></div>
     <p id="coachSummary"></p>
     <div class="legend">
       <span><span class="pill new">New</span> not shown yet</span>
@@ -250,7 +250,7 @@ td.w span{color:var(--muted);font-weight:400;margin-left:calc(6px*var(--z))}
     </div>
     <div class="settings">
       <label>Letters on the cards</label>
-      <div class="seg" id="lettersSeg"><button type="button" data-l="mix">Mixed</button><button type="button" data-l="small">Small only</button><button type="button" data-l="big">Big only</button></div>
+      <div class="seg" id="lettersSeg"><button type="button" data-l="mix">Mixed</button><button type="button" data-l="small">Small Only</button><button type="button" data-l="big">Big Only</button></div>
     </div>
     <div class="settings">
       <label>Words per race</label>
@@ -259,13 +259,13 @@ td.w span{color:var(--muted);font-weight:400;margin-left:calc(6px*var(--z))}
     <div class="settings">
       <label for="voiceSel">Voice</label>
       <select id="voiceSel"></select>
-      <button class="small-btn" id="voiceTest" type="button">Test voice</button>
+      <button class="small-btn" id="voiceTest" type="button">Test Voice</button>
     </div>
     <div class="settings">
-      <button class="small-btn" id="copyBtn" type="button">Copy progress report</button>
-      <button class="small-btn" id="backupBtn" type="button">Back up progress</button>
-      <button class="small-btn" id="restoreBtn" type="button">Restore from backup</button>
-      <button class="small-btn danger" id="resetBtn" type="button">Reset all progress</button>
+      <button class="small-btn" id="copyBtn" type="button">Copy Progress Report</button>
+      <button class="small-btn" id="backupBtn" type="button">Back Up Progress</button>
+      <button class="small-btn" id="restoreBtn" type="button">Restore From Backup</button>
+      <button class="small-btn danger" id="resetBtn" type="button">Reset All Progress</button>
     </div>
     <p id="bkMsg" hidden></p>
     <textarea class="copy-out" id="copyOut" readonly hidden></textarea>
@@ -301,12 +301,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gk-step.b{background:#eef0df}
 .gk-step span{flex:1 1 190px}
 .gk-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;background:#f2c230;color:#111;font:700 18px 'Atkinson Hyperlegible',Verdana,sans-serif;padding:10px 20px;border-radius:12px;max-width:92vw;text-align:center}
+/* the game's name on its start screen: capitals, with glitter in the letters and sparkles around them */
+.gk-name{position:relative;width:max-content;max-width:100%;text-transform:uppercase}
+.gk-glit,.gk-glit span{background-color:var(--g,#ffd34d);background-image:radial-gradient(circle,#fff 0 11%,transparent 13%),radial-gradient(circle,rgba(255,255,255,.85) 0 8%,transparent 10%),radial-gradient(circle,rgba(0,0,0,.2) 0 12%,transparent 14%);background-size:.23em .29em,.17em .19em,.13em .11em;background-position:0 0,.07em .1em,.03em .05em;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gk-spark{position:absolute;width:var(--s,.3em);height:var(--s,.3em);margin:calc(var(--s,.3em)/-2);background:radial-gradient(circle,#fff 0 25%,var(--sc,#ffe9a8) 60%);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);pointer-events:none;opacity:0;animation:gk-spark 2.6s ease-in-out infinite}
+@keyframes gk-spark{0%,55%,100%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.gk-spark{animation:none!important;opacity:.9}}
 </style>
 <script>
 /* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
 window.GameKit = (() => {
 'use strict';
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 const $ = s => document.querySelector(s);
 
 /* ---------- A clock that can stop ----------
@@ -456,7 +462,7 @@ async function run(j){
   }
 }
 function speak(text, o = {}){
-  const sample = paused;   // only the Coach and the Sound check speak while the game stands still
+  const sample = paused;   // only the Coach and the Sound Check speak while the game stands still
   if(!o.queue && !sample) cancel(); if(sample && !o.queue) endSamples();
   return new Promise(res => {
     const j = {text:String(text), o, sample, over:false};
@@ -482,7 +488,7 @@ function fillVoices(sel, chosen){
   sel.value = chosen || ''; if(sel.selectedIndex < 0) sel.value = '';
 }
 
-/* ---------- Messages, Pause and Sound check ---------- */
+/* ---------- Messages, Pause and Sound Check ---------- */
 let toastEl = null, toastT = 0;
 function toast(t, ms){ if(!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'gk-toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); } real.ct(toastT); toastEl.hidden = !t; toastEl.style.display = t ? '' : 'none'; toastEl.textContent = t; if(ms) toastT = real.st(() => toast(''), ms); }
 function over(id, html){ const d = document.createElement('div'); d.className = 'gk-over'; d.id = id; d.hidden = true; d.innerHTML = `<div class="gk-box" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(d); return d; }
@@ -511,7 +517,7 @@ function chime(){
 async function noSpeaker(){ try{ const d = await navigator.mediaDevices.enumerateDevices(); return d.length > 0 && !d.some(x => x.kind === 'audiooutput'); }catch(e){ return false; } }
 const heard = {music:null, voice:null};
 async function soundStep(what){
-  const out = $('#gkOut'); if(what === ''){ heard.music = heard.voice = null; out.innerHTML = '<p>Click <b>Play music</b>, then <b>Play voice</b>.</p>'; if(await noSpeaker()) out.innerHTML += '<p><b>This computer says it has no speaker or headphones.</b> Plug some in, then try again.</p>'; return; }
+  const out = $('#gkOut'); if(what === ''){ heard.music = heard.voice = null; out.innerHTML = '<p>Click <b>Play Music</b>, then <b>Play Voice</b>.</p>'; if(await noSpeaker()) out.innerHTML += '<p><b>This computer says it has no speaker or headphones.</b> Plug some in, then try again.</p>'; return; }
   if(what === 'music' && !chime()){ out.innerHTML = '<p>This browser cannot make sound. Try Edge or Chrome.</p>'; return; }
   if(what === 'voice') voice.speak('This is the voice. If you can hear it, the sound is working.', {vol:1, rate:1, pc:G.voiceName && G.voiceName()});
   out.innerHTML = `<p>Did you hear the ${what}?</p>`;
@@ -521,12 +527,12 @@ async function soundStep(what){
 function soundAnswer(what){
   const out = $('#gkOut'), other = what === 'music' ? 'voice' : 'music';
   if(heard[what]){
-    if(heard[other] === false) out.innerHTML = what === 'voice' ? '<p>The voice works, and the music did not. Turn the volume up and click <b>Play music</b> once more.</p>' : voiceHelp();
+    if(heard[other] === false) out.innerHTML = what === 'voice' ? '<p>The voice works, and the music did not. Turn the volume up and click <b>Play Music</b> once more.</p>' : voiceHelp();
     else out.innerHTML = heard[other] ? '<p><b>The sound is working.</b> Click Close.</p>' : `<p>Good. Now click <b>Play ${other}</b>.</p>`;
     return;
   }
   if(what === 'voice' && heard.music) out.innerHTML = voiceHelp();
-  else out.innerHTML = '<p><b>Try these, one at a time:</b></p><ul><li>Click the speaker picture at the bottom right of the screen. Turn the volume up. An X on the speaker means the sound is off: click it.</li><li>On a laptop, press the key with a speaker on it.</li><li>Unplug headphones, or put them on. A TV or a wireless speaker may be getting the sound.</li><li>Next to the volume, click the arrow and pick the speakers you want.</li></ul><p>Then click <b>Play music</b> again.</p>';
+  else out.innerHTML = '<p><b>Try these, one at a time:</b></p><ul><li>Click the speaker picture at the bottom right of the screen. Turn the volume up. An X on the speaker means the sound is off: click it.</li><li>On a laptop, press the key with a speaker on it.</li><li>Unplug headphones, or put them on. A TV or a wireless speaker may be getting the sound.</li><li>Next to the volume, click the arrow and pick the speakers you want.</li></ul><p>Then click <b>Play Music</b> again.</p>';
 }
 function voiceHelp(){ return packState === 'ready' ? '<p>The music works, and the voice did not. Close this, click <b>Coach</b>, and set Voice to <b>Built-in voice</b>. Then try again.</p>' : '<p>The voices did not load. Close the game and open it again. If you got the game as files, its <b>voices</b> folder must sit beside it.</p>'; }
 
@@ -566,22 +572,28 @@ function fit(){
 }
 const fitSoon = () => { real.ct(fitT); fitT = real.st(fit, 40); };
 
+/* sparkles around the game's name: places in percent of the name, size in letters, start in seconds */
+const SPARKS = [[1,4,.42,0],[13,96,.3,1.1],[24,-2,.34,.6],[37,101,.4,1.7],[49,-3,.3,2.1],[61,98,.34,.3],[73,2,.42,1.4],[86,100,.3,.9],[98,8,.38,1.9],[101,70,.32,.5],[-1,68,.3,1.5],[44,50,.22,.8],[80,48,.22,2.3],[17,46,.22,1.9]];
+function sparkle(){
+  const t = document.querySelector('.title h2, .hero h1, #startScreen h1'); if(!t) return; t.classList.add('gk-name');
+  for(const [x, y, s, d] of SPARKS){ const i = document.createElement('i'); i.className = 'gk-spark'; i.setAttribute('aria-hidden', 'true'); i.style.cssText = `left:${x}%;top:${y}%;--s:${s}em;animation-delay:-${d}s`; t.append(i); }
+}
 function init(o){
-  G = o;
+  G = o; sparkle();
   const icon = document.createElement('link'); icon.rel = 'icon'; icon.type = 'image/svg+xml'; icon.href = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Crect x=%2238%22 y=%2220%22 width=%2216%22 height=%22220%22 rx=%228%22 fill=%22%238a5a2b%22/%3E%3Crect x=%2254%22 y=%2232%22 width=%22176%22 height=%22132%22 fill=%22%23fff%22/%3E%3Cg fill=%22%23111%22%3E%3Cpath d=%22M54 32h44v44H54zM142 32h44v44h-44zM98 76h44v44H98zM186 76h44v44h-44zM54 120h44v44H54zM142 120h44v44h-44z%22/%3E%3C/g%3E%3Crect x=%2254%22 y=%2232%22 width=%22176%22 height=%22132%22 fill=%22none%22 stroke=%22%23e2a81f%22 stroke-width=%228%22/%3E%3C/svg%3E'; document.head.appendChild(icon);
   document.title = `Free ${o.name} ${VERSION}`;
   const bar = document.createElement('div'); bar.className = 'gk-bar';
   verEl = document.createElement('span'); verEl.className = 'gk-ver'; verEl.textContent = 'Version ' + VERSION;
   pauseBtn = btn('Pause', '', openPause); pauseBtn.id = 'gkPause'; quitBtn = btn('Quit', 'soft', quit); quitBtn.id = 'gkQuit'; pauseBtn.hidden = quitBtn.hidden = true;
-  const snd = btn('Sound check', 'soft', openSound); snd.id = 'gkSound';
-  bar.append(verEl); if(o.hear){ hearBtn = btn('Hear it', '', o.hear); hearBtn.id = 'gkHear'; hearBtn.hidden = true; bar.append(hearBtn); } bar.append(pauseBtn, quitBtn);
-  if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = '../index.html'; homeBtn.textContent = 'All games'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
-  if(location.protocol === 'file:'){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = 'https://djt1953.github.io/office-tools-and-learning-games/'; homeBtn.target = '_blank'; homeBtn.rel = 'noopener'; homeBtn.textContent = 'Update check'; homeBtn.title = 'Opens the web page of the games. A newer version is there if its number is higher than ' + VERSION + '.'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  const snd = btn('Sound Check', 'soft', openSound); snd.id = 'gkSound';
+  bar.append(verEl); if(o.hear){ hearBtn = btn('Hear It', '', o.hear); hearBtn.id = 'gkHear'; hearBtn.hidden = true; bar.append(hearBtn); } bar.append(pauseBtn, quitBtn);
+  if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = '../index.html'; homeBtn.textContent = 'All Games'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  if(location.protocol === 'file:'){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = 'https://djt1953.github.io/office-tools-and-learning-games/'; homeBtn.target = '_blank'; homeBtn.rel = 'noopener'; homeBtn.textContent = 'Update Check'; homeBtn.title = 'Opens the web page of the games. A newer version is there if its number is higher than ' + VERSION + '.'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
   bar.append(snd); const coach = $(o.coachBtn); coach.classList.add('gk-b', 'soft'); coach.before(bar); bar.append(coach);
-  pauseOver = over('gkPauseBox', '<h2>Paused</h2><p>Nothing moves until you click Keep playing.</p><div class="gk-btns"></div>');
-  pauseOver.querySelector('.gk-btns').append(btn('Keep playing', '', goOn), btn('Sound check', 'soft', openSound), btn(o.quitText || 'Quit', 'soft', quit));
-  soundOver = over('gkSoundBox', '<h2>Sound check</h2><div class="gk-step"><span>1. Music</span></div><div class="gk-step b"><span>2. Voice</span></div><div id="gkOut" aria-live="polite" style="min-height:120px"></div><div class="gk-btns"></div>');
-  const st = soundOver.querySelectorAll('.gk-step'); st[0].append(btn('Play music', '', () => soundStep('music'))); st[1].append(btn('Play voice', '', () => soundStep('voice')));
+  pauseOver = over('gkPauseBox', '<h2>Paused</h2><p>Nothing moves until you click Keep Playing.</p><div class="gk-btns"></div>');
+  pauseOver.querySelector('.gk-btns').append(btn('Keep Playing', '', goOn), btn('Sound Check', 'soft', openSound), btn(o.quitText || 'Quit', 'soft', quit));
+  soundOver = over('gkSoundBox', '<h2>Sound Check</h2><div class="gk-step"><span>1. Music</span></div><div class="gk-step b"><span>2. Voice</span></div><div id="gkOut" aria-live="polite" style="min-height:120px"></div><div class="gk-btns"></div>');
+  const st = soundOver.querySelectorAll('.gk-step'); st[0].append(btn('Play Music', '', () => soundStep('music'))); st[1].append(btn('Play Voice', '', () => soundStep('voice')));
   soundOver.querySelector('.gk-btns').append(btn('Close', 'soft', closeSound));
   const sheet = $(o.coach); new MutationObserver(() => sheet.hidden ? release('coach') : hold('coach')).observe(sheet, {attributes:true, attributeFilter:['hidden']});
   addEventListener('keydown', e => {
@@ -652,7 +664,7 @@ const RIGS = [
   {id:'monster', name:'Monster Truck', wins:9},
   {id:'bigrig',  name:'Big Rig',       wins:14}
 ];
-const RACE_LENGTHS = [8, 12, 16];   // words per race, set in the Coach panel; 8 by default
+const RACE_LENGTHS = [8, 12, 16];   // words per race, set in the Coach Panel; 8 by default
 const OLDER_RATE = 0.375;           // share of each race spent re-checking older words, weakest first (3 of 8)
 const KEY = 'aces-garage-g2-v1';
 const ACE_COL = '#f2c230', RIVAL_COL = '#d23a2e';
@@ -2150,7 +2162,7 @@ async function finishRace(){
   const newRig = unlocked.length > before ? unlocked[unlocked.length - 1] : null;
   if(newRig) P.rig = newRig.id;
   save();
-  $('#finishTitle').textContent = rate >= 0.75 ? 'Big win, Ace!' : 'Ace wins!';
+  $('#finishTitle').textContent = rate >= 0.75 ? 'Big Win, Ace!' : 'Ace Wins!';
   $('#scoreNum').textContent = `${R.first}/${R.asks}`;
   renderPips($('#finishPips'), true);
   drawBelt($('#beltCv'), P.wins);
@@ -2196,14 +2208,14 @@ function parkView(){
   startStand();
 }
 
-/* ---------- Coach panel ---------- */
+/* ---------- Coach Panel ---------- */
 function fmtDate(t){ if(!t) return '—'; return new Date(t).toLocaleDateString(undefined, {month:'short', day:'numeric'}); }
 function renderCoach(){
   const intro = introduced(), races = P.races, recent = races.slice(-5);
   const rr = recent.length ? Math.round(100 * recent.reduce((a, r) => a + r.first, 0) / recent.reduce((a, r) => a + r.asks, 0)) : 0;
   $('#coachSummary').textContent = races.length
-    ? `${races.length} races played. ${intro.length} of ${WORDS.length} words introduced. First-try accuracy over the last ${recent.length} races: ${rr}%. Cards shown: ${choiceCount()}. While a word is still Learning, the pit board shows it in one case and the player finds it in the other. Once it is Solid, the board goes away. Progress is saved on this computer only; Back up progress gives you a code to keep it safe.`
-    : 'No races yet. Words come in two at a time; new ones arrive only when the earlier ones are holding. While a word is still Learning, the pit board shows it in one case and the player finds it in the other. Progress is saved on this computer only; Back up progress gives you a code to keep it safe.';
+    ? `${races.length} races played. ${intro.length} of ${WORDS.length} words introduced. First-try accuracy over the last ${recent.length} races: ${rr}%. Cards shown: ${choiceCount()}. While a word is still Learning, the pit board shows it in one case and the player finds it in the other. Once it is Solid, the board goes away. Progress is saved on this computer only; Back Up Progress gives you a code to keep it safe.`
+    : 'No races yet. Words come in two at a time; new ones arrive only when the earlier ones are holding. While a word is still Learning, the pit board shows it in one case and the player finds it in the other. Progress is saved on this computer only; Back Up Progress gives you a code to keep it safe.';
   const met = WORDS.filter(w => status(w) !== 'new'), upNext = WORDS.filter(w => status(w) === 'new').slice(0, 4);
   $('#coachRows').innerHTML = met.concat(upNext).map(w => {
     const s = P.words[w] || {seen:0, first:0, streak:0, last:null}, st = status(w), lo = s.lo || {seen:0, first:0};
@@ -2217,7 +2229,7 @@ function renderCoach(){
   document.querySelectorAll('#lettersSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === (P.letters || 'mix')));
   document.querySelectorAll('#lenSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === raceLen()));
   GameKit.fillVoices($('#voiceSel'), P.voiceName);
-  $('#resetBtn').textContent = 'Reset all progress'; $('#resetBtn').dataset.arm = '';
+  $('#resetBtn').textContent = 'Reset All Progress'; $('#resetBtn').dataset.arm = '';
 }
 function report(){
   const lines = [`Ace's Garage — Oval Showdown (Game 2) progress (${new Date().toLocaleDateString()})`, `Races won: ${P.wins}`, ''];
@@ -2239,13 +2251,13 @@ $('#voiceTest').addEventListener('click', () => say('Nailed it, Ace. Ace, find d
 $('#copyBtn').addEventListener('click', () => {
   backupUI('report'); const txt = report(), out = $('#copyOut');
   out.value = txt; out.hidden = false;
-  const done = () => { $('#copyBtn').textContent = 'Copied'; setTimeout(() => $('#copyBtn').textContent = 'Copy progress report', 1800); };
+  const done = () => { $('#copyBtn').textContent = 'Copied'; setTimeout(() => $('#copyBtn').textContent = 'Copy Progress Report', 1800); };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => out.select());
   else out.select();
 });
 $('#resetBtn').addEventListener('click', e => {
   const b = e.currentTarget;
-  if(!b.dataset.arm){ b.dataset.arm = '1'; b.textContent = 'Click again to erase everything'; return; }
+  if(!b.dataset.arm){ b.dataset.arm = '1'; b.textContent = 'Click Again To Erase Everything'; return; }
   Object.assign(P, {words:{}, races:[], wins:0, rig:'dually', choices:2, choiceLock:0});
   if(GameKit.playing) GameKit.quit();
   save(); renderCoach(); renderStart();
@@ -2273,7 +2285,7 @@ function backupUI(mode, msg){
   const out = $('#copyOut'), m = $('#bkMsg');
   out.readOnly = mode !== 'restore';
   out.placeholder = mode === 'restore' ? 'Paste the backup code here, then click Restore this code.' : '';
-  $('#restoreBtn').textContent = mode === 'restore' ? 'Restore this code' : 'Restore from backup';
+  $('#restoreBtn').textContent = mode === 'restore' ? 'Restore this code' : 'Restore From Backup';
   m.textContent = msg || ''; m.hidden = !msg;
   if(!mode) out.hidden = true;
 }

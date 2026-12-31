@@ -91,7 +91,7 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--gold);outline-
 /* Level board and song screen */
 .deck{display:flex;flex-direction:column;gap:14px}
 .deck h1{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(40px,7vh,84px);line-height:.9;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
-.deck h1 span{color:var(--gold)}
+.deck h1 span{color:var(--gold);--g:var(--gold)}
 .deck p{margin:0;color:var(--muted);font-size:clamp(15px,2vh,22px);max-width:62ch}
 .levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .lv{background:var(--pine);border:3px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:2px;text-align:left;min-width:0}
@@ -113,7 +113,7 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--gold);outline-
 .pausebox{width:min(560px,100%);text-align:left}
 .pausebox h3{font-size:clamp(40px,7vh,72px);line-height:.9;color:var(--gold)}
 
-/* Coach panel */
+/* Coach Panel */
 .coach{position:fixed;inset:0;background:rgba(5,10,8,.84);display:grid;place-items:center;padding:16px;z-index:10}
 .sheet{background:var(--pine);border:1px solid var(--line);border-radius:14px;width:min(860px,100%);max-height:90vh;overflow:auto;padding:22px;display:grid;gap:14px}
 .sheet h3{margin:0;font-family:var(--display);font-size:30px;letter-spacing:.04em;text-transform:uppercase}
@@ -182,7 +182,7 @@ td.e img{display:block;width:48px;height:36px;object-fit:contain;background:#fff
 
   <section id="startScreen" class="deck">
     <div class="row" style="align-items:flex-end">
-      <h1>Carol <span>Match</span></h1>
+      <h1 class="gk-glit" style="--g:#ff6b6b">Carol <span>Match</span></h1>
       <p id="startNote">Match the word to the picture. Every match plays one note of a Christmas carol. Ten matches finish the tree, and the whole carol plays.</p>
     </div>
     <div class="levels" id="levels"></div>
@@ -191,7 +191,7 @@ td.e img{display:block;width:48px;height:36px;object-fit:contain;background:#fff
 
   <section id="playScreen" class="deck" hidden>
     <div class="row">
-      <button class="hear" id="hearBtn" type="button" aria-label="Hear it again"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#f2c230"/><path d="M13 21h7l9-7v24l-9-7h-7z" fill="#121212"/><path class="wave" d="M33 19c3 4 3 10 0 14" stroke="#121212" stroke-width="3" fill="none" stroke-linecap="round"/><path class="wave" d="M37 15c5 6 5 16 0 22" stroke="#121212" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Hear it</button>
+      <button class="hear" id="hearBtn" type="button" aria-label="Hear It again"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#f2c230"/><path d="M13 21h7l9-7v24l-9-7h-7z" fill="#121212"/><path class="wave" d="M33 19c3 4 3 10 0 14" stroke="#121212" stroke-width="3" fill="none" stroke-linecap="round"/><path class="wave" d="M37 15c5 6 5 16 0 22" stroke="#121212" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Hear It</button>
       <div class="prompt" id="prompt"></div>
       <div class="pips" id="pips" aria-label="Notes earned"></div>
       
@@ -200,11 +200,11 @@ td.e img{display:block;width:48px;height:36px;object-fit:contain;background:#fff
   </section>
 
   <section id="songScreen" class="deck" hidden>
-    <h1 id="doneTitle">Level done!</h1>
+    <h1 id="doneTitle">Level Done!</h1>
     <p id="doneNote"></p>
     <div class="btns">
-      <button class="big" id="nextBtn" type="button">Next level</button>
-      <button class="big ghost" id="againBtn" type="button">Hear the carol again</button>
+      <button class="big" id="nextBtn" type="button">Next Level</button>
+      <button class="big ghost" id="againBtn" type="button">Hear The Carol Again</button>
       <button class="big ghost" id="boardBtn" type="button">Levels</button>
     </div>
   </section>
@@ -213,28 +213,28 @@ td.e img{display:block;width:48px;height:36px;object-fit:contain;background:#fff
 
 <div class="coach" id="coach" hidden>
   <div class="sheet" role="dialog" aria-labelledby="coachTitle">
-    <div class="sheet-head"><h3 id="coachTitle">Coach view</h3><button class="small" id="coachClose" type="button">Close</button></div>
+    <div class="sheet-head"><h3 id="coachTitle">Coach View</h3><button class="small" id="coachClose" type="button">Close</button></div>
     <p id="coachSummary"></p>
     <div class="set"><label for="levelSel">Level</label><select id="levelSel"></select>
-      <label>Voice says the word</label><div class="seg" id="saySeg"><button type="button" data-v="always">Always</button><button type="button" data-v="miss">Only after a miss</button></div></div>
+      <label>Voice says the word</label><div class="seg" id="saySeg"><button type="button" data-v="always">Always</button><button type="button" data-v="miss">Only After A Miss</button></div></div>
     <div class="set"><label>Cards</label><div class="seg" id="cardSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div>
-      <label>Letters</label><div class="seg" id="caseSeg"><button type="button" data-v="title">First big</button><button type="button" data-v="caps">BIG ONLY</button><button type="button" data-v="lower">small only</button></div></div>
+      <label>Letters</label><div class="seg" id="caseSeg"><button type="button" data-v="title">First Big</button><button type="button" data-v="caps">BIG ONLY</button><button type="button" data-v="lower">Small Only</button></div></div>
     <div class="set"><label>Music</label><div class="seg" id="volSeg"><button type="button" data-v="soft">Soft</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="loud">Loud</button></div>
       <label>Spell the word after a match</label><div class="seg" id="spellSeg"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
     <div class="set"><label>Voice speed</label><div class="seg" id="rateSeg"><button type="button" data-v="0.75">Slow</button><button type="button" data-v="0.9">Normal</button><button type="button" data-v="1.05">Quick</button></div>
-      <label for="voiceSel">Voice</label><select id="voiceSel"></select><button class="small" id="voiceTest" type="button">Test voice</button></div>
+      <label for="voiceSel">Voice</label><select id="voiceSel"></select><button class="small" id="voiceTest" type="button">Test Voice</button></div>
     <div class="set"><label for="songSel">Carols</label><select id="songSel"></select><button class="small" id="songPlay" type="button">Play</button><button class="small" id="songStop" type="button">Stop</button></div>
     <h4>Levels</h4>
     <div class="tbl"><table><thead><tr><th>Level</th><th>Words</th><th>Carol</th><th>Played</th><th>Best first-try</th><th>Last</th></tr></thead><tbody id="lvRows"></tbody></table></div>
     <h4 id="wordHead">Words</h4>
     <div class="tbl"><table><thead><tr><th></th><th>Word</th><th>Asked</th><th>First try</th><th>Streak</th></tr></thead><tbody id="wordRows"></tbody></table></div>
-    <p>Each level has ten two- and three-syllable words. A first-try match lights a green note, a helped match a gold one. The carols are traditional and public domain, played from the melodies printed on Wikipedia; each plays its first verse and chorus. Progress is saved on this computer only; Back up progress gives you a code to keep it safe.</p>
+    <p>Each level has ten two- and three-syllable words. A first-try match lights a green note, a helped match a gold one. The carols are traditional and public domain, played from the melodies printed on Wikipedia; each plays its first verse and chorus. Progress is saved on this computer only; Back Up Progress gives you a code to keep it safe.</p>
     <details class="credits" id="credits"><summary>Photo credits</summary><p>The pictures are real photographs from Wikimedia Commons, cropped and resized for the game. Each name links to the original photo and its license.</p><ul id="creditList"></ul></details>
     <div class="set">
-      <button class="small" id="copyBtn" type="button">Copy progress report</button>
-      <button class="small" id="backupBtn" type="button">Back up progress</button>
-      <button class="small" id="restoreBtn" type="button">Restore from backup</button>
-      <button class="small danger" id="resetBtn" type="button">Reset all progress</button>
+      <button class="small" id="copyBtn" type="button">Copy Progress Report</button>
+      <button class="small" id="backupBtn" type="button">Back Up Progress</button>
+      <button class="small" id="restoreBtn" type="button">Restore From Backup</button>
+      <button class="small danger" id="resetBtn" type="button">Reset All Progress</button>
     </div>
     <p id="bkMsg" hidden></p>
     <textarea class="out" id="out" readonly hidden></textarea>
@@ -270,12 +270,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gk-step.b{background:#eef0df}
 .gk-step span{flex:1 1 190px}
 .gk-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;background:#f2c230;color:#111;font:700 18px 'Atkinson Hyperlegible',Verdana,sans-serif;padding:10px 20px;border-radius:12px;max-width:92vw;text-align:center}
+/* the game's name on its start screen: capitals, with glitter in the letters and sparkles around them */
+.gk-name{position:relative;width:max-content;max-width:100%;text-transform:uppercase}
+.gk-glit,.gk-glit span{background-color:var(--g,#ffd34d);background-image:radial-gradient(circle,#fff 0 11%,transparent 13%),radial-gradient(circle,rgba(255,255,255,.85) 0 8%,transparent 10%),radial-gradient(circle,rgba(0,0,0,.2) 0 12%,transparent 14%);background-size:.23em .29em,.17em .19em,.13em .11em;background-position:0 0,.07em .1em,.03em .05em;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gk-spark{position:absolute;width:var(--s,.3em);height:var(--s,.3em);margin:calc(var(--s,.3em)/-2);background:radial-gradient(circle,#fff 0 25%,var(--sc,#ffe9a8) 60%);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);pointer-events:none;opacity:0;animation:gk-spark 2.6s ease-in-out infinite}
+@keyframes gk-spark{0%,55%,100%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.gk-spark{animation:none!important;opacity:.9}}
 </style>
 <script>
 /* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
 window.GameKit = (() => {
 'use strict';
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const $ = s => document.querySelector(s);
 
 /* ---------- A clock that can stop ----------
@@ -425,7 +431,7 @@ async function run(j){
   }
 }
 function speak(text, o = {}){
-  const sample = paused;   // only the Coach and the Sound check speak while the game stands still
+  const sample = paused;   // only the Coach and the Sound Check speak while the game stands still
   if(!o.queue && !sample) cancel(); if(sample && !o.queue) endSamples();
   return new Promise(res => {
     const j = {text:String(text), o, sample, over:false};
@@ -451,7 +457,7 @@ function fillVoices(sel, chosen){
   sel.value = chosen || ''; if(sel.selectedIndex < 0) sel.value = '';
 }
 
-/* ---------- Messages, Pause and Sound check ---------- */
+/* ---------- Messages, Pause and Sound Check ---------- */
 let toastEl = null, toastT = 0;
 function toast(t, ms){ if(!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'gk-toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); } real.ct(toastT); toastEl.hidden = !t; toastEl.style.display = t ? '' : 'none'; toastEl.textContent = t; if(ms) toastT = real.st(() => toast(''), ms); }
 function over(id, html){ const d = document.createElement('div'); d.className = 'gk-over'; d.id = id; d.hidden = true; d.innerHTML = `<div class="gk-box" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(d); return d; }
@@ -480,7 +486,7 @@ function chime(){
 async function noSpeaker(){ try{ const d = await navigator.mediaDevices.enumerateDevices(); return d.length > 0 && !d.some(x => x.kind === 'audiooutput'); }catch(e){ return false; } }
 const heard = {music:null, voice:null};
 async function soundStep(what){
-  const out = $('#gkOut'); if(what === ''){ heard.music = heard.voice = null; out.innerHTML = '<p>Click <b>Play music</b>, then <b>Play voice</b>.</p>'; if(await noSpeaker()) out.innerHTML += '<p><b>This computer says it has no speaker or headphones.</b> Plug some in, then try again.</p>'; return; }
+  const out = $('#gkOut'); if(what === ''){ heard.music = heard.voice = null; out.innerHTML = '<p>Click <b>Play Music</b>, then <b>Play Voice</b>.</p>'; if(await noSpeaker()) out.innerHTML += '<p><b>This computer says it has no speaker or headphones.</b> Plug some in, then try again.</p>'; return; }
   if(what === 'music' && !chime()){ out.innerHTML = '<p>This browser cannot make sound. Try Edge or Chrome.</p>'; return; }
   if(what === 'voice') voice.speak('This is the voice. If you can hear it, the sound is working.', {vol:1, rate:1, pc:G.voiceName && G.voiceName()});
   out.innerHTML = `<p>Did you hear the ${what}?</p>`;
@@ -490,12 +496,12 @@ async function soundStep(what){
 function soundAnswer(what){
   const out = $('#gkOut'), other = what === 'music' ? 'voice' : 'music';
   if(heard[what]){
-    if(heard[other] === false) out.innerHTML = what === 'voice' ? '<p>The voice works, and the music did not. Turn the volume up and click <b>Play music</b> once more.</p>' : voiceHelp();
+    if(heard[other] === false) out.innerHTML = what === 'voice' ? '<p>The voice works, and the music did not. Turn the volume up and click <b>Play Music</b> once more.</p>' : voiceHelp();
     else out.innerHTML = heard[other] ? '<p><b>The sound is working.</b> Click Close.</p>' : `<p>Good. Now click <b>Play ${other}</b>.</p>`;
     return;
   }
   if(what === 'voice' && heard.music) out.innerHTML = voiceHelp();
-  else out.innerHTML = '<p><b>Try these, one at a time:</b></p><ul><li>Click the speaker picture at the bottom right of the screen. Turn the volume up. An X on the speaker means the sound is off: click it.</li><li>On a laptop, press the key with a speaker on it.</li><li>Unplug headphones, or put them on. A TV or a wireless speaker may be getting the sound.</li><li>Next to the volume, click the arrow and pick the speakers you want.</li></ul><p>Then click <b>Play music</b> again.</p>';
+  else out.innerHTML = '<p><b>Try these, one at a time:</b></p><ul><li>Click the speaker picture at the bottom right of the screen. Turn the volume up. An X on the speaker means the sound is off: click it.</li><li>On a laptop, press the key with a speaker on it.</li><li>Unplug headphones, or put them on. A TV or a wireless speaker may be getting the sound.</li><li>Next to the volume, click the arrow and pick the speakers you want.</li></ul><p>Then click <b>Play Music</b> again.</p>';
 }
 function voiceHelp(){ return packState === 'ready' ? '<p>The music works, and the voice did not. Close this, click <b>Coach</b>, and set Voice to <b>Built-in voice</b>. Then try again.</p>' : '<p>The voices did not load. Close the game and open it again. If you got the game as files, its <b>voices</b> folder must sit beside it.</p>'; }
 
@@ -535,22 +541,28 @@ function fit(){
 }
 const fitSoon = () => { real.ct(fitT); fitT = real.st(fit, 40); };
 
+/* sparkles around the game's name: places in percent of the name, size in letters, start in seconds */
+const SPARKS = [[1,4,.42,0],[13,96,.3,1.1],[24,-2,.34,.6],[37,101,.4,1.7],[49,-3,.3,2.1],[61,98,.34,.3],[73,2,.42,1.4],[86,100,.3,.9],[98,8,.38,1.9],[101,70,.32,.5],[-1,68,.3,1.5],[44,50,.22,.8],[80,48,.22,2.3],[17,46,.22,1.9]];
+function sparkle(){
+  const t = document.querySelector('.title h2, .hero h1, #startScreen h1'); if(!t) return; t.classList.add('gk-name');
+  for(const [x, y, s, d] of SPARKS){ const i = document.createElement('i'); i.className = 'gk-spark'; i.setAttribute('aria-hidden', 'true'); i.style.cssText = `left:${x}%;top:${y}%;--s:${s}em;animation-delay:-${d}s`; t.append(i); }
+}
 function init(o){
-  G = o;
+  G = o; sparkle();
   const icon = document.createElement('link'); icon.rel = 'icon'; icon.type = 'image/svg+xml'; icon.href = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Cpath d=%22M128 40l56 70h-28l46 56h-32l42 44H44l42-44H54l46-56H72z%22 fill=%22%231f8a4c%22/%3E%3Crect x=%22110%22 y=%22208%22 width=%2236%22 height=%2234%22 rx=%224%22 fill=%22%237a4a22%22/%3E%3Cpath d=%22M128 8l9 21 23 2-17 15 5 22-20-12-20 12 5-22-17-15 23-2z%22 fill=%22%23ffd25a%22/%3E%3Cg%3E%3Ccircle cx=%22110%22 cy=%22112%22 r=%2211%22 fill=%22%23e2383f%22/%3E%3Ccircle cx=%22150%22 cy=%22146%22 r=%2211%22 fill=%22%23ffd25a%22/%3E%3Ccircle cx=%2298%22 cy=%22176%22 r=%2211%22 fill=%22%234aa3ff%22/%3E%3Ccircle cx=%22160%22 cy=%22190%22 r=%2211%22 fill=%22%23e2383f%22/%3E%3C/g%3E%3C/svg%3E'; document.head.appendChild(icon);
   document.title = `Free ${o.name} ${VERSION}`;
   const bar = document.createElement('div'); bar.className = 'gk-bar';
   verEl = document.createElement('span'); verEl.className = 'gk-ver'; verEl.textContent = 'Version ' + VERSION;
   pauseBtn = btn('Pause', '', openPause); pauseBtn.id = 'gkPause'; quitBtn = btn('Quit', 'soft', quit); quitBtn.id = 'gkQuit'; pauseBtn.hidden = quitBtn.hidden = true;
-  const snd = btn('Sound check', 'soft', openSound); snd.id = 'gkSound';
-  bar.append(verEl); if(o.hear){ hearBtn = btn('Hear it', '', o.hear); hearBtn.id = 'gkHear'; hearBtn.hidden = true; bar.append(hearBtn); } bar.append(pauseBtn, quitBtn);
-  if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = '../index.html'; homeBtn.textContent = 'All games'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
-  if(location.protocol === 'file:'){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = 'https://djt1953.github.io/office-tools-and-learning-games/'; homeBtn.target = '_blank'; homeBtn.rel = 'noopener'; homeBtn.textContent = 'Update check'; homeBtn.title = 'Opens the web page of the games. A newer version is there if its number is higher than ' + VERSION + '.'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  const snd = btn('Sound Check', 'soft', openSound); snd.id = 'gkSound';
+  bar.append(verEl); if(o.hear){ hearBtn = btn('Hear It', '', o.hear); hearBtn.id = 'gkHear'; hearBtn.hidden = true; bar.append(hearBtn); } bar.append(pauseBtn, quitBtn);
+  if(/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = '../index.html'; homeBtn.textContent = 'All Games'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
+  if(location.protocol === 'file:'){ homeBtn = document.createElement('a'); homeBtn.className = 'gk-b soft'; homeBtn.href = 'https://djt1953.github.io/office-tools-and-learning-games/'; homeBtn.target = '_blank'; homeBtn.rel = 'noopener'; homeBtn.textContent = 'Update Check'; homeBtn.title = 'Opens the web page of the games. A newer version is there if its number is higher than ' + VERSION + '.'; homeBtn.id = 'gkHome'; bar.append(homeBtn); }
   bar.append(snd); const coach = $(o.coachBtn); coach.classList.add('gk-b', 'soft'); coach.before(bar); bar.append(coach);
-  pauseOver = over('gkPauseBox', '<h2>Paused</h2><p>Nothing moves until you click Keep playing.</p><div class="gk-btns"></div>');
-  pauseOver.querySelector('.gk-btns').append(btn('Keep playing', '', goOn), btn('Sound check', 'soft', openSound), btn(o.quitText || 'Quit', 'soft', quit));
-  soundOver = over('gkSoundBox', '<h2>Sound check</h2><div class="gk-step"><span>1. Music</span></div><div class="gk-step b"><span>2. Voice</span></div><div id="gkOut" aria-live="polite" style="min-height:120px"></div><div class="gk-btns"></div>');
-  const st = soundOver.querySelectorAll('.gk-step'); st[0].append(btn('Play music', '', () => soundStep('music'))); st[1].append(btn('Play voice', '', () => soundStep('voice')));
+  pauseOver = over('gkPauseBox', '<h2>Paused</h2><p>Nothing moves until you click Keep Playing.</p><div class="gk-btns"></div>');
+  pauseOver.querySelector('.gk-btns').append(btn('Keep Playing', '', goOn), btn('Sound Check', 'soft', openSound), btn(o.quitText || 'Quit', 'soft', quit));
+  soundOver = over('gkSoundBox', '<h2>Sound Check</h2><div class="gk-step"><span>1. Music</span></div><div class="gk-step b"><span>2. Voice</span></div><div id="gkOut" aria-live="polite" style="min-height:120px"></div><div class="gk-btns"></div>');
+  const st = soundOver.querySelectorAll('.gk-step'); st[0].append(btn('Play Music', '', () => soundStep('music'))); st[1].append(btn('Play Voice', '', () => soundStep('voice')));
   soundOver.querySelector('.gk-btns').append(btn('Close', 'soft', closeSound));
   const sheet = $(o.coach); new MutationObserver(() => sheet.hidden ? release('coach') : hold('coach')).observe(sheet, {attributes:true, attributeFilter:['hidden']});
   addEventListener('keydown', e => {
@@ -723,7 +735,7 @@ function renderBoard(){
   const done = Object.keys(P.levels).filter(k => P.levels[k].plays).length;
   lightTree(done, done >= 10); setSong(P.level, `Level ${P.level} carol`); preload(['christmas tree', ...LEVELS[P.level - 1].words.map(x => x[0])]); setObj(LEVELS[P.level - 1].words[0][0], LEVELS[P.level - 1].name);
   $('#lvl').textContent = `${done} of 10 levels done`;
-  $('#playBtn').textContent = `Play level ${P.level}`;
+  $('#playBtn').textContent = `Play Level ${P.level}`;
 }
 
 /* ---------- Play ---------- */
@@ -843,16 +855,16 @@ async function levelDone(){
   save();
   lightTree(10, true); chime(); flashText('Merry!');
   show('songScreen');
-  $('#doneTitle').textContent = n < 10 ? `Level ${n} done, Ace!` : 'All ten levels done!';
+  $('#doneTitle').textContent = n < 10 ? `Level ${n} Done, Ace!` : 'All Ten Levels Done!';
   $('#doneNote').textContent = `${R.first} of 10 on the first try.`;
-  $('#nextBtn').textContent = n < 10 ? 'Next level' : 'Back to the levels';
+  $('#nextBtn').textContent = n < 10 ? 'Next Level' : 'Back To The Levels';
   setSong(n, 'Verse and chorus');
   await wait(700);   // let the chime finish; the carol plays with no announcement
   if(tok !== R.token) return;
   const ok = await playCarol(n, tok);
   if(!ok) return;
   $('#doneNote').textContent = `${R.first} of 10 on the first try.`;
-  await say(n < 10 ? 'Ace, click Next level.' : "That's every carol on the tree, Ace. Merry Christmas!");
+  await say(n < 10 ? 'Ace, click Next Level.' : "That's every carol on the tree, Ace. Merry Christmas!");
 }
 
 /* ---------- Buttons ---------- */
@@ -862,7 +874,7 @@ $('#againBtn').addEventListener('click', async () => { audio(); const tok = ++R.
 $('#boardBtn').addEventListener('click', () => { R.token++; stopSong(); clearIdle(); renderBoard(); show('startScreen'); });
 $('#hearBtn').addEventListener('click', () => { if(R.prompt && !R.locked){ say(R.prompt); armIdle(); } });
 
-/* ---------- Coach panel ---------- */
+/* ---------- Coach Panel ---------- */
 function fmtDate(t){ return t ? new Date(t).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '—'; }
 function segOn(id, val){ document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === String(val))); }
 function renderCoach(){
@@ -873,12 +885,12 @@ function renderCoach(){
   segOn('saySeg', P.set.say); segOn('cardSeg', P.set.cards); segOn('caseSeg', P.set.kase); segOn('volSeg', P.set.vol); segOn('spellSeg', P.set.spell); segOn('rateSeg', P.set.rate);
   GameKit.fillVoices($('#voiceSel'), P.set.voice);
   $('#lvRows').innerHTML = LEVELS.map((L, i) => { const r = P.levels[i + 1] || {}; return `<tr><td>${i + 1} · ${L.name}</td><td>${L.words.length}</td><td>${SONGS[i].t}</td><td>${r.plays || 0}</td><td>${r.plays ? r.best + ' of 10' : '—'}</td><td>${fmtDate(r.last)}</td></tr>`; }).join('');
-  $('#wordHead').textContent = `Words in level ${P.level}`;
+  $('#wordHead').textContent = `Words In Level ${P.level}`;
   $('#wordRows').innerHTML = LEVELS[P.level - 1].words.map(([w, e]) => { const s = P.words[w] || {seen:0, first:0, streak:0}; return `<tr><td class="e" data-w="${w}"></td><td>${disp(w, 'title')}</td><td>${s.seen}</td><td>${s.seen ? Math.round(100 * s.first / s.seen) + '%' : '—'}</td><td>${s.streak}</td></tr>`; }).join('');
   $('#wordRows').querySelectorAll('td.e').forEach(td => { const w = td.dataset.w, i = new Image(); i.alt = ''; i.onerror = () => { td.textContent = PIC[w]; }; i.src = photo(w); td.append(i); });
   const ul = $('#creditList');
   if(!ul.childElementCount) CREDITS.forEach(([w, who, lic, url]) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = disp(w, 'title'); li.append(a, ` · ${who} · ${lic}`); ul.append(li); });
-  $('#resetBtn').textContent = 'Reset all progress'; $('#resetBtn').dataset.arm = '';
+  $('#resetBtn').textContent = 'Reset All Progress'; $('#resetBtn').dataset.arm = '';
 }
 function report(){
   const lines = [`Ace's Garage — Carol Match progress (${new Date().toLocaleDateString()})`, `Levels open: 1 to ${P.unlocked}`, ''];
@@ -910,7 +922,7 @@ $('#copyBtn').addEventListener('click', () => {
 });
 $('#resetBtn').addEventListener('click', e => {
   const b = e.currentTarget;
-  if(!b.dataset.arm){ b.dataset.arm = '1'; b.textContent = 'Click again to erase everything'; return; }
+  if(!b.dataset.arm){ b.dataset.arm = '1'; b.textContent = 'Click Again To Erase Everything'; return; }
   Object.assign(P, {level:1, unlocked:1, levels:{}, words:{}}); save(); R.token++; stopSong(); clearIdle(); renderCoach(); renderBoard(); show('startScreen');
 });
 
@@ -934,7 +946,7 @@ function backupUI(mode, msg){
   const out = $('#out'), m = $('#bkMsg');
   out.readOnly = mode !== 'restore';
   out.placeholder = mode === 'restore' ? 'Paste the backup code here, then click Restore this code.' : '';
-  $('#restoreBtn').textContent = mode === 'restore' ? 'Restore this code' : 'Restore from backup';
+  $('#restoreBtn').textContent = mode === 'restore' ? 'Restore this code' : 'Restore From Backup';
   m.textContent = msg || ''; m.hidden = !msg;
   if(!mode) out.hidden = true;
 }
