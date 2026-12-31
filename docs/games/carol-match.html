@@ -275,13 +275,15 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gk-glit,.gk-glit span{background-color:var(--g,#ffd34d);background-image:radial-gradient(circle,#fff 0 11%,transparent 13%),radial-gradient(circle,rgba(255,255,255,.85) 0 8%,transparent 10%),radial-gradient(circle,rgba(0,0,0,.2) 0 12%,transparent 14%);background-size:.23em .29em,.17em .19em,.13em .11em;background-position:0 0,.07em .1em,.03em .05em;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .gk-spark{position:absolute;width:var(--s,.3em);height:var(--s,.3em);margin:calc(var(--s,.3em)/-2);background:radial-gradient(circle,#fff 0 25%,var(--sc,#ffe9a8) 60%);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);pointer-events:none;opacity:0;animation:gk-spark 2.6s ease-in-out infinite}
 @keyframes gk-spark{0%,55%,100%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1) rotate(45deg)}}
+/* phones: the top buttons get a line of their own instead of running off the screen */
+@media (max-width:560px){:has(>.gk-bar){flex-wrap:wrap}.gk-bar{flex-wrap:wrap;justify-content:flex-end;max-width:100%;gap:6px}.gk-bar .gk-b{font-size:calc(15px*var(--z,1));padding-inline:calc(10px*var(--z,1))}}
 @media (prefers-reduced-motion:reduce){.gk-spark{animation:none!important;opacity:.9}}
 </style>
 <script>
 /* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
 window.GameKit = (() => {
 'use strict';
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 const $ = s => document.querySelector(s);
 
 /* ---------- A clock that can stop ----------

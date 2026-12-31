@@ -299,13 +299,15 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gk-glit,.gk-glit span{background-color:var(--g,#ffd34d);background-image:radial-gradient(circle,#fff 0 11%,transparent 13%),radial-gradient(circle,rgba(255,255,255,.85) 0 8%,transparent 10%),radial-gradient(circle,rgba(0,0,0,.2) 0 12%,transparent 14%);background-size:.23em .29em,.17em .19em,.13em .11em;background-position:0 0,.07em .1em,.03em .05em;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .gk-spark{position:absolute;width:var(--s,.3em);height:var(--s,.3em);margin:calc(var(--s,.3em)/-2);background:radial-gradient(circle,#fff 0 25%,var(--sc,#ffe9a8) 60%);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);pointer-events:none;opacity:0;animation:gk-spark 2.6s ease-in-out infinite}
 @keyframes gk-spark{0%,55%,100%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1) rotate(45deg)}}
+/* phones: the top buttons get a line of their own instead of running off the screen */
+@media (max-width:560px){:has(>.gk-bar){flex-wrap:wrap}.gk-bar{flex-wrap:wrap;justify-content:flex-end;max-width:100%;gap:6px}.gk-bar .gk-b{font-size:calc(15px*var(--z,1));padding-inline:calc(10px*var(--z,1))}}
 @media (prefers-reduced-motion:reduce){.gk-spark{animation:none!important;opacity:.9}}
 </style>
 <script>
 /* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
 window.GameKit = (() => {
 'use strict';
-const VERSION = '1.0.3';
+const VERSION = '1.1.0';
 const $ = s => document.querySelector(s);
 
 /* ---------- A clock that can stop ----------
@@ -873,302 +875,372 @@ function wireWheel(c, x, y, r, rot){
 }
 
 const RIDES_G = (() => {
-function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function circ(c,x,y,r,f){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=f;c.fill()}
-function ell(c,x,y,rx,ry,f,rot=0){c.beginPath();c.ellipse(x,y,rx,ry,rot,0,Math.PI*2);c.fillStyle=f;c.fill()}
-function limb(c,pts,col,w){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.stroke()}
-function poly(c,pts,f){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fillStyle=f;c.fill()}
-function beam(c,x,y){const g=c.createLinearGradient(x,0,x+220,0);g.addColorStop(0,'rgba(255,240,170,.45)');g.addColorStop(1,'rgba(255,240,170,0)');c.fillStyle=g;c.beginPath();c.moveTo(x,y-4);c.lineTo(x+230,y-40);c.lineTo(x+230,y+34);c.lineTo(x,y+4);c.closePath();c.fill()}
-/* Ace's tricked-out dually: lifted crew cab, candy-apple red with flames, chrome stacks, light bar, bull bar, big off-road tires, underglow */
-const PICKUP_STACK=[-31,-262];
-function chromeX(c,x0,x1){const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#5d626a');g.addColorStop(.45,'#f4f6f9');g.addColorStop(.6,'#c9cdd3');g.addColorStop(1,'#70757d');return g}
-function bigTire(c,x,y,spin,dually){
-  const R=40;circ(c,x,y,R,'#131315');
-  c.fillStyle='#1f1f23';for(let i=0;i<20;i++){const a=spin+i*Math.PI/10;c.save();c.translate(x+Math.cos(a)*R,y+Math.sin(a)*R);c.rotate(a);c.fillRect(-4,-5,7,10);c.restore()}
-  c.strokeStyle='#2c2c31';c.lineWidth=2;c.beginPath();c.arc(x,y,32,0,Math.PI*2);c.stroke();
-  const g=c.createRadialGradient(x-6,y-8,2,x,y,25);g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#bcc1c8');g.addColorStop(1,'#5f646c');circ(c,x,y,25,g);
-  c.strokeStyle='#555a62';c.lineWidth=4;for(let i=0;i<8;i++){const a=spin+i*Math.PI/4;c.beginPath();c.moveTo(x+Math.cos(a)*8,y+Math.sin(a)*8);c.lineTo(x+Math.cos(a)*22,y+Math.sin(a)*22);c.stroke()}
-  if(dually){circ(c,x,y,13,'#8d939b');for(let i=0;i<8;i++){const a=spin+i*Math.PI/4;circ(c,x+Math.cos(a)*10,y+Math.sin(a)*10,2.2,'#eef1f4')}const d=c.createRadialGradient(x-2,y-3,1,x,y,7);d.addColorStop(0,'#fff');d.addColorStop(1,'#9aa0a8');circ(c,x,y,7,d)}
-  else{circ(c,x,y,8,'#d0d4da');circ(c,x,y,3,'#7a7f87')}
+function chrome(c, y0, y1){
+  const g = c.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, '#dfe6ee'); g.addColorStop(0.2, '#ffffff'); g.addColorStop(0.46, '#9aa1a9'); g.addColorStop(0.54, '#3d4248'); g.addColorStop(0.66, '#8d939a'); g.addColorStop(0.88, '#dfe3e8'); g.addColorStop(1, '#4f545b');
+  return g;
 }
-function stackFlame(c,x,y,a,t){
-  if(a<=0)return;const h=(55+Math.sin(t*40)*10)*a;
-  const g=c.createLinearGradient(0,y,0,y-h);g.addColorStop(0,'rgba(255,255,230,.95)');g.addColorStop(.3,'rgba(255,210,60,.9)');g.addColorStop(.7,'rgba(255,90,20,.7)');g.addColorStop(1,'rgba(200,20,10,0)');
-  c.fillStyle=g;c.beginPath();c.moveTo(x-6,y);c.quadraticCurveTo(x-14,y-h*.5,x+Math.sin(t*30)*6,y-h);c.quadraticCurveTo(x+14,y-h*.5,x+6,y);c.closePath();c.fill();
+function poly(c, p){ c.beginPath(); c.moveTo(p[0], p[1]); for(let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); }
+function circ(c, x, y, r){ c.beginPath(); c.arc(x, y, Math.max(0.01, r), 0, Math.PI * 2); }
+function rrect(c, x, y, w, h, r){ c.beginPath(); if(c.roundRect) c.roundRect(x, y, w, h, Math.max(0, Math.min(r || 0, w / 2, h / 2))); else c.rect(x, y, w, h); }
+/* ---------- Curved bodywork: the same tools as in the racing games ---------- */
+const SHAPES = {};
+const shape = d => SHAPES[d] || (SHAPES[d] = new Path2D(d));
+// A wheel arch cut into the bottom edge (yb) of a body that is being drawn from back to front.
+const arch = (x, y, r, yb) => { const dx = Math.sqrt(r * r - (yb - y) ** 2); return `L${(x - dx).toFixed(2)} ${yb}A${r} ${r} 0 ${yb > y ? 1 : 0} 1 ${(x + dx).toFixed(2)} ${yb}`; };
+// A closed shape that is the same on both sides, from its right half: "x y", then C or L steps down to the bottom middle.
+function twin(d){
+  const [first, ...rest] = d.split(/(?=[CL])/), nums = s => s.match(/-?[\d.]+/g).map(Number), pts = [nums(first)];
+  rest.forEach(s => { const n = nums(s); if(s[0] === 'L') pts.push(pts[pts.length - 1], n, n); else pts.push(n.slice(0, 2), n.slice(2, 4), n.slice(4, 6)); });
+  let out = `M${pts[0]}`; const m = p => `${-p[0]} ${p[1]}`;
+  for(let i = 1; i < pts.length; i += 3) out += `C${pts[i]} ${pts[i + 1]} ${pts[i + 2]}`;
+  for(let i = pts.length - 1; i > 0; i -= 3) out += `C${m(pts[i - 1])} ${m(pts[i - 2])} ${m(pts[i - 3])}`;
+  return out + 'Z';
 }
-function drawPickup(c,spin,lights,fx){
-  const t=fx.t||0;
-  if(lights){const ug=c.createRadialGradient(5,-4,4,5,-4,170);const hue=(t*40)%360;ug.addColorStop(0,`hsla(${hue},100%,60%,.55)`);ug.addColorStop(1,`hsla(${hue},100%,60%,0)`);c.save();c.scale(1,.12);c.fillStyle=ug;c.fillRect(-180,-200,370,240);c.restore();
-    beam(c,172,-132)}
-  // stacks (behind cab)
-  c.fillStyle=chromeX(c,-50,-38);c.beginPath();c.moveTo(-50,-150);c.lineTo(-50,-250);c.lineTo(-40,-256);c.lineTo(-40,-150);c.closePath();c.fill();
-  c.fillStyle=chromeX(c,-37,-25);c.beginPath();c.moveTo(-37,-150);c.lineTo(-37,-258);c.lineTo(-25,-264);c.lineTo(-25,-150);c.closePath();c.fill();
-  c.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<5;i++){circ(c,-31,-200-i*9,1.6,'rgba(0,0,0,.4)')}
-  stackFlame(c,-31,-262,fx.flame||0,t);stackFlame(c,-45,-254,(fx.flame||0)*.8,t+1);
-  // frame, shocks, springs
-  c.fillStyle='#1b1b1f';c.fillRect(-150,-90,312,10);
-  limb(c,[[-92,-40],[-78,-94]],'#f2c12e',7);limb(c,[[-80,-40],[-64,-94]],'#f2c12e',7);limb(c,[[104,-40],[92,-94]],'#f2c12e',7);limb(c,[[116,-40],[108,-94]],'#f2c12e',7);
-  c.strokeStyle='#2a2a2e';c.lineWidth=5;c.beginPath();c.moveTo(-138,-84);c.quadraticCurveTo(-92,-56,-46,-84);c.stroke();
-  bigTire(c,-92,-40,spin,true);bigTire(c,104,-40,spin,false);
-  // body
-  const body=()=>{c.beginPath();c.moveTo(-160,-92);c.lineTo(-160,-150);c.lineTo(-18,-150);c.lineTo(-18,-204);c.quadraticCurveTo(-18,-210,-10,-210);c.lineTo(70,-210);c.lineTo(104,-162);c.lineTo(164,-155);c.quadraticCurveTo(171,-152,171,-140);c.lineTo(171,-96);c.closePath()};
-  const bg=c.createLinearGradient(0,-210,0,-92);bg.addColorStop(0,'#ff5a46');bg.addColorStop(.3,'#d8141f');bg.addColorStop(.75,'#8a0612');bg.addColorStop(1,'#4a0309');
-  body();c.fillStyle=bg;c.fill();
-  c.save();body();c.clip();
-  const fg=c.createLinearGradient(172,0,-75,0);fg.addColorStop(0,'#fff27a');fg.addColorStop(.3,'#ffb21a');fg.addColorStop(.65,'#ff5a12');fg.addColorStop(1,'#c8140c');
-  c.beginPath();c.moveTo(172,-150);c.quadraticCurveTo(110,-158,70,-142);c.quadraticCurveTo(95,-138,80,-131);c.quadraticCurveTo(40,-146,0,-134);c.quadraticCurveTo(30,-127,15,-121);
-  c.quadraticCurveTo(-30,-136,-74,-122);c.quadraticCurveTo(-25,-115,-30,-109);c.quadraticCurveTo(10,-112,40,-104);c.lineTo(172,-104);c.closePath();c.fillStyle=fg;c.fill();c.strokeStyle='rgba(90,10,0,.7)';c.lineWidth=2;c.stroke();
-  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=3;c.beginPath();c.moveTo(-160,-149);c.lineTo(-18,-149);c.moveTo(-14,-207);c.lineTo(68,-207);c.moveTo(104,-160);c.lineTo(164,-153);c.stroke();
-  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-18,-150);c.lineTo(-18,-94);c.moveTo(33,-164);c.lineTo(33,-95);c.moveTo(100,-160);c.lineTo(100,-95);c.stroke();
+function fillS(c, d, style){ c.fillStyle = style; c.fill(shape(d)); }
+function lineS(c, d, style, w){ c.strokeStyle = style; c.lineWidth = w; c.stroke(shape(d)); }
+function within(c, d, draw){ c.save(); c.clip(shape(d)); draw(); c.restore(); }
+function bothSides(c, draw){ draw(1); c.save(); c.scale(-1, 1); draw(-1); c.restore(); }
+function shadeTo(c, x0, y0, x1, y1, ...s){ const g = c.createLinearGradient(x0, y0, x1, y1); for(let i = 0; i < s.length; i += 2) g.addColorStop(s[i], s[i + 1]); return g; }
+// A soft round light, or a soft shadow with rgb '0,0,0'.
+function gleam(c, x, y, rx, ry, a, rgb){
+  c.save(); c.translate(x, y); c.scale(rx, ry);
+  const k = rgb || '255,255,255', g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, `rgba(${k},${a})`); g.addColorStop(0.5, `rgba(${k},${a * 0.42})`); g.addColorStop(1, `rgba(${k},0)`);
+  c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+}
+// A closed shape with rounded corners: x, y and radius for each corner.
+function soft(c, p, more){
+  if(!more) c.beginPath();
+  const n = p.length / 3, at = i => p.slice((i % n) * 3, (i % n) * 3 + 3), a = at(n - 1), b = at(0);
+  c.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  for(let i = 0; i < n; i++){ const q = at(i), z = at(i + 1); c.arcTo(q[0], q[1], (q[0] + z[0]) / 2, (q[1] + z[1]) / 2, q[2]); }
+  c.closePath();
+}
+// Car paint: sky on the shoulders, the dark line of the horizon low on the doors, a little light back up from the road.
+// In shadow a color gets deeper as well as darker (yellow goes to gold, not to green).
+function deep(col, a){ return `rgb(${rgbOf(col).map(v => Math.round(255 * Math.pow(v / 255, 1 + a * 1.25) * (1 - a * 0.58))).join(',')})`; }
+function paint(c, col, y0, y1){
+  return shadeTo(c, 0, y0, 0, y1, 0, shade(col, 0.55), 0.14, shade(col, 0.26), 0.34, shade(col, 0.05), 0.56, deep(col, 0.12), 0.66, deep(col, 0.4), 0.8, deep(col, 0.28), 1, deep(col, 0.75));
+}
+function bodyPaint(c, d, col, y0, y1, inside){
+  fillS(c, d, paint(c, col, y0, y1));
+  within(c, d, () => { if(inside) inside(); trim(c, d, col, y0, y1); });
+  lineS(c, d, shade(col, -0.74), 0.45);
+}
+function glassS(c, d, y0, y1, inside){
+  fillS(c, d, shadeTo(c, 0, y0, 0, y1, 0, '#7f9fb4', 0.35, '#3c5463', 1, '#0f171d'));
+  within(c, d, () => {
+    if(inside) inside();
+    const h = y1 - y0; c.fillStyle = 'rgba(255,255,255,.2)';
+    for(let x = -110; x < 60; x += 17){ poly(c, [x, y1, x + 3.4, y1, x + 3.4 + h * 0.6, y0, x + h * 0.6, y0]); c.fill(); }
+  });
+  lineS(c, d, '#0b0d0f', 0.7);
+}
+// The driver's head and shoulders behind the glass.
+function helmet(c, x, y, r, col){
+  col = '#f5bd1f';   // Ace's own helmet, whatever he drives
+  c.fillStyle = '#14181c'; c.beginPath(); c.ellipse(x - r * 0.5, y + r * 1.9, r * 1.7, r * 1.2, 0, 0, Math.PI * 2); c.fill();
+  const g = c.createRadialGradient(x - r * 0.3, y - r * 0.45, r * 0.1, x, y, r * 1.1); g.addColorStop(0, shade(col, 0.6)); g.addColorStop(0.5, col); g.addColorStop(1, shade(col, -0.55));
+  c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r, r * 1.04, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = shadeTo(c, 0, y - r * 0.4, 0, y + r * 0.4, 0, '#6c8496', 0.4, '#10161b', 1, '#05080a');
+  c.beginPath(); c.moveTo(x + r * 0.12, y - r * 0.4); c.quadraticCurveTo(x + r * 0.7, y - r * 0.5, x + r * 0.97, y - r * 0.28); c.quadraticCurveTo(x + r * 1.05, y + r * 0.1, x + r * 0.86, y + r * 0.36); c.quadraticCurveTo(x + r * 0.4, y + r * 0.4, x + r * 0.16, y + r * 0.22); c.closePath(); c.fill();
+}
+function headLamp(c, d, x, y){ fillS(c, d, shadeTo(c, 0, y - 3, 0, y + 3, 0, '#ffffff', 0.5, '#fff1c4', 1, '#b9a878')); lineS(c, d, '#2a2c30', 0.5); gleam(c, x, y, 4, 3, 0.75, '255,246,214'); }
+function tailLamp(c, d, y0, y1){ fillS(c, d, shadeTo(c, 0, y0, 0, y1, 0, '#ff8d7c', 0.35, '#ef2a1c', 1, '#7d0d08')); lineS(c, d, '#3a0906', 0.4); }
+
+// Wheel from the side. face: how much of it is rim; spokes 0 makes a solid racing or truck wheel with holes.
+function tire(c, x, y, r, rot, o){
+  o = o || {};
+  const rim = o.rim || '#c6cbd1', n = o.spokes === undefined ? 5 : o.spokes, R = r * (o.face || 0.66), T = Math.PI * 2;
+  c.save(); c.translate(x, y);
+  if(o.knob){
+    const step = r * T / Math.round(r * (o.lugs || 2.1));
+    c.strokeStyle = '#121213'; c.lineWidth = o.knob * 2; c.setLineDash([step * 0.6, step * 0.4]); c.lineDashOffset = -rot * r; circ(c, 0, 0, r); c.stroke(); c.setLineDash([]);
+  }
+  let g = c.createRadialGradient(0, 0, R * 0.9, 0, 0, r);
+  g.addColorStop(0, '#0b0b0c'); g.addColorStop(0.2, '#2b2c2f'); g.addColorStop(0.6, '#1b1c1e'); g.addColorStop(0.86, '#303135'); g.addColorStop(1, '#0e0e0f');
+  c.fillStyle = g; circ(c, 0, 0, r); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = r * 0.05; c.beginPath(); c.arc(0, 0, r * 0.93, Math.PI * 1.12, Math.PI * 1.62); c.stroke();
+  c.fillStyle = shadeTo(c, 0, -R, 0, R, 0, shade(rim, 0.75), 0.42, shade(rim, -0.1), 0.56, shade(rim, -0.55), 1, shade(rim, 0.3)); circ(c, 0, 0, R); c.fill();
+  if(n){
+    g = c.createRadialGradient(0, 0, 0, 0, 0, R * 0.9); g.addColorStop(0, '#0a0b0c'); g.addColorStop(1, '#2a2c30'); c.fillStyle = g; circ(c, 0, 0, R * 0.88); c.fill();
+    c.fillStyle = shadeTo(c, -R, -R, R, R, 0, '#a7abb0', 0.5, '#5a5e63', 1, '#8c9095'); circ(c, 0, 0, R * 0.55); c.fill();
+    g = c.createRadialGradient(-R * 0.3, -R * 0.45, R * 0.05, 0, 0, R * 1.1); g.addColorStop(0, shade(rim, 0.8)); g.addColorStop(0.45, rim); g.addColorStop(1, shade(rim, -0.5));
+    c.fillStyle = g; c.strokeStyle = shade(rim, -0.7); c.lineWidth = r * 0.025; c.beginPath();
+    for(let i = 0; i < n; i++){
+      const a = rot + i * T / n, p = (rad, da) => [Math.cos(a + da) * R * rad, Math.sin(a + da) * R * rad], w = 1.5 / n;
+      c.moveTo(...p(0.2, -1)); c.quadraticCurveTo(...p(0.5, -w * 0.42), ...p(0.92, -w * 0.62)); c.lineTo(...p(0.92, w * 0.62)); c.quadraticCurveTo(...p(0.5, w * 0.42), ...p(0.2, 1)); c.closePath();
+    }
+    c.fill(); c.stroke();
+  } else {
+    g = c.createRadialGradient(-R * 0.25, -R * 0.4, R * 0.05, 0, 0, R); g.addColorStop(0, shade(rim, 0.65)); g.addColorStop(0.55, rim); g.addColorStop(1, shade(rim, -0.5)); c.fillStyle = g; circ(c, 0, 0, R * 0.86); c.fill();
+    c.fillStyle = '#0c0d0e'; const h = o.holes || 10; for(let i = 0; i < h; i++){ const a = rot + i * T / h; circ(c, Math.cos(a) * R * 0.64, Math.sin(a) * R * 0.64, R * 1.05 / h); c.fill(); }
+  }
+  g = c.createRadialGradient(-R * 0.07, -R * 0.09, 0, 0, 0, R * 0.25); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, shade(rim, 0.1)); g.addColorStop(1, shade(rim, -0.6)); c.fillStyle = g; circ(c, 0, 0, R * 0.24); c.fill();
+  c.fillStyle = '#2b2e32'; for(let i = 0; i < 5; i++){ const a = rot + i * T / 5; circ(c, Math.cos(a) * R * 0.15, Math.sin(a) * R * 0.15, R * 0.035); c.fill(); }
+  if(o.tuck !== 0){ c.fillStyle = shadeTo(c, 0, -r, 0, r * 0.1, 0, 'rgba(0,0,0,.8)', 0.5, 'rgba(0,0,0,.28)', 1, 'rgba(0,0,0,0)'); circ(c, 0, 0, r * 1.01); c.fill(); }
   c.restore();
-  // windows
-  const wg=c.createLinearGradient(-10,-202,90,-160);wg.addColorStop(0,'#0c131b');wg.addColorStop(.45,'#1d2b3a');wg.addColorStop(.5,'#5b7186');wg.addColorStop(.55,'#1d2b3a');wg.addColorStop(1,'#0c131b');
-  c.fillStyle=wg;c.beginPath();c.moveTo(-10,-202);c.lineTo(29,-202);c.lineTo(29,-163);c.lineTo(-10,-163);c.closePath();c.fill();
-  c.beginPath();c.moveTo(37,-202);c.lineTo(67,-202);c.lineTo(95,-164);c.lineTo(37,-164);c.closePath();c.fill();
-  c.fillStyle='#d9c06a';c.font='italic 900 26px "Big Shoulders Display", Arial Narrow, sans-serif';c.textAlign='left';c.fillText('ACE',-118,-124);
-  c.fillStyle='#e8ebef';c.fillRect(18,-146,10,3);c.fillRect(84,-146,10,3);
-  // flares, running board, mirror, hitch, tail light
-  c.fillStyle='#101012';[[-92,56,46],[104,52,44]].forEach(([fx0,ro,ri])=>{c.beginPath();c.arc(fx0,-40,ro,Math.PI,0);c.arc(fx0,-40,ri,0,Math.PI,true);c.closePath();c.fill()});
-  c.fillStyle=chromeX(c,0,0);const rb=c.createLinearGradient(0,-96,0,-88);rb.addColorStop(0,'#f4f6f9');rb.addColorStop(1,'#6d727a');c.fillStyle=rb;rr(c,-14,-96,112,7,3);c.fill();
-  c.fillStyle=chromeX(c,70,88);c.fillRect(72,-194,14,22);c.fillRect(66,-178,8,3);
-  c.fillStyle='#1a1a1e';c.fillRect(-174,-100,14,8);c.fillStyle='#ff2a2a';c.fillRect(-163,-146,4,22);
-  // grille, bull bar, lights
-  c.fillStyle=chromeX(c,160,172);c.fillRect(162,-148,9,40);c.fillStyle='rgba(0,0,0,.6)';for(let i=0;i<5;i++)c.fillRect(162,-144+i*8,9,3);
-  const bb=chromeX(c,170,184);c.fillStyle=bb;rr(c,173,-160,8,78,4);c.fill();rr(c,162,-104,22,7,3);c.fill();rr(c,162,-156,22,6,3);c.fill();
-  c.save();if(lights){c.shadowColor='#fff6c0';c.shadowBlur=18}circ(c,178,-166,7,'#fff8d0');circ(c,178,-166,4,'#ffffff');c.restore();
-  c.save();if(lights){c.shadowColor='#bfe6ff';c.shadowBlur=16}c.fillStyle='#e8f6ff';rr(c,159,-138,12,7,3);c.fill();c.restore();
-  c.fillStyle='#111';c.fillRect(-8,-222,76,10);c.fillRect(0,-213,4,4);c.fillRect(58,-213,4,4);
-  c.save();if(lights){c.shadowColor='#f4fbff';c.shadowBlur=20}for(let i=0;i<9;i++){c.fillStyle=lights?'#ffffff':'#c9d4de';c.fillRect(-6+i*8.2,-220,6,6)}c.restore();
 }
-
-/* ---------- New tricked-out rides (same scale as the Game 3 dually: ~350 units long, ground at y=0, facing right) ---------- */
-function chromeY(c,y0,y1){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#ffffff');g.addColorStop(.42,'#9ba1a9');g.addColorStop(.55,'#e4e8ec');g.addColorStop(1,'#4c5158');return g}
-function candy(c,y0,y1,hi,mid,lo,dark){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,hi);g.addColorStop(.3,mid);g.addColorStop(.75,lo);g.addColorStop(1,dark);return g}
-function glassG(c,x0,y0,x1,y1){const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#0c131b');g.addColorStop(.45,'#1d2b3a');g.addColorStop(.5,'#5b7186');g.addColorStop(.55,'#1d2b3a');g.addColorStop(1,'#0c131b');return g}
-// Big tire: lugs = 'slick' | 'block' | 'chevron' | 'rib'; rim = 'chrome' | 'bead' | 'wire' | colour
-function fatTire(c,x,y,R,spin,o){
-  o=o||{};
-  if(o.lugs==='block'){c.fillStyle='#17171a';const n=Math.round(R*0.42);for(let i=0;i<n;i++){const a=spin+i*Math.PI*2/n;c.save();c.translate(x+Math.cos(a)*R,y+Math.sin(a)*R);c.rotate(a);c.fillRect(-R*.07,-R*.13,R*.14,R*.26);c.restore()}}
-  if(o.lugs==='chevron'){c.fillStyle='#17171a';const n=Math.round(R*0.3);for(let i=0;i<n;i++){const a=spin+i*Math.PI*2/n;c.save();c.translate(x+Math.cos(a)*R,y+Math.sin(a)*R);c.rotate(a);c.beginPath();c.moveTo(-R*.02,-R*.16);c.lineTo(R*.11,-R*.05);c.lineTo(R*.11,R*.05);c.lineTo(-R*.02,R*.16);c.lineTo(-R*.02,R*.08);c.lineTo(R*.05,0);c.lineTo(-R*.02,-R*.08);c.closePath();c.fill();c.restore()}}
-  circ(c,x,y,R,'#121214');
-  if(o.lugs==='rib'){c.strokeStyle='#222227';c.lineWidth=R*.05;for(let k=0;k<3;k++){c.beginPath();c.arc(x,y,R*(.9+k*.03),0,Math.PI*2);c.stroke()}}
-  c.strokeStyle='#26262b';c.lineWidth=Math.max(1,R*.05);c.beginPath();c.arc(x,y,R*.8,0,Math.PI*2);c.stroke();
-  if(o.letters){c.strokeStyle='rgba(235,235,240,.55)';c.lineWidth=R*.06;for(let i=0;i<3;i++){const a=spin+i*2.1;c.beginPath();c.arc(x,y,R*.86,a,a+.55);c.stroke()}}
-  const rr0=R*(o.rimR||.6);
-  if(o.rim==='wire'){circ(c,x,y,rr0*1.08,'#2a2a2e');c.strokeStyle='#d7dbe0';c.lineWidth=R*.07;c.beginPath();c.arc(x,y,rr0,0,Math.PI*2);c.stroke();c.lineWidth=Math.max(.6,R*.018);c.strokeStyle='rgba(225,229,233,.9)';for(let i=0;i<24;i++){const a=spin+i*Math.PI/12;c.beginPath();c.moveTo(x+Math.cos(a+.3)*R*.12,y+Math.sin(a+.3)*R*.12);c.lineTo(x+Math.cos(a)*rr0,y+Math.sin(a)*rr0);c.stroke()}circ(c,x,y,R*.14,chromeY(c,y-R*.14,y+R*.14));return}
-  const g=c.createRadialGradient(x-rr0*.25,y-rr0*.3,1,x,y,rr0);
-  if(o.rim&&o.rim[0]==='#'){g.addColorStop(0,shade(o.rim,.5));g.addColorStop(1,shade(o.rim,-.45))}else{g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#bcc1c8');g.addColorStop(1,'#5f646c')}
-  circ(c,x,y,rr0,g);
-  if(o.rim==='bead'){c.strokeStyle='#1d1f23';c.lineWidth=R*.08;c.beginPath();c.arc(x,y,rr0*.93,0,Math.PI*2);c.stroke();for(let i=0;i<16;i++){const a=spin+i*Math.PI/8;circ(c,x+Math.cos(a)*rr0*.93,y+Math.sin(a)*rr0*.93,R*.022,'#e9edf1')}}
-  const sp=o.spokes||8;c.strokeStyle='rgba(40,42,48,.85)';c.lineWidth=rr0*.14;
-  for(let i=0;i<sp;i++){const a=spin+i*Math.PI*2/sp;c.beginPath();c.moveTo(x+Math.cos(a)*rr0*.3,y+Math.sin(a)*rr0*.3);c.lineTo(x+Math.cos(a)*rr0*.82,y+Math.sin(a)*rr0*.82);c.stroke()}
-  circ(c,x,y,rr0*.3,chromeY(c,y-rr0*.3,y+rr0*.3));circ(c,x,y,rr0*.1,'#6c7179');
-}
-function wellArc(c,x,y,r){c.fillStyle='#0b0b0d';c.beginPath();c.arc(x,y,r,Math.PI,0);c.closePath();c.fill()}
-// flame shooting out of an exhaust: dir 'up' or 'back'
-function exFlame(c,x,y,a,t,dir,size){
-  if(a<=0.02)return;size=size||1;
-  c.save();c.translate(x,y);if(dir==='back')c.rotate(-Math.PI/2);
-  const h=(48+Math.sin(t*41)*10)*a*size,w=9*size;
-  const g=c.createLinearGradient(0,0,0,-h);g.addColorStop(0,'rgba(220,240,255,.95)');g.addColorStop(.18,'rgba(255,240,170,.95)');g.addColorStop(.45,'rgba(255,170,40,.9)');g.addColorStop(.8,'rgba(255,70,20,.6)');g.addColorStop(1,'rgba(200,20,10,0)');
-  c.globalCompositeOperation='lighter';c.fillStyle=g;c.beginPath();c.moveTo(-w,0);c.quadraticCurveTo(-w*1.8,-h*.5,Math.sin(t*33)*w*.7,-h);c.quadraticCurveTo(w*1.8,-h*.5,w,0);c.closePath();c.fill();
+// Wheel from behind: round shoulders, tread that rolls up as he drives.
+function backTire(c, x, w, h, rot, o){
+  o = o || {}; const step = o.step || 4.5, r = Math.min(w * 0.34, h * 0.22), off = ((rot * h * 0.5) % step + step) % step;
+  c.save(); rrect(c, x - w / 2, -h, w, h, r); c.clip();
+  c.fillStyle = shadeTo(c, x - w / 2, 0, x + w / 2, 0, 0, '#060607', 0.2, '#232427', 0.5, '#36373b', 0.8, '#202124', 1, '#060607'); c.fillRect(x - w / 2, -h, w, h);
+  c.strokeStyle = 'rgba(0,0,0,.72)'; c.lineWidth = step * 0.34; c.beginPath();
+  for(let y = -h - w - off; y < w; y += step){ c.moveTo(x - w / 2, y); if(o.lug){ c.lineTo(x - w * 0.04, y + w * 0.34); c.moveTo(x + w * 0.04, y + w * 0.34); c.lineTo(x + w / 2, y); } else c.quadraticCurveTo(x, y + w * 0.14, x + w / 2, y); }
+  c.stroke();
+  if(!o.lug){ c.fillStyle = 'rgba(0,0,0,.6)'; [-0.17, 0.17].forEach(f => c.fillRect(x + w * f - w * 0.02, -h, w * 0.04, h)); }
+  c.fillStyle = shadeTo(c, 0, -h, 0, 0, 0, 'rgba(0,0,0,.82)', o.open ? 0.12 : 0.5, 'rgba(0,0,0,.05)', 0.86, 'rgba(0,0,0,0)', 1, 'rgba(0,0,0,.6)'); c.fillRect(x - w / 2, -h, w, h);
   c.restore();
 }
-function flameLicks(c,x0,x1,yBase,h,colA,colB){
-  // flame graphic painted along a body, pointing back (from x0 at the front toward x1)
-  const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,colA);g.addColorStop(.55,colB);g.addColorStop(1,'rgba(200,20,12,.9)');
-  const L=x0-x1;c.beginPath();c.moveTo(x0,yBase-h);
-  const tips=[[.35,-h*.95,.2],[.6,-h*.55,.42],[.85,-h*.75,.62],[1,-h*.25,.8]];
-  let px=x0;tips.forEach(([k,dy,back])=>{const tx=x0-L*k,mx=(px+tx)/2;c.quadraticCurveTo(mx,yBase-h*1.05,tx,yBase+dy*.2-h*.1);c.quadraticCurveTo(tx+L*.06,yBase-h*.35,x0-L*back,yBase-h*.45);px=x0-L*back});
-  c.lineTo(x1,yBase);c.lineTo(x0,yBase);c.closePath();c.fillStyle=g;c.fill();c.strokeStyle='rgba(60,10,0,.55)';c.lineWidth=2;c.stroke();
-}
-function helmet(c,x,y,r,col){circ(c,x,y,r,col);c.fillStyle='#0d1218';c.beginPath();c.ellipse(x+r*.35,y,r*.55,r*.38,0,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(x-r*.3,y-r*.45,r*.35,r*.18,-.4,0,Math.PI*2);c.fill()}
+function groundShade(c, x0, x1){ const m = (x0 + x1) / 2, r = (x1 - x0) / 2; gleam(c, m, 0.6, r * 1.12, 5.2, 0.75, '0,0,0'); gleam(c, m, 0, r * 0.86, 2.6, 0.7, '0,0,0'); }
 
-/* Pro-street muscle car: candy blue, white stripe, chrome supercharger through the hood, big rear slicks, wheelie bars, side pipes */
-function drawMuscle5(c,spin,lights,fx){
-  const t=fx.t||0;
-  if(lights)beam(c,-4,-44);
-  // wheelie bar
-  c.strokeStyle=chromeH(c,-380,-320);c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-326,-40);c.lineTo(-378,-14);c.moveTo(-326,-28);c.lineTo(-378,-14);c.stroke();c.lineCap='butt';
-  fatTire(c,-380,-8,8,spin*3,{rim:'chrome',spokes:4,rimR:.5});
-  // body
-  const body=()=>{c.beginPath();c.moveTo(-2,-24);c.lineTo(2,-42);c.quadraticCurveTo(0,-56,-20,-59);c.lineTo(-150,-72);c.lineTo(-178,-110);c.quadraticCurveTo(-182,-114,-188,-114);c.lineTo(-238,-114);c.quadraticCurveTo(-270,-108,-292,-84);c.lineTo(-328,-80);c.quadraticCurveTo(-338,-78,-338,-66);c.lineTo(-336,-40);c.lineTo(-310,-30);c.lineTo(-22,-22);c.closePath()};
-  body();c.fillStyle=candy(c,-114,-22,'#7fb2ff','#1f5fe0','#0c2f8a','#06163f');c.fill();
-  c.save();body();c.clip();
-  c.fillStyle='#f4f6fb';c.beginPath();c.moveTo(4,-56);c.lineTo(-340,-76);c.lineTo(-340,-67);c.lineTo(4,-47);c.closePath();c.fill();
-  c.fillStyle='#d01f2a';c.beginPath();c.moveTo(4,-46);c.lineTo(-340,-66);c.lineTo(-340,-62);c.lineTo(4,-42);c.closePath();c.fill();
-  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;c.beginPath();c.moveTo(-20,-58);c.lineTo(-150,-71);c.moveTo(-188,-112);c.lineTo(-238,-112);c.stroke();
-  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-160,-74);c.lineTo(-154,-28);c.moveTo(-248,-82);c.lineTo(-246,-30);c.stroke();
+const DUALLY = 'M1.8 -11.6C3.2 -13 3.3 -17.6 2.5 -20.4C2.8 -25 2 -30 .2 -32C-2 -34 -7 -34.8 -13 -35.2L-26 -36.4C-29.6 -39.6 -33.4 -45 -37 -47.6C-39.4 -49.2 -43 -49.8 -47 -49.8L-66 -49.4C-69.4 -49.2 -70.8 -47.8 -71.3 -44.6L-72 -35.8L-105.4 -34.8C-107.2 -34.6 -107.8 -33.8 -107.7 -32L-107 -12.6' + arch(-83, -9.8, 11.6, -11.4) + arch(-17, -9.8, 11.4, -11.4) + 'Z';
+function dually(c, col, rot){
+  groundShade(c, -110, 4);
+  c.fillStyle = '#0d0e10'; c.fillRect(-103, -17, 100, 8);
+  [-83, -17].forEach(x => { c.fillStyle = '#08090a'; circ(c, x, -9.8, 11.3); c.fill(); });
+  tire(c, -17, -9.8, 9.2, rot, {knob:0.6, spokes:0, holes:8});
+  tire(c, -85.4, -9.8, 9.2, rot, {knob:0.6, spokes:0, holes:8, rim:'#6b7077'}); tire(c, -82.4, -9.8, 9.2, rot, {knob:0.6, spokes:0, holes:8});
+  c.fillStyle = shadeTo(c, 0, -13, 0, -9, 0, '#e9edf0', 0.5, '#7d838a', 1, '#2c2f33'); rrect(c, -67, -11.6, 37, 2.2, 1.1); c.fill();
+  bodyPaint(c, DUALLY, col, -50, -11, () => {
+    c.fillStyle = shadeTo(c, 0, -17, 0, -11, 0, '#24262a', 1, '#0c0d0f'); c.fillRect(-109, -15.2, 114, 6);
+    gleam(c, -52, -49, 21, 3.4, 0.7); gleam(c, -14, -34.6, 16, 2.6, 0.75); gleam(c, -90, -34, 19, 2, 0.6); gleam(c, -52, -21, 60, 4.5, 0.34, '0,0,0'); gleam(c, -45, -29.6, 58, 2.4, 0.3);
+    lineS(c, 'M-106 -31.6C-80 -32.8 -40 -33.4 -2 -29.8', 'rgba(255,255,255,.5)', 0.5); lineS(c, 'M-106 -30.9C-80 -32.1 -40 -32.7 -2 -29.1', shade(col, -0.5), 0.5);
+    lineS(c, 'M-72 -36L-72.4 -13', shade(col, -0.7), 0.8); lineS(c, 'M-50.4 -47.4L-50 -13.6M-31.4 -36.4L-30.2 -25C-30 -21 -29.6 -17 -28.8 -14M-68.4 -36C-67.4 -29 -67.4 -20 -68 -13.6', shade(col, -0.6), 0.55);
+    bothArches(c, col, [[-17, -9.8, 12]]);
+  });
+  // the wide fender over the double wheels
+  fillS(c, 'M-98.6 -12.6C-99 -21 -92.6 -26.8 -83 -26.8C-73.4 -26.8 -67 -21 -67.4 -12.6L-71.4 -12.2' + 'A11.7 11.7 0 0 0 -94.6 -12.2Z', shadeTo(c, 0, -27, 0, -12, 0, shade(col, 0.45), 0.3, shade(col, 0.05), 1, shade(col, -0.5))); lineS(c, 'M-98.6 -12.6C-99 -21 -92.6 -26.8 -83 -26.8C-73.4 -26.8 -67 -21 -67.4 -12.6', shade(col, -0.62), 0.5); gleam(c, -85, -25.4, 9, 1.8, 0.8);
+  glassS(c, 'M-31.8 -37.2C-34.4 -40.4 -36.8 -43.8 -39.4 -46C-40.8 -47 -43 -47.4 -49.2 -47.4L-49 -36.8Z', -48, -36, () => helmet(c, -42, -41.2, 3, col));
+  glassS(c, 'M-51.2 -47.4L-65.6 -47.2C-67.6 -47.1 -68.4 -46.2 -68.7 -44.6L-69.4 -36.6L-51 -36.8Z', -48, -36);
+  c.fillStyle = '#17181a'; rrect(c, -37, -43.4, 4, 7.4, 1.7); c.fill(); c.fillStyle = shadeTo(c, 0, -31, 0, -29, 0, '#fff', 1, '#6b7077'); rrect(c, -49, -31, 4.4, 1.3, 0.6); c.fill(); rrect(c, -68, -31, 4.4, 1.3, 0.6); c.fill();
+  headLamp(c, 'M1.7 -30C-1.4 -30.8 -5 -30.6 -7.6 -29.4C-6.6 -26.4 -3 -24.8 2.4 -24.8C2.7 -26.6 2.4 -28.6 1.7 -30Z', -1, -28);
+  fillS(c, 'M3 -22C-1 -22.4 -4.4 -22.2 -5.8 -21.4C-6.4 -18 -6.2 -14.6 -5.2 -12.2L2.2 -11.6C4 -14 4 -19.4 3 -22Z', chrome(c, -22.4, -11)); fillS(c, 'M-108.4 -19.6L-100.4 -19.2C-99.8 -17 -100 -14 -100.8 -13L-108.8 -12.6C-110 -15 -109.8 -18 -108.4 -19.6Z', chrome(c, -20, -13));
+  tailLamp(c, 'M-107.8 -32.6C-106 -33 -104.6 -32.8 -104 -32C-103.6 -29 -103.8 -25.6 -104.4 -24L-107.6 -23.6Z', -33, -23);
+  c.fillStyle = shadeTo(c, -76.4, 0, -72.6, 0, 0, '#4c5157', 0.35, '#fff', 0.6, '#9a9fa6', 1, '#3f4349'); fillS(c, 'M-76.4 -35.8L-76.4 -58C-76.4 -61.6 -77.6 -63.4 -80 -64.4L-78.6 -66.6C-74.6 -65.4 -72.6 -62.6 -72.6 -58L-72.6 -35.8Z', c.fillStyle);
+  c.fillStyle = '#ffb347'; [-40, -45, -50].forEach(x => { c.beginPath(); c.ellipse(x, -50.2, 1.3, 0.8, 0, 0, Math.PI * 2); c.fill(); });
+}
+
+function rod(c, d, w, dark, lit){ lineS(c, d, dark || '#1a1c1f', w); lineS(c, d, lit || '#7d838a', w * 0.5); lineS(c, d, 'rgba(255,255,255,.55)', w * 0.16); }
+const MONSTER = 'M2.4 -47C3.6 -49 3.8 -53 2.8 -56C3 -59.4 2 -62 .2 -63.6C-3 -65.8 -10 -66.6 -18 -67.2L-28.6 -68C-32.6 -72 -36.6 -77.4 -41 -80.2C-43.6 -81.6 -47 -82 -51 -82C-56 -82 -60.6 -81.8 -62.8 -80.6C-65 -79 -65.8 -74 -66.2 -67.4L-104.6 -66.6C-106.8 -66.4 -107.4 -65.4 -107.2 -63.4L-106 -49C-105.6 -47.4 -104.6 -46.8 -103 -46.8L-98 -46.8C-97 -54 -92 -57.4 -85 -57.4C-78 -57.4 -73 -54 -72 -46.8L-34 -46.8C-33 -54 -28 -57.4 -21 -57.4C-14 -57.4 -9 -54 -8 -46.8Z';
+function monster(c, col, rot){
+  groundShade(c, -110, 6); c.lineCap = c.lineJoin = 'round';
+  fillS(c, 'M-86 -34C-70 -30 -40 -30 -22 -34L-22 -29C-40 -25 -70 -25 -86 -29Z', shadeTo(c, 0, -34, 0, -25, 0, '#6b7077', 0.4, '#33373c', 1, '#0f1011'));
+  [[-85, -1], [-85, 1], [-21, -1], [-21, 1]].forEach(([x, s]) => { const d = `M${x + s * 4} -26L${x + s * 12} -50`; rod(c, d, 3.6, '#8f1d14', '#e2523f'); const e = `M${x + s * 6.4} -33L${x + s * 11} -47`; c.setLineDash([1, 1.8]); lineS(c, e, '#f4f1e8', 4.6); c.setLineDash([]); });
+  tire(c, -21, -21, 19.6, rot, {knob:2.4, lugs:1.05, rim:'#d3d7db', spokes:6, face:0.52, tuck:0}); tire(c, -85, -21, 19.6, rot, {knob:2.4, lugs:1.05, rim:'#d3d7db', spokes:6, face:0.52, tuck:0});
+  bodyPaint(c, MONSTER, col, -82, -46.6, () => {
+    gleam(c, -50, -81, 16, 3, 0.75); gleam(c, -14, -66.6, 18, 2.4, 0.75); gleam(c, -87, -66, 20, 2, 0.65); gleam(c, -52, -50, 60, 3.6, 0.42, '0,0,0');
+    fillS(c, 'M4 -53C-6 -53.4 -12 -57 -22 -62C-18 -57 -20 -56 -30 -60C-28 -55.6 -34 -55 -46 -61C-42 -55.6 -48 -55 -62 -61.4C-57 -55.4 -66 -55 -80 -61C-76 -55.4 -88 -55.4 -108 -60L-108 -55C-86 -51 -40 -50.4 4 -50.6Z', '#131416'); lineS(c, 'M-22 -62C-18 -57 -20 -56 -30 -60C-28 -55.6 -34 -55 -46 -61C-42 -55.6 -48 -55 -62 -61.4C-57 -55.4 -66 -55 -80 -61C-76 -55.4 -88 -55.4 -108 -60', 'rgba(255,255,255,.65)', 0.6);
+    lineS(c, 'M-50.4 -80L-50 -47M-32 -68L-31 -50', shade(col, -0.62), 0.55);
+  });
+  c.strokeStyle = '#17181a'; c.lineWidth = 1.7; [-21, -85].forEach(x => { c.beginPath(); c.moveTo(x - 13, -47); c.bezierCurveTo(x - 12, -54.4, x - 7, -57.6, x, -57.6); c.bezierCurveTo(x + 7, -57.6, x + 12, -54.4, x + 13, -47); c.stroke(); });
+  glassS(c, 'M-34.4 -68.6C-37.4 -72.4 -40.4 -76.2 -43.4 -78.4C-45 -79.4 -47 -79.8 -50 -79.8L-49.8 -68.4Z', -80, -68, () => helmet(c, -44, -73, 3, col)); glassS(c, 'M-52 -79.8L-60 -79.6C-61.8 -79.4 -62.6 -78.6 -63 -77L-63.8 -68.2L-51.8 -68.4Z', -80, -68);
+  headLamp(c, 'M2 -61.4C-1.4 -62.2 -5 -62 -7.6 -60.8C-6.6 -58.2 -3 -57.2 2.9 -57.2C3.1 -58.8 2.8 -60.2 2 -61.4Z', -1, -59.6); fillS(c, 'M3.4 -54.4C0 -54.8 -4 -54.6 -5.4 -53.8L-4.6 -48L3 -47.6C4.4 -49.6 4.4 -52.6 3.4 -54.4Z', chrome(c, -55, -47));
+  tailLamp(c, 'M-107.2 -64C-105.4 -64.4 -104 -64.2 -103.6 -63.4C-103.2 -60.6 -103.4 -58 -103.8 -56.6L-106.8 -56.4Z', -64, -56); c.fillStyle = '#17181a'; rrect(c, -57, -84.2, 13, 2.6, 1.3); c.fill(); [-54.4, -50.5, -46.6].forEach(x => { c.fillStyle = '#fff6d2'; circ(c, x, -82.9, 0.95); c.fill(); }); c.lineCap = 'butt'; c.lineJoin = 'miter';
+}
+
+function bothArches(c, col, list){
+  list.forEach(([x, y, r]) => {
+    c.lineWidth = 1.5; c.strokeStyle = shade(col, -0.45); c.beginPath(); c.arc(x, y, r - 0.4, Math.PI * 1.02, -0.06); c.stroke();
+    c.lineWidth = 0.7; c.strokeStyle = shade(col, 0.55); c.beginPath(); c.arc(x, y, r + 0.7, Math.PI * 1.16, Math.PI * 1.72); c.stroke();
+  });
+}
+
+const HOODT = 'M-53 -29.6L-53 -44.6C-40 -48 -20 -47.8 -9 -45.2C-3.4 -43.8 -1.2 -40.6 -1 -36L-1.2 -29.6C-14 -28.4 -38 -28.6 -53 -29.6Z';
+function tractor(c, col, rot, t){
+  groundShade(c, -94, 2);
+  fillS(c, 'M-63 -27L-12 -25.4C-8 -25 -6 -23 -6 -20.6L-10 -18.4L-60 -18.6Z', shadeTo(c, 0, -27, 0, -18, 0, '#4b4f55', 0.5, '#2a2c30', 1, '#121315'));
+  fillS(c, 'M-48 -31L-18 -30.4C-16.6 -27 -17 -21.4 -18.4 -19.4L-46 -18.8C-48.6 -21 -49.2 -27.6 -48 -31Z', shadeTo(c, 0, -31, 0, -19, 0, '#6b7077', 0.4, '#3d4147', 1, '#17191b'));
+  c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 0.7; for(let i = 0; i < 7; i++){ c.beginPath(); c.moveTo(-44 + i * 3.9, -29); c.quadraticCurveTo(-43.4 + i * 3.9, -25, -44 + i * 3.9, -20.6); c.stroke(); }
+  fillS(c, 'M-15 -25L-9.6 -25L-9 -11L-14.6 -11Z', '#2c2f34');
+  tire(c, -12, -11, 9.8, rot * 1.15, {knob:1.1, rim:col, spokes:0, holes:6, face:0.58, tuck:0});
+  c.fillStyle = shadeTo(c, 0, -68, 0, -44, 0, '#f4f6f8', 0.4, '#8c9197', 1, '#5b6067'); rrect(c, -26.4, -67, 3.6, 24, 1.4); c.fill(); rrect(c, -27.3, -59, 5.4, 11, 2.2); c.fill();
+  c.save(); c.translate(-24.6, -67); c.rotate(-0.35 - Math.abs(Math.sin(t * 13)) * 0.45); c.fillStyle = '#4a4e55'; rrect(c, -0.6, -0.9, 6.4, 1.7, 0.8); c.fill(); c.restore();
+  c.fillStyle = chrome(c, -56, -44); rrect(c, -42, -53, 4, 9, 1); c.fill(); c.beginPath(); c.ellipse(-40, -54, 4, 2, 0, 0, Math.PI * 2); c.fill();
+  bodyPaint(c, HOODT, col, -48, -28.6, () => {
+    gleam(c, -30, -46, 27, 3.4, 0.75); gleam(c, -28, -34, 30, 3, 0.3, '0,0,0'); lineS(c, 'M-53 -39.4C-36 -41 -16 -40.6 -1 -38.4', '#121314', 1.7); lineS(c, 'M-53 -40.5C-36 -42.1 -16 -41.7 -1 -39.5', 'rgba(255,255,255,.7)', 0.4);
+    c.fillStyle = shade(col, -0.66); for(let i = 0; i < 5; i++){ rrect(c, -27 + i * 3.8, -36.4, 2, 4.8, 1); c.fill(); }
+    fillS(c, 'M-4.6 -43.6C-2 -42.6 -.6 -39.6 -.6 -36L-.6 -29L-5 -29C-4 -34 -4 -39 -4.6 -43.6Z', shadeTo(c, 0, -44, 0, -29, 0, '#4b4f55', 1, '#0c0d0e'));
+  });
+  headLamp(c, 'M-4.6 -43.4C-7.4 -43.6 -10.4 -43 -11.6 -41.6C-10 -40 -6.6 -39.6 -3.4 -40Z', -7, -41.6);
+  // seat, driver, wheel
+  fillS(c, 'M-86 -67C-83.6 -69 -81.6 -68 -81.2 -65L-79.6 -56L-68 -55.6C-66.4 -55 -66.6 -52 -68.4 -51.6L-82 -51.6C-84.6 -53 -86 -62 -86 -67Z', shadeTo(c, 0, -69, 0, -51, 0, '#3a3c40', 1, '#0f1011'));
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = '#101214'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-51, -45); c.lineTo(-60, -57.6); c.stroke();
+  limb(c, [-75, -54, -62, -56.4, -57.6, -46.6], 4.8, '#3c4c66');
+  c.fillStyle = '#17191c'; c.beginPath(); c.ellipse(-55.8, -45.4, 3.4, 1.7, 0.1, 0, Math.PI * 2); c.fill();
+  fillS(c, 'M-80 -53C-82 -59 -81 -66.4 -77.4 -69C-73.6 -70.6 -69.4 -69 -68.6 -65C-68 -61 -69.4 -56 -70.4 -52.8C-73 -51.8 -77.6 -51.8 -80 -53Z', shadeTo(c, -81, 0, -68, 0, 0, '#1d2838', 0.45, '#4a628a', 1, '#26344a'));
+  limb(c, [-73.6, -65.4, -67.4, -59.4, -60.4, -60], 3.4, '#435a80');
+  c.fillStyle = '#c99a78'; circ(c, -60, -60, 1.7); c.fill();
+  c.strokeStyle = '#191a1c'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(-61, -58.8, 5.2, 1.6, -0.45, 0, Math.PI * 2); c.stroke(); c.lineCap = 'butt';
+  let g = c.createRadialGradient(-71.4, -74.6, 0.5, -72.6, -73, 5.2); g.addColorStop(0, '#eac3a2'); g.addColorStop(0.6, '#c99a78'); g.addColorStop(1, '#7d573e');
+  c.fillStyle = g; c.beginPath(); c.ellipse(-72.4, -72.8, 4, 4.7, 0, 0, Math.PI * 2); c.fill();
+  fillS(c, 'M-77 -74C-77.6 -79.6 -74 -81 -71.6 -80.6C-68.8 -80.2 -67.4 -78 -67.4 -75.6C-65 -75.8 -62.6 -75.2 -62 -74.2C-65 -73.6 -72 -73.6 -77 -74Z', shadeTo(c, 0, -81, 0, -73.6, 0, shade(col, 0.45), 0.5, col, 1, shade(col, -0.5)));
+  tire(c, -66, -23.6, 21.6, rot * 0.5, {knob:2, lugs:1.05, rim:col, spokes:0, holes:8, face:0.6, tuck:0});
+  c.strokeStyle = shadeTo(c, -92, 0, -40, 0, 0, shade(col, -0.5), 0.35, shade(col, 0.25), 0.7, col, 1, shade(col, -0.45)); c.lineWidth = 5.2; c.lineCap = 'round'; c.beginPath(); c.arc(-66, -23.6, 27, Math.PI * 1.05, Math.PI * 1.9); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 0.9; c.beginPath(); c.arc(-66, -23.6, 28.7, Math.PI * 1.18, Math.PI * 1.66); c.stroke(); c.lineCap = 'butt';
+  c.fillStyle = '#ef2a1c'; c.beginPath(); c.ellipse(-93.4, -31, 1.3, 2.2, 0.1, 0, Math.PI * 2); c.fill();
+}
+// An arm or a leg: rounded, bent at the joint, lit along the top.
+function limb(c, p, w, col){
+  c.lineCap = c.lineJoin = 'round'; const d = (dx, dy) => { c.beginPath(); c.moveTo(p[0] + dx, p[1] + dy); c.lineTo(p[2] + dx, p[3] + dy); c.lineTo(p[4] + dx, p[5] + dy); };
+  d(0, 0); c.strokeStyle = shade(col, -0.45); c.lineWidth = w; c.stroke(); d(0, -w * 0.1); c.strokeStyle = col; c.lineWidth = w * 0.68; c.stroke(); d(-w * 0.06, -w * 0.22); c.strokeStyle = shade(col, 0.28); c.lineWidth = w * 0.2; c.stroke(); c.lineCap = 'butt'; c.lineJoin = 'miter';
+}
+
+const MUSCLE = 'M2.6 -8.4C3.8 -11 3.6 -15.4 2.6 -17.6C1.4 -19.8 -2 -21 -8 -21.8C-18 -23 -29 -23.6 -36 -24C-41 -27 -46 -31 -51.4 -32.8C-56 -34 -63 -34 -68 -32.8C-76 -30.8 -83 -26.6 -90 -24.8C-95 -24 -100 -24 -102.8 -23.4C-104.6 -22.4 -105 -19 -104.8 -16C-104.6 -12.4 -104 -10 -102.6 -8.6' + arch(-80, -10, 11.4, -7.6) + arch(-19, -9.4, 10.8, -7.6) + 'Z';
+function muscle(c, col, rot){
+  groundShade(c, -106, 5);
+  c.fillStyle = '#0a0b0c'; c.fillRect(-98, -13, 98, 6);
+  c.fillStyle = '#070809'; circ(c, -80, -10, 11.2); c.fill(); circ(c, -19, -9.4, 10.6); c.fill();
+  tire(c, -80, -10, 10, rot * 0.95, {spokes:5, face:0.68}); tire(c, -19, -9.4, 9.4, rot, {spokes:5, face:0.7});
+  c.fillStyle = chrome(c, -9, -6); rrect(c, -66, -8.4, 34, 2.2, 1.1); c.fill();
+  bodyPaint(c, MUSCLE, col, -33.5, -7.6, () => {
+    gleam(c, -60, -33, 15, 2.6, 0.75); gleam(c, -88, -23.6, 17, 2.8, 0.75); gleam(c, -18, -22, 20, 2.2, 0.7);
+    gleam(c, -50, -12, 62, 4, 0.36, '0,0,0');
+    lineS(c, 'M-104 -19.6C-92 -23 -76 -23.4 -62 -19.8C-46 -17.6 -20 -18.6 2 -15.4', 'rgba(255,255,255,.55)', 0.7);
+    lineS(c, 'M-104 -18.4C-92 -21.8 -76 -22.2 -62 -18.6C-46 -16.4 -20 -17.4 2 -14.2', shade(col, -0.5), 0.9);
+    fillS(c, 'M-103 -16.6C-88 -19 -74 -18.6 -62 -15.6C-46 -13.4 -24 -13.8 2.8 -11.8L2.8 -10.4C-24 -12.2 -46 -11.6 -62 -13.6C-76 -16.2 -90 -16.4 -103 -14.4Z', '#131416');
+    lineS(c, 'M-41 -26.6C-40.4 -20 -40 -14 -40.8 -8M-65.6 -25C-66.6 -19 -67 -13 -66.4 -8', shade(col, -0.65), 0.6);
+    bothArches(c, col, [[-80, -10, 11.9], [-19, -9.4, 11.3]]);
+  });
+  glassS(c, 'M-41.6 -25.4C-45.4 -28.4 -49 -30.8 -52.4 -31.9C-55 -32.6 -59 -32.8 -62.2 -32.5L-63.4 -25.2Z', -32.6, -25, () => helmet(c, -55.4, -28.2, 2.7, col));
+  glassS(c, 'M-64.6 -32.3C-70 -31.4 -76 -28.4 -80.6 -26.2L-65.8 -25.2Z', -32.6, -25);
+  c.fillStyle = shadeTo(c, 0, -21.6, 0, -20.2, 0, '#fff', 1, '#6b7077'); rrect(c, -63, -21.8, 4, 1.1, 0.5); c.fill();
+  // blower standing up through the hood
+  c.save(); c.translate(-3.4, -3.6); c.scale(0.88, 0.8);
+  c.fillStyle = shadeTo(c, 0, -34, 0, -22, 0, '#f4f6f8', 0.5, '#8d939a', 1, '#33373c'); rrect(c, -31.6, -31, 14, 8.6, 1.6); c.fill();
+  c.strokeStyle = 'rgba(30,33,37,.6)'; c.lineWidth = 0.5; for(let i = 0; i < 5; i++){ c.beginPath(); c.moveTo(-31, -29.6 + i * 1.5); c.lineTo(-18, -29.6 + i * 1.5); c.stroke(); }
+  fillS(c, 'M-33 -31C-33.4 -34.6 -31.4 -37.4 -28 -37.8L-19 -37.4C-16.6 -36.8 -15.6 -34 -16 -31Z', shadeTo(c, 0, -38, 0, -31, 0, '#5a5e65', 0.4, '#212326', 1, '#08090a')); c.fillStyle = '#050506'; c.beginPath(); c.ellipse(-17.6, -34.2, 1.1, 2.4, -0.1, 0, Math.PI * 2); c.fill();
   c.restore();
-  // windows with roll bar and driver
-  c.fillStyle=glassG(c,-178,-110,-282,-80);c.beginPath();c.moveTo(-180,-107);c.lineTo(-236,-107);c.quadraticCurveTo(-262,-102,-278,-84);c.lineTo(-172,-79);c.closePath();c.fill();
-  helmet(c,-210,-94,11,'#f2c230');
-  c.strokeStyle='#c9ced6';c.lineWidth=3;c.beginPath();c.moveTo(-230,-80);c.lineTo(-232,-106);c.lineTo(-256,-96);c.stroke();
-  c.fillStyle=shade('#1f5fe0',-.2);c.fillRect(-206,-108,5,29);
-  c.fillStyle='#ffd34d';c.font='italic 900 20px "Big Shoulders Display", Arial Narrow, sans-serif';c.textAlign='left';c.fillText('ACE',-226,-46);
-  // wheel wells and tires
-  wellArc(c,-270,-30,44);wellArc(c,-58,-22,30);
-  fatTire(c,-270,-38,38,spin*.95,{lugs:'slick',letters:true,spokes:5});
-  fatTire(c,-58,-24,24,spin*1.55,{rim:'wire',lugs:'rib'});
-  // supercharger: chrome case, belt, black injector hat
-  c.fillStyle=chromeY(c,-94,-70);rr(c,-128,-94,52,26,4);c.fill();
-  c.strokeStyle='#5a5f66';c.lineWidth=1.5;for(let i=0;i<5;i++){c.beginPath();c.moveTo(-124+i*10,-92);c.lineTo(-124+i*10,-72);c.stroke()}
-  circ(c,-70,-84,9,'#1a1a1d');circ(c,-70,-84,5,chromeY(c,-89,-79));circ(c,-74,-74,6,'#1a1a1d');
-  c.fillStyle='#16171b';c.beginPath();c.moveTo(-82,-94);c.lineTo(-124,-94);c.lineTo(-120,-118);c.lineTo(-90,-118);c.closePath();c.fill();
-  c.fillStyle=chromeY(c,-116,-108);rr(c,-118,-116,26,8,2);c.fill();c.fillStyle='#000';c.fillRect(-114,-114,18,4);
-  // side pipe with heat shield, ends ahead of the rear wheel
-  c.fillStyle=chromeY(c,-38,-24);rr(c,-214,-38,112,13,6);c.fill();
-  for(let i=0;i<9;i++)circ(c,-200+i*11,-31.5,1.7,'rgba(30,30,34,.75)');
-  circ(c,-214,-31.5,5.5,'#202125');
-  // rear wing, lights, mirror
-  c.fillStyle='#111';c.fillRect(-342,-94,26,5);c.fillRect(-330,-90,4,10);
-  c.fillStyle='#ff2a2a';c.fillRect(-339,-72,4,14);
-  c.save();if(lights){c.shadowColor='#fff6c0';c.shadowBlur=16}c.fillStyle='#fff8d6';rr(c,-6,-52,8,9,3);c.fill();c.restore();
-  c.fillStyle=chromeY(c,-84,-76);c.fillRect(-164,-84,10,6);
-  exFlame(c,-218,-31.5,fx.flame||0,t,'back',1);
-}
-function chromeH(c,x0,x1){const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#5d626a');g.addColorStop(.45,'#f4f6f9');g.addColorStop(.6,'#c9cdd3');g.addColorStop(1,'#70757d');return g}
-
-/* Pulling tractor: blaze orange, front weight bracket, four chrome stacks, giant chevron rear tires, roll cage, wheelie bar */
-function drawPuller5(c,spin,lights,fx){
-  const t=fx.t||0;
-  if(lights)beam(c,-30,-92);
-  // wheelie bar and skid
-  c.strokeStyle='#2a2c31';c.lineWidth=7;c.beginPath();c.moveTo(-320,-52);c.lineTo(-392,-14);c.stroke();
-  c.fillStyle=chromeY(c,-18,-6);rr(c,-404,-18,26,10,4);c.fill();
-  // frame
-  c.fillStyle='#1d1e22';c.fillRect(-300,-64,262,14);
-  // front tire
-  wellArc(c,-64,-30,0);fatTire(c,-64,-30,30,spin*2.4,{lugs:'rib',rim:'#ff7a00',spokes:6});
-  // hood / engine
-  const hood=()=>{c.beginPath();c.moveTo(-34,-64);c.lineTo(-34,-112);c.quadraticCurveTo(-34,-130,-56,-132);c.lineTo(-222,-132);c.lineTo(-222,-64);c.closePath()};
-  hood();c.fillStyle=candy(c,-132,-64,'#ffd19a','#ff7a00','#c24b00','#6e2900');c.fill();
-  c.save();hood();c.clip();
-  c.fillStyle='#14151a';c.fillRect(-222,-96,190,8);c.fillStyle='#f4f1e8';c.fillRect(-222,-87,190,3);
-  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=2;for(let i=0;i<6;i++){c.beginPath();c.moveTo(-60-i*7,-120);c.lineTo(-60-i*7,-100);c.stroke()}
-  c.restore();
-  c.fillStyle='#1b1c20';rr(c,-40,-118,10,48,3);c.fill();c.strokeStyle='#8a8f96';c.lineWidth=1.5;for(let i=0;i<7;i++){c.beginPath();c.moveTo(-39,-114+i*6.5);c.lineTo(-31,-114+i*6.5);c.stroke()}
-  c.fillStyle='#ffd34d';c.font='italic 900 24px "Big Shoulders Display", Arial Narrow, sans-serif';c.textAlign='left';c.fillText('ACE',-190,-100);
-  // turbo snails on the side
-  [[-110,-74],[-150,-74]].forEach(([x,y])=>{circ(c,x,y,12,chromeY(c,y-12,y+12));circ(c,x,y,5,'#3a3d43')});
-  // front weight bracket: stacked suitcase weights
-  c.fillStyle='#2a2c31';c.fillRect(-36,-104,10,62);c.fillRect(-36,-48,34,8);
-  for(let i=0;i<6;i++){const y=-50-i*11;c.fillStyle=i%2?'#1c1d21':'#26282d';rr(c,-26,y-10,26,10,2);c.fill();c.fillStyle=chromeY(c,y-7,y-3);c.fillRect(-6,y-7,4,4)}
-  // four stacks
-  [-104,-126,-148,-170].forEach((x,i)=>{c.fillStyle=chromeH(c,x-5,x+5);c.beginPath();c.moveTo(x-5,-132);c.lineTo(x-5-i*.6,-232);c.lineTo(x+5-i*.6,-236);c.lineTo(x+5,-132);c.closePath();c.fill();c.fillStyle='#2a2c31';c.fillRect(x-6-i*.6,-238,12,4)});
-  // fender, seat, cage, driver
-  c.fillStyle='#ff7a00';c.beginPath();c.arc(-270,-78,90,Math.PI*1.05,Math.PI*1.62);c.arc(-270,-78,80,Math.PI*1.62,Math.PI*1.05,true);c.closePath();c.fill();
-  c.fillStyle='#14151a';rr(c,-262,-158,30,10,3);c.fill();c.fillRect(-264,-196,7,44);
-  c.strokeStyle=chromeY(c,-220,-150);c.lineWidth=4;c.beginPath();c.moveTo(-228,-132);c.lineTo(-232,-218);c.lineTo(-278,-218);c.lineTo(-284,-140);c.stroke();
-  c.fillStyle='#2b3443';c.fillRect(-252,-178,18,24);helmet(c,-240,-190,12,'#f4f6fb');
-  c.strokeStyle='#2b3443';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-236,-170);c.lineTo(-220,-150);c.stroke();c.lineCap='butt';
-  c.fillStyle='#14151a';c.fillRect(-224,-152,6,20);circ(c,-221,-150,7,'#14151a');
-  // giant rear tire (in front of fender)
-  fatTire(c,-270,-78,78,spin*.85,{lugs:'chevron',rim:'#ff7a00',spokes:8,rimR:.55});
-  c.fillStyle='#ff2a2a';c.fillRect(-300,-62,4,8);
-  [-104,-126,-148,-170].forEach((x,i)=>exFlame(c,x-i*.6,-238,(fx.flame||0)*(0.8+0.2*Math.sin(t*20+i)),t+i,'up',1.15));
+  fillS(c, 'M-90 -25.4C-94 -27 -98.4 -30.6 -100.6 -31.4L-106 -31C-105.4 -29 -103 -26.6 -99 -24.2Z', shadeTo(c, 0, -31, 0, -24, 0, '#4a4d53', 1, '#0c0d0e'));
+  headLamp(c, 'M2.4 -17.8C-.6 -19.4 -4 -19.8 -6.4 -19.4C-5.6 -17.6 -2 -16 3.2 -15.6Z', -1, -18);
+  fillS(c, 'M3.2 -13.4C.4 -13.8 -3 -13.8 -4.6 -13.2L-4.6 -11C-2 -10.4 1.4 -10.4 3.2 -10.6Z', chrome(c, -14, -10)); fillS(c, 'M-105.2 -15.4L-98.6 -15C-98 -13.6 -98.2 -12 -98.8 -11.4L-104.8 -11.2Z', chrome(c, -15.4, -11));
+  tailLamp(c, 'M-104.6 -21.8C-102.6 -22.6 -100.6 -22.4 -100 -21.4C-99.8 -19.6 -100.2 -18 -101 -17.2L-104.8 -17Z', -22, -17);
 }
 
-/* Custom chopper: long raked chrome fork, ape-hanger bars, flamed purple tank, chrome V-twin, fat rear tire, fishtail pipes */
-function drawChopper5(c,spin,lights,fx){
-  const t=fx.t||0;
-  if(lights)beam(c,-70,-140);
-  fatTire(c,-268,-38,38,spin*1.4,{lugs:'slick',spokes:6,rimR:.62});
-  // frame
-  c.strokeStyle='#14151a';c.lineWidth=7;c.lineCap='round';c.lineJoin='round';
-  c.beginPath();c.moveTo(-98,-150);c.lineTo(-232,-112);c.lineTo(-268,-38);c.moveTo(-98,-150);c.lineTo(-140,-34);c.lineTo(-268,-38);c.stroke();
-  // fork and front wheel
-  c.strokeStyle=chromeH(c,-60,-40);c.lineWidth=6;c.beginPath();c.moveTo(-24,-36);c.lineTo(-94,-154);c.moveTo(-32,-34);c.lineTo(-102,-152);c.stroke();
-  fatTire(c,-26,-36,36,spin*1.4,{rim:'wire',rimR:.8});
-  c.fillStyle=chromeY(c,-160,-146);rr(c,-112,-162,26,10,3);c.fill();
-  // ape hangers
-  c.strokeStyle=chromeH(c,-130,-90);c.lineWidth=4.5;c.beginPath();c.moveTo(-98,-160);c.lineTo(-104,-226);c.quadraticCurveTo(-106,-234,-118,-232);c.lineTo(-134,-226);c.stroke();
-  c.strokeStyle='#14151a';c.lineWidth=6;c.beginPath();c.moveTo(-126,-229);c.lineTo(-140,-224);c.stroke();
-  c.save();if(lights){c.shadowColor='#fff6c0';c.shadowBlur=14}circ(c,-82,-146,10,chromeY(c,-156,-136));circ(c,-78,-146,6,'#fff8d6');c.restore();
-  // V-twin
-  [[-158,-0.45],[-182,0.45]].forEach(([x,a])=>{c.save();c.translate(x,-62);c.rotate(a);c.fillStyle='#2c2e33';rr(c,-11,-50,22,46,3);c.fill();c.strokeStyle=chromeY(c,-50,-4);c.lineWidth=2;for(let i=0;i<8;i++){c.beginPath();c.moveTo(-14,-46+i*5.5);c.lineTo(14,-46+i*5.5);c.stroke()}c.fillStyle=chromeY(c,-60,-48);rr(c,-12,-60,24,12,4);c.fill();c.restore()});
-  c.fillStyle=chromeY(c,-72,-38);c.beginPath();c.ellipse(-170,-52,32,16,0,0,Math.PI*2);c.fill();
-  circ(c,-150,-96,16,chromeY(c,-112,-80));circ(c,-150,-96,9,'#b9bec5');circ(c,-150,-96,3,'#5d626a');
-  c.fillStyle=chromeY(c,-60,-34);c.beginPath();c.ellipse(-214,-48,24,12,-.1,0,Math.PI*2);c.fill();
-  // fishtail pipes
-  c.strokeStyle=chromeY(c,-80,-20);c.lineWidth=7;c.lineCap='round';
-  c.beginPath();c.moveTo(-160,-92);c.quadraticCurveTo(-200,-84,-226,-62);c.lineTo(-322,-58);c.moveTo(-186,-90);c.quadraticCurveTo(-200,-66,-232,-44);c.lineTo(-322,-40);c.stroke();c.lineCap='butt';
-  [[-58],[-40]].forEach(([y])=>{c.fillStyle=chromeY(c,y-8,y+8);c.beginPath();c.moveTo(-318,y-4);c.lineTo(-340,y-8);c.lineTo(-344,y);c.lineTo(-340,y+8);c.lineTo(-318,y+4);c.closePath();c.fill()});
-  // tank with flames
-  const tank=()=>{c.beginPath();c.moveTo(-104,-150);c.quadraticCurveTo(-120,-176,-168,-170);c.quadraticCurveTo(-198,-164,-200,-138);c.quadraticCurveTo(-150,-128,-104,-150);c.closePath()};
-  tank();c.fillStyle=candy(c,-176,-130,'#d9a6ff','#7a1fd6','#4a0d8f','#22054a');c.fill();
-  c.save();tank();c.clip();flameLicks(c,-104,-200,-136,26,'#fff27a','#ff9a1a');c.restore();
-  c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.ellipse(-146,-164,20,4,-.1,0,Math.PI*2);c.fill();
-  // seat, sissy bar, rider
-  c.fillStyle='#16171a';c.beginPath();c.moveTo(-196,-124);c.quadraticCurveTo(-226,-118,-252,-126);c.lineTo(-258,-112);c.lineTo(-198,-110);c.closePath();c.fill();
-  c.strokeStyle=chromeY(c,-200,-110);c.lineWidth=4;c.beginPath();c.moveTo(-252,-118);c.lineTo(-262,-190);c.quadraticCurveTo(-264,-202,-274,-196);c.lineTo(-270,-118);c.stroke();
-  c.strokeStyle='#5a3a26';c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(-220,-122);c.lineTo(-170,-112);c.lineTo(-150,-64);c.stroke();
-  c.strokeStyle='#6b4630';c.lineWidth=15;c.beginPath();c.moveTo(-222,-124);c.lineTo(-212,-180);c.stroke();
-  c.strokeStyle='#6b4630';c.lineWidth=7;c.beginPath();c.moveTo(-210,-176);c.lineTo(-170,-200);c.lineTo(-136,-226);c.stroke();c.lineCap='butt';
-  helmet(c,-206,-200,14,'#f2c230');
-  c.fillStyle='#ff2a2a';c.fillRect(-282,-80,6,5);
-  [[-344,-58],[-344,-40]].forEach(([x,y],i)=>exFlame(c,x,y,(fx.flame||0)*(i?0.85:1),t+i,'back',.85));
+function wireWheel(c, x, y, r, rot, wide){
+  c.save(); c.translate(x, y); const w = r * (wide || 0.27);
+  c.strokeStyle = '#0b0b0c'; c.lineWidth = w; circ(c, 0, 0, r - w / 2); c.stroke(); c.strokeStyle = '#2d2e31'; c.lineWidth = w * 0.55; circ(c, 0, 0, r - w * 0.52); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = w * 0.16; c.beginPath(); c.arc(0, 0, r - w * 0.4, Math.PI * 1.1, Math.PI * 1.6); c.stroke();
+  c.strokeStyle = shadeTo(c, 0, -r, 0, r, 0, '#ffffff', 0.45, '#8d939a', 0.6, '#4c5157', 1, '#e4e8ec'); c.lineWidth = r * 0.075; circ(c, 0, 0, r - w - r * 0.03); c.stroke();
+  c.strokeStyle = 'rgba(226,230,234,.8)'; c.lineWidth = Math.max(0.28, r * 0.017); c.beginPath();
+  for(let i = 0; i < 28; i++){ const a = rot + i * Math.PI / 14, s = i % 2 ? 0.5 : -0.5; c.moveTo(Math.cos(a + s) * r * 0.12, Math.sin(a + s) * r * 0.12); c.lineTo(Math.cos(a) * (r - w), Math.sin(a) * (r - w)); } c.stroke();
+  c.strokeStyle = shadeTo(c, -r, -r, r, r, 0, '#c9cdd2', 0.5, '#5f646b', 1, '#a9aeb4'); c.lineWidth = r * 0.09; circ(c, 0, 0, r * 0.36); c.stroke();
+  c.fillStyle = chrome(c, -r * 0.15, r * 0.15); circ(c, 0, 0, r * 0.15); c.fill(); c.restore();
+}
+function moto(c, col, rot){
+  groundShade(c, -88, 4);
+  wireWheel(c, -69, -13.4, 13.4, rot, 0.34); wireWheel(c, -9, -13.8, 13.8, rot);
+  c.lineCap = c.lineJoin = 'round';
+  c.strokeStyle = '#17191c'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-69, -13.4); c.quadraticCurveTo(-58, -15, -48, -18.4); c.stroke();
+  c.strokeStyle = shadeTo(c, 0, -46, 0, -14, 0, '#4a4e55', 1, '#131416'); c.lineWidth = 2.6; c.beginPath(); c.moveTo(-55, -33); c.quadraticCurveTo(-40, -40, -25, -44); c.quadraticCurveTo(-27, -26, -34, -14.6); c.lineTo(-50, -15.4); c.quadraticCurveTo(-54, -24, -55, -33); c.stroke();
+  // engine: crankcase, two finned cylinders, chrome covers
+  fillS(c, 'M-51 -21C-50 -27 -45 -28.6 -39 -28C-33 -27.4 -30.6 -23 -31.4 -18.6C-32.4 -14 -37 -12.4 -42.4 -12.6C-48 -13 -51.6 -16 -51 -21Z', shadeTo(c, 0, -28, 0, -12, 0, '#a7acb2', 0.4, '#565b62', 1, '#1a1c1f'));
+  [-0.4, 0.4].forEach(a => {
+    c.save(); c.translate(-41, -24); c.rotate(a); c.fillStyle = shadeTo(c, -4.4, 0, 4.4, 0, 0, '#3a3e44', 0.35, '#eef1f4', 0.6, '#8d939a', 1, '#2a2d31'); rrect(c, -4.2, -15.4, 8.4, 13, 1.4); c.fill();
+    c.strokeStyle = 'rgba(15,16,18,.65)'; c.lineWidth = 0.6; for(let i = 0; i < 7; i++){ c.beginPath(); c.moveTo(-4.2, -13.6 + i * 1.6); c.lineTo(4.2, -13.6 + i * 1.6); c.stroke(); }
+    c.fillStyle = shadeTo(c, -4.6, 0, 4.6, 0, 0, '#43474d', 0.4, '#ffffff', 1, '#3a3e44'); rrect(c, -4.8, -18, 9.6, 3.6, 1.7); c.fill(); c.restore();
+  });
+  let g = c.createRadialGradient(-42.4, -21.4, 0.4, -41, -20, 5); g.addColorStop(0, '#fff'); g.addColorStop(0.5, '#a9aeb4'); g.addColorStop(1, '#3f4349'); c.fillStyle = g; circ(c, -41, -20, 4.6); c.fill();
+  const pipe = (d, w) => { lineS(c, d, '#2b2e32', w); lineS(c, d, '#a9aeb4', w * 0.72); lineS(c, d, '#ffffff', w * 0.2); };
+  pipe('M-45 -33C-55 -30 -57 -20 -60 -17C-63 -14.6 -72 -14.6 -86 -14.8', 2.7); pipe('M-36 -34.6C-42 -30 -46 -15 -54 -11.4C-60 -9.8 -72 -10 -85 -10.2', 2.7);
+  c.fillStyle = '#0a0b0c'; c.beginPath(); c.ellipse(-86.6, -14.8, 0.8, 1.4, 0, 0, Math.PI * 2); c.ellipse(-85.6, -10.2, 0.8, 1.4, 0, 0, Math.PI * 2); c.fill();
+  // back fender, tank, seat
+  bodyPaint(c, 'M-50.4 -31.4C-56 -33 -62 -33 -69 -32.4C-78 -31 -86 -24 -88 -14C-86.4 -13 -84.6 -13 -83.6 -13.6C-82 -21 -76 -27.4 -69 -28C-62 -28.4 -57 -26 -53.6 -22.6Z', col, -33, -13, () => gleam(c, -74, -30.4, 12, 2.6, 0.8));
+  bodyPaint(c, 'M-52 -36C-51 -42.6 -45 -47 -37 -47.4C-30 -47.4 -24.6 -45.4 -23.6 -42.6C-23.6 -39.4 -28 -36.4 -35 -35.4C-41 -34.6 -48 -34.6 -52 -36Z', col, -48, -34.6, () => { gleam(c, -38, -45.4, 11, 2.3, 0.95); lineS(c, 'M-50 -38.6C-43 -42 -33 -42.8 -25 -41', '#141517', 1.1); gleam(c, -38, -35.6, 14, 2, 0.5, '0,0,0'); });
+  fillS(c, 'M-73 -34C-71 -37.6 -66 -38.6 -61 -37.4C-57 -36.6 -54 -37.6 -51 -37.2C-50 -35.4 -50.4 -33.4 -52 -32.4C-58 -31.4 -68 -31.4 -73 -34Z', shadeTo(c, 0, -38, 0, -31, 0, '#5a5e65', 0.35, '#1f2124', 1, '#060607'));
+  // fork, front fender, bars, lamp
+  lineS(c, 'M-9 -13.8L-22.6 -51', '#33373c', 3.1); lineS(c, 'M-9 -13.8L-22.6 -51', '#c9cdd2', 2); lineS(c, 'M-9.4 -14.6L-23 -51', '#ffffff', 0.6);
+  bodyPaint(c, 'M-25.6 -18.6C-25 -26 -18 -31.4 -9.6 -31C-3 -30.6 2 -27 4.4 -22.4C3.6 -21.4 2.6 -21 1.6 -21.2C-1.6 -25 -5.4 -27.2 -9.6 -27.4C-16 -27.4 -21 -23.6 -22.4 -18.4Z', col, -31, -18, () => gleam(c, -12, -29.6, 9, 1.8, 0.85));
+  lineS(c, 'M-23 -51.6C-25 -56 -29 -58.4 -34.6 -56.4', '#0e0f10', 2.1); lineS(c, 'M-23 -52C-25 -56.4 -29 -58.8 -34 -57', 'rgba(255,255,255,.45)', 0.5);
+  fillS(c, 'M-22.4 -47.6C-19.6 -49 -15.6 -48.4 -14.6 -46.6L-14.4 -41.6C-15.6 -39.8 -19.8 -39.6 -21.8 -41.2C-23.4 -43 -23.6 -46 -22.4 -47.6Z', chrome(c, -49, -39.6)); c.fillStyle = '#fff6d2'; c.beginPath(); c.ellipse(-14.6, -44.2, 1.4, 3, 0, 0, Math.PI * 2); c.fill(); gleam(c, -13.6, -44.2, 5, 4, 0.7, '255,246,214');
+  // rider: leg, body, arm, helmet
+  limb(c, [-58, -37, -42.6, -34.4, -46.6, -19.4], 5.6, '#333a44'); fillS(c, 'M-50 -20.6C-47.6 -21.4 -45 -21 -44 -19.8C-41.6 -19 -39.4 -18.6 -39 -17C-41 -16 -47 -16 -50 -16.6Z', '#0c0d0e');
+  fillS(c, 'M-64 -37C-66 -44 -62 -54 -55 -60C-51 -63 -45.6 -62.4 -43.4 -59C-42 -55.6 -45 -49 -48.4 -43C-50.4 -39.4 -52 -36.8 -53.4 -35.6C-57 -34.6 -61.6 -35 -64 -37Z', shadeTo(c, -66, -40, -44, -52, 0, '#0e1013', 0.4, '#343b45', 0.75, '#4a535f', 1, '#22272e'));
+  lineS(c, 'M-61.4 -38C-61 -46 -56.6 -54 -50 -60', col, 1.3);
+  limb(c, [-49.6, -57.4, -42.4, -50.6, -34.2, -55.6], 4, '#3a424d'); c.fillStyle = '#121315'; circ(c, -33.6, -56, 2); c.fill();
+  g = c.createRadialGradient(-46, -69.6, 0.6, -45, -66.6, 7.4); g.addColorStop(0, shade(col, 0.85)); g.addColorStop(0.4, shade(col, 0.1)); g.addColorStop(1, shade(col, -0.62));
+  fillS(c, 'M-51.6 -64.4C-52.4 -70 -49 -74.4 -44 -74.2C-39.4 -74 -36.8 -70.6 -37 -66.4C-37.2 -62.6 -38.6 -60.4 -41 -60C-45 -59.4 -50.6 -60 -51.6 -64.4Z', g);
+  fillS(c, 'M-44 -69.6C-41 -70.6 -38.6 -70 -37.4 -68.6C-36.8 -66.6 -37.2 -64.6 -38 -63.6C-40.6 -63.4 -43 -64 -44.4 -65C-45 -66.6 -44.8 -68.6 -44 -69.6Z', shadeTo(c, 0, -70, 0, -63, 0, '#7d97a8', 0.4, '#141b21', 1, '#040506'));
+  tailLamp(c, 'M-88.4 -22C-86.8 -22.8 -85 -22.2 -84.8 -20.6C-85 -19 -86.6 -18.2 -88.2 -18.8Z', -23, -18); c.lineCap = 'butt'; c.lineJoin = 'miter';
 }
 
-/* Monster truck: lime candy with purple flames, giant bead-lock tires, yellow coil-overs, chrome blower, zoomie pipes, light bar */
-function drawMonster5(c,spin,lights,fx){
-  const t=fx.t||0;
-  if(lights)beam(c,-8,-200);
-  // chassis and suspension
-  c.strokeStyle='#3a3d44';c.lineWidth=6;c.beginPath();c.moveTo(-60,-70);c.lineTo(-100,-150);c.lineTo(-270,-150);c.lineTo(-310,-70);c.moveTo(-100,-150);c.lineTo(-185,-90);c.lineTo(-270,-150);c.stroke();
-  [[-80,-64,-60,-160],[-80,-64,-104,-160],[-292,-64,-270,-160],[-292,-64,-316,-160]].forEach(([x0,y0,x1,y1])=>{c.strokeStyle='#f2c12e';c.lineWidth=9;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.strokeStyle='#8a6b0c';c.lineWidth=2;for(let k=1;k<8;k++){const u=k/8;c.beginPath();c.moveTo(x0+(x1-x0)*u-5,y0+(y1-y0)*u);c.lineTo(x0+(x1-x0)*u+5,y0+(y1-y0)*u-2);c.stroke()}});
-  // body
-  const body=()=>{c.beginPath();c.moveTo(-6,-160);c.lineTo(-4,-190);c.quadraticCurveTo(-6,-200,-20,-202);c.lineTo(-118,-206);c.lineTo(-146,-250);c.quadraticCurveTo(-150,-254,-156,-254);c.lineTo(-214,-254);c.lineTo(-226,-206);c.lineTo(-358,-206);c.lineTo(-362,-162);c.closePath()};
-  body();c.fillStyle=candy(c,-254,-160,'#d8ff8a','#5bd400','#2e8a00','#164400');c.fill();
-  c.save();body();c.clip();
-  flameLicks(c,-4,-250,-166,32,'#f6d2ff','#b03cff');
-  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;c.beginPath();c.moveTo(-20,-200);c.lineTo(-118,-204);c.moveTo(-156,-252);c.lineTo(-214,-252);c.stroke();
-  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-226,-206);c.lineTo(-228,-164);c.moveTo(-124,-206);c.lineTo(-124,-164);c.stroke();
-  c.restore();
-  c.fillStyle=glassG(c,-146,-248,-222,-210);c.beginPath();c.moveTo(-150,-246);c.lineTo(-210,-246);c.lineTo(-220,-210);c.lineTo(-128,-210);c.closePath();c.fill();
-  c.strokeStyle='#c9ced6';c.lineWidth=3;c.beginPath();c.moveTo(-140,-212);c.lineTo(-156,-244);c.lineTo(-206,-244);c.lineTo(-214,-212);c.stroke();
-  helmet(c,-176,-226,12,'#ff4b4b');
-  c.fillStyle='#ffd34d';c.font='italic 900 30px "Big Shoulders Display", Arial Narrow, sans-serif';c.textAlign='left';c.fillText('ACE',-334,-174);
-  // blower and scoop through the hood
-  c.fillStyle=chromeY(c,-230,-204);rr(c,-104,-230,40,26,4);c.fill();
-  c.strokeStyle='#5a5f66';c.lineWidth=1.5;for(let i=0;i<4;i++){c.beginPath();c.moveTo(-100+i*10,-228);c.lineTo(-100+i*10,-208);c.stroke()}
-  c.fillStyle='#16171b';c.beginPath();c.moveTo(-66,-230);c.lineTo(-104,-230);c.lineTo(-100,-252);c.lineTo(-74,-252);c.closePath();c.fill();
-  // zoomie pipes behind the cab
-  [[-232,0],[-246,4]].forEach(([x,d])=>{c.fillStyle=chromeH(c,x-5,x+5);c.beginPath();c.moveTo(x-5,-206);c.lineTo(x-9-d,-270);c.lineTo(x+1-d,-272);c.lineTo(x+5,-206);c.closePath();c.fill()});
-  // light bar
-  c.fillStyle='#111';c.fillRect(-212,-266,62,9);
-  c.save();if(lights){c.shadowColor='#f4fbff';c.shadowBlur=18}for(let i=0;i<7;i++){c.fillStyle=lights?'#ffffff':'#c9d4de';c.fillRect(-210+i*8.6,-264,6,5)}c.restore();
-  c.save();if(lights){c.shadowColor='#fff6c0';c.shadowBlur=16}c.fillStyle='#fff8d6';rr(c,-10,-190,8,12,3);c.fill();c.restore();
-  c.fillStyle='#ff2a2a';c.fillRect(-362,-198,4,18);
-  // giant tires
-  fatTire(c,-80,-64,64,spin*.95,{lugs:'block',rim:'bead',spokes:6,rimR:.55});
-  fatTire(c,-292,-64,64,spin*.95,{lugs:'block',rim:'bead',spokes:6,rimR:.55});
-  exFlame(c,-236,-272,fx.flame||0,t,'up',1);exFlame(c,-252,-272,(fx.flame||0)*.85,t+1,'up',1);
+/* ---------- Ace's five show rides ----------
+   The same bodies as in the racing games, each with its own paint, flames, pipes and name.
+   Local units: front bumper at x=0, ground at y=0, facing right, about 108 units long. */
+const FLAMES = 'M5 -33.4L-8 -33.6C-20 -33.2 -30 -31.8 -42 -31.6C-34 -29.6 -27 -28.6 -24 -27C-21 -25.4 -23 -23.8 -27 -24C-35 -24.4 -40 -26.6 -50 -25.4C-43 -23 -37 -21.6 -33 -19.8C-30 -18.4 -31 -17 -34 -17.2C-39 -17.6 -43 -19 -49 -18C-43 -15.4 -36 -14.4 -28 -14.2L5 -12Z';
+const TANKFIRE = 'M-22 -46.6C-30 -46.6 -36 -45.8 -43 -44.2C-37 -43.2 -34 -42.6 -33 -41.6C-32 -40.4 -34 -39.8 -37 -40C-41 -40.4 -45 -41 -49.6 -39.2C-43 -38.4 -38 -37.4 -34 -35L-22 -34Z';
+const MONSTERFIRE = 'M4 -53C-6 -53.4 -12 -57 -22 -62C-18 -57 -20 -56 -30 -60C-28 -55.6 -34 -55 -46 -61C-42 -55.6 -48 -55 -62 -61.4C-57 -55.4 -66 -55 -80 -61C-76 -55.4 -88 -55.4 -108 -60L-108 -55C-86 -51 -40 -50.4 4 -50.6Z';
+const STRIPE = 'M-103 -16.6C-88 -19 -74 -18.6 -62 -15.6C-46 -13.4 -24 -13.8 2.8 -11.8L2.8 -10.4C-24 -12.2 -46 -11.6 -62 -13.6C-76 -16.2 -90 -16.4 -103 -14.4Z';
+function fire(c, d, x0, x1, y0, y1, cols, edge){
+  fillS(c, d, shadeTo(c, x0, 0, x1, 0, 0, cols[0], 0.4, cols[1], 0.8, cols[2], 1, cols[3]));
+  fillS(c, d, shadeTo(c, 0, y0, 0, y1, 0, 'rgba(255,255,255,.4)', 0.4, 'rgba(255,255,255,0)', 0.6, 'rgba(0,0,0,.06)', 1, 'rgba(0,0,0,.42)')); lineS(c, d, edge, 0.5);
 }
-
-// Each ride: local units, front bumper at x=0 facing right, ground at y=0.
-const RIDE5 = {
-  dually: {len:362, top:268, hand:[-120,-182], exh:[[-215,-262,'up'],[-229,-254,'up']], smoke:'#1a1a1d', diesel:true},
-  muscle: {len:390, top:122, hand:[-210,-96],  exh:[[-218,-31,'back']], smoke:'#7a7a80'},
-  tractor:{len:408, top:240, hand:[-240,-186], exh:[[-104,-238,'up'],[-126,-239,'up'],[-148,-240,'up'],[-170,-241,'up']], smoke:'#111114', diesel:true},
-  chopper:{len:350, top:236, hand:[-206,-196], exh:[[-344,-58,'back'],[-344,-40,'back']], smoke:'#7a7a80'},
-  monster:{len:366, top:274, hand:[-176,-226], exh:[[-236,-272,'up'],[-252,-272,'up']], smoke:'#55555c'}
+function nameTag(c, x, y, size){
+  c.font = `italic 900 ${size}px "Big Shoulders Display", Arial Narrow, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+  c.strokeStyle = 'rgba(15,12,8,.8)'; c.lineWidth = size * 0.16; c.strokeText('ACE', x, y); c.fillStyle = '#ffd34d'; c.fillText('ACE', x, y); c.lineJoin = 'miter';
+}
+// What is painted on each body, inside its outline and under the chrome, lamps and glass.
+function trim(c, d, col, y0, y1){
+  if(d === DUALLY){ fire(c, FLAMES, 4, -52, -33, -12, ['#fff07a', '#ffb21f', '#f4561a', '#d5261a'], 'rgba(90,8,4,.75)'); nameTag(c, -66.6, -17.6, 9.6); }
+  else if(d === MUSCLE){ fillS(c, STRIPE, '#f7f8fa'); lineS(c, 'M-103 -13.6C-90 -15.6 -76 -15.4 -62 -12.7C-46 -10.7 -24 -11.3 2.8 -9.5', '#e02a2a', 1.3); nameTag(c, -61.4, -10.4, 10.4); }
+  else if(d === MONSTER){ fire(c, MONSTERFIRE, 4, -100, -62, -50, ['#ffd9f6', '#e06bff', '#9a35f0', '#6a1fc4'], 'rgba(50,8,90,.8)'); nameTag(c, -101.6, -59.4, 8.2); }
+  else if(d === HOODT){   // smooth side panel instead of the vents, for the name
+    c.save(); rrect(c, -33, -37.6, 26, 7, 1); c.clip(); c.fillStyle = paint(c, col, y0, y1); c.fillRect(-34, -38, 28, 8); gleam(c, -28, -34, 30, 3, 0.3, '0,0,0'); c.restore(); nameTag(c, -31.6, -30.6, 9);
+  }
+  else if(d.startsWith('M-52 -36C')) fire(c, TANKFIRE, -23, -50, -47, -35, ['#fff07a', '#ffb21f', '#f4561a', '#d5261a'], 'rgba(60,8,60,.75)');
+}
+function stack(c, x, w, y0, y1){
+  c.fillStyle = shadeTo(c, x, 0, x + w, 0, 0, '#4c5157', 0.35, '#ffffff', 0.6, '#9a9fa6', 1, '#3f4349'); rrect(c, x, y1, w, y0 - y1, 0.8); c.fill();
+  c.fillStyle = '#0a0b0c'; c.beginPath(); c.ellipse(x + w / 2, y1 + 0.5, w * 0.42, 0.7, 0, 0, Math.PI * 2); c.fill();
+}
+function beam(c, x, y){
+  c.fillStyle = shadeTo(c, x, 0, x + 66, 0, 0, 'rgba(255,240,170,.42)', 1, 'rgba(255,240,170,0)'); poly(c, [x, y - 1.2, x + 69, y - 12, x + 69, y + 10.2, x, y + 1.2]); c.fill();
+}
+function pipeFire(c, x, y, a, t, back){
+  if(a <= 0) return; const h = (15 + Math.sin(t * 40) * 3) * a; c.save(); c.translate(x, y); if(back) c.rotate(-Math.PI / 2);
+  c.fillStyle = shadeTo(c, 0, 0, 0, -h, 0, 'rgba(255,255,230,.95)', 0.3, 'rgba(255,210,60,.9)', 0.7, 'rgba(255,90,20,.7)', 1, 'rgba(200,20,10,0)');
+  c.beginPath(); c.moveTo(-1.6, 0); c.quadraticCurveTo(-3.8, -h * 0.5, Math.sin(t * 30) * 1.6, -h); c.quadraticCurveTo(3.8, -h * 0.5, 1.6, 0); c.closePath(); c.fill(); c.restore();
+}
+const SHOW = {
+  dually(c, col, rot, t){
+    c.save(); c.translate(-52, -3); c.scale(56, 8); const ug = c.createRadialGradient(0, 0, 0, 0, 0, 1), hue = Math.round(t * 40 % 360);   // the lights under the truck change color
+    ug.addColorStop(0, `hsla(${hue},100%,58%,.6)`); ug.addColorStop(1, `hsla(${hue},100%,58%,0)`); c.fillStyle = ug; c.fillRect(-1, -1, 2, 2); c.restore();
+    stack(c, -83, 3.8, -34, -64); dually(c, col, rot);
+    c.fillStyle = '#17181a'; c.fillRect(-62, -52.6, 1.4, 3); c.fillRect(-42, -52.6, 1.4, 3); rrect(c, -64.6, -55.4, 26.6, 3.4, 1.2); c.fill();
+    for(let i = 0; i < 8; i++){ c.fillStyle = '#fffbe6'; rrect(c, -63.6 + i * 3.1, -54.8, 2.5, 2.2, 0.7); c.fill(); } gleam(c, -51, -53.6, 20, 4, 0.4, '255,246,214');
+  },
+  muscle(c, col, rot){ muscle(c, col, rot); },
+  tractor(c, col, rot, t){
+    stack(c, -34.4, 3.4, -44, -70); stack(c, -17.6, 3.4, -44, -70); tractor(c, col, rot, t);
+    for(let i = 0; i < 3; i++){ c.fillStyle = shadeTo(c, 0, -32, 0, -17, 0, '#5a5e65', 0.4, '#26282c', 1, '#0c0d0e'); rrect(c, -1.4 + i * 2.7, -32, 2.4, 14.6, 0.9); c.fill(); }   // weights on the nose
+  },
+  chopper(c, col, rot){ lineS(c, 'M-66 -34L-71 -57C-71.4 -60 -74.6 -60 -74.8 -57L-73.4 -32', '#3f4349', 2); lineS(c, 'M-66 -34L-71 -57C-71.4 -60 -74.6 -60 -74.8 -57L-73.4 -32', '#e9edf0', 1.1); moto(c, col, rot); },
+  monster(c, col, rot){ stack(c, -72.4, 3.8, -64, -91); stack(c, -78.6, 3.8, -64, -91); monster(c, col, rot); }
 };
-function drawRide5(c,type,x,y,s,spin,t,fx){
-  fx=fx||{};fx.t=t;
-  c.save();c.translate(x,y);c.scale(s,s);
-  if(fx.locked)c.filter='grayscale(1) brightness(.55)';
-  c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(-RIDE5[type].len/2,1,RIDE5[type].len/2,6,0,0,Math.PI*2);c.fill();
-  if(type==='dually'){c.translate(-184,0);drawPickup(c,spin,fx.lights!==false,fx)}
-  else if(type==='muscle')drawMuscle5(c,spin,fx.lights!==false,fx);
-  else if(type==='tractor')drawPuller5(c,spin,fx.lights!==false,fx);
-  else if(type==='chopper')drawChopper5(c,spin,fx.lights!==false,fx);
-  else drawMonster5(c,spin,fx.lights!==false,fx);
+// hand: where the food goes in; exh: where the smoke comes out; wheel: rolling radius; lamp: the headlight
+const RIDE5 = {
+  dually: {col:'#c9151f', len:112, top:68, hand:[-40, -41], exh:[[-79, -66, 'up'], [-81.1, -64, 'up']], lamp:[1, -28], wheel:9.8, smoke:'#1a1a1d', diesel:true},
+  muscle: {col:'#1f5fd6', len:110, top:36, hand:[-54, -28], exh:[[-105, -9.4, 'back']], lamp:[2, -17.6], wheel:9.4, smoke:'#7a7a80'},
+  tractor:{col:'#ff7a12', len:102, top:82, hand:[-60, -60], exh:[[-32.7, -70, 'up'], [-24.6, -68, 'up'], [-15.9, -70, 'up']], lamp:[-5, -41.6], wheel:11, smoke:'#111114', diesel:true},
+  chopper:{col:'#7d2fd8', len:94, top:76, hand:[-35, -56], exh:[[-87, -14.8, 'back'], [-86, -10.2, 'back']], lamp:[-13.6, -44.2], wheel:13.6, smoke:'#7a7a80'},
+  monster:{col:'#3fae1c', len:114, top:92, hand:[-45, -73], exh:[[-70.5, -91, 'up'], [-76.7, -91, 'up']], lamp:[1, -59.6], wheel:21, smoke:'#55555c'}
+};
+// The headlight, drawn before the menu board so that it never fades the words.
+function rideBeam(c, type, x, y, s){ const [lx, ly] = RIDE5[type].lamp; c.save(); c.translate(x, y); c.scale(s, s); beam(c, lx, ly); c.restore(); }
+function drawRide5(c, type, x, y, s, spin, t, fx){
+  fx = fx || {}; const r = RIDE5[type]; c.save(); c.translate(x, y); c.scale(s, s);
+  if(fx.locked) c.filter = 'grayscale(1) brightness(.55)';
+  if(fx.lights !== false) beam(c, r.lamp[0], r.lamp[1]);
+  SHOW[type](c, r.col, spin, t || 0);
+  r.exh.forEach(([ex, ey, dir], i) => pipeFire(c, ex, ey, (fx.flame || 0) * (i ? 0.85 : 1), (t || 0) + i, dir === 'back'));
   c.restore();
 }
-return {RIDE5, drawRide5};
+return {RIDE5, drawRide5, rideBeam};
 })();
-const RIDE5 = RIDES_G.RIDE5, drawRide5 = RIDES_G.drawRide5;
+const RIDE5 = RIDES_G.RIDE5, drawRide5 = RIDES_G.drawRide5, rideBeam = RIDES_G.rideBeam;
 
 /* ---------- The drive-in scene ----------
    Side view at dusk: Ace's ride parked at the menu board, Sprocket the robot carhop by the diner window. */
@@ -1194,14 +1266,14 @@ function geo(){
   const gY = H * 0.9, baseY = H * 0.8;
   const s = Math.min(Wd * 0.29 / RIDE5[type].len, H * 0.58 / RIDE5[type].top);
   const rideX = Wd * 0.335 + S.ride.off;
-  const hx0 = Wd * 0.685, hx1 = Wd * 1.02, wallTop = baseY - H * 0.42;
+  const hx0 = Wd * 0.755, hx1 = Wd * 1.02, wallTop = baseY - H * 0.42;
   const wx0 = hx0 + (hx1 - hx0) * 0.14, wx1 = Math.min(Wd - 8, hx0 + (hx1 - hx0) * 0.86);
   const wy0 = wallTop + H * 0.13, wy1 = baseY - H * 0.14;
   const bs = H / 300;
   const counter = {x:wx0 + (wx1 - wx0) * 0.3, y:wy1};
   const hand = {x:Wd * 0.335 + RIDE5[type].hand[0] * s, y:gY + RIDE5[type].hand[1] * s};
   return {Wd, H, type, gY, baseY, s, rideX, hx0, hx1, wallTop, wx0, wx1, wy0, wy1, bs, counter, hand,
-    bx0:Wd * 0.37, bx1:Wd * 0.645, by0:H * 0.05, by1:H * 0.6,
+    bx0:Wd * 0.31, bx1:Wd * 0.737, by0:H * 0.03, by1:H * 0.62,
     botHome:{x:counter.x + 26 * bs, y:baseY + H * 0.045},
     botRide:{x:hand.x + 26 * bs + 6, y:gY + H * 0.01}};
 }
@@ -1277,7 +1349,7 @@ function drawBackdrop(c, g){
 
 function neonText(c, text, x, y, size, col, on, family){
   c.save(); c.font = `900 ${size}px ${family || DISP_FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  if(on > 0.3){ c.shadowColor = col; c.shadowBlur = size * 0.5 * on; }
+  if(on > 0.3){ c.shadowColor = col; c.shadowBlur = size * 0.24 * on; }
   c.fillStyle = on > 0.3 ? col : shade(col.length === 7 ? col : '#ff3b3b', -0.7);
   c.fillText(text, x, y);
   if(on > 0.3){ c.shadowBlur = 0; c.fillStyle = 'rgba(255,255,255,.55)'; c.fillText(text, x, y); }
@@ -1294,7 +1366,7 @@ function drawBuilding(c, g){
   const fl = S.neon > 0 ? (Math.floor(t * 8) % 2 ? 1 : 0.2) : 1;
   const altCol = S.neon > 0 && Math.floor(t * 4) % 2 ? '#ffe14d' : '#ff4b4b';
   neonText(c, "ACE'S", (sx0 + sx1) / 2, sy0 + (sy1 - sy0) * 0.4, H * 0.11, altCol, fl * (S.flicker > 0 ? 0.2 : 1));
-  neonText(c, 'DRIVE-IN', (sx0 + sx1) / 2, sy0 + (sy1 - sy0) * 0.8, H * 0.05, '#4fe3d6', S.neon > 0 ? (Math.floor(t * 8 + 1) % 2 ? 1 : 0.2) : 1);
+  neonText(c, 'DRIVE-IN', (sx0 + sx1) / 2, sy0 + (sy1 - sy0) * 0.8, H * 0.06, '#4fe3d6', S.neon > 0 ? (Math.floor(t * 8 + 1) % 2 ? 1 : 0.2) : 1);
   // wall
   c.fillStyle = '#efe4cc'; c.fillRect(hx0, wallTop, hx1 - hx0, baseY - wallTop);
   const wl = c.createLinearGradient(hx0, 0, hx1, 0); wl.addColorStop(0, 'rgba(0,0,0,.28)'); wl.addColorStop(0.5, 'rgba(0,0,0,0)');
@@ -1347,9 +1419,9 @@ function drawBuilding(c, g){
 function drawBoard(c, g){
   const {H, baseY, bx0, bx1, by0, by1} = g, t = S.t, bw = bx1 - bx0;
   // posts
-  c.fillStyle = '#2a2d33'; c.fillRect(bx0 + bw * 0.18, by1, bw * 0.05, baseY - by1); c.fillRect(bx1 - bw * 0.23, by1, bw * 0.05, baseY - by1);
+  c.fillStyle = '#2a2d33'; c.fillRect(bx0 + bw * 0.3, by1, bw * 0.03, baseY - by1); c.fillRect(bx1 - bw * 0.2, by1, bw * 0.03, baseY - by1);
   // drive-thru speaker on the left post
-  const spx = bx0 + bw * 0.08, spy = by1 + (baseY - by1) * 0.25, spw = bw * 0.17, sph = (baseY - by1) * 0.42;
+  const spx = bx0 + bw * 0.26, spy = by1 + (baseY - by1) * 0.25, spw = bw * 0.11, sph = (baseY - by1) * 0.42;
   c.fillStyle = '#3a3f47'; rrect(c, spx, spy, spw, sph, 5); c.fill();
   c.strokeStyle = '#1c1f24'; c.lineWidth = 1.4;
   for(let y = spy + sph * 0.18; y < spy + sph * 0.75; y += sph * 0.1){ c.beginPath(); c.moveTo(spx + spw * 0.2, y); c.lineTo(spx + spw * 0.8, y); c.stroke(); }
@@ -1359,13 +1431,13 @@ function drawBoard(c, g){
   c.save(); c.translate(wob, 0);
   c.fillStyle = '#121418'; rrect(c, bx0, by0, bw, by1 - by0, 12); c.fill();
   c.strokeStyle = chrome(c, by0, by1); c.lineWidth = 4; c.stroke();
-  const hh = (by1 - by0) * 0.16;
+  const hh = (by1 - by0) * 0.17;
   c.fillStyle = '#b3202a'; rrect(c, bx0 + 6, by0 + 6, bw - 12, hh, 7); c.fill();
-  neonText(c, 'MENU', bx0 + bw / 2, by0 + 6 + hh / 2, hh * 0.78, '#fff3d6', 1);
+  c.save(); c.font = `900 ${hh * 0.96}px ${DISP_FONT}`; c.letterSpacing = hh * 0.12 + 'px'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; c.fillText('MENU', bx0 + bw / 2 + hh * 0.06, by0 + 6 + hh * 0.54); c.restore();
   // panel
   const px0 = bx0 + 8, py0 = by0 + 12 + hh, pw = bw - 16, ph = by1 - py0 - 8;
   const pg = c.createLinearGradient(0, py0, 0, py0 + ph);
-  pg.addColorStop(0, '#2b3038'); pg.addColorStop(1, '#1a1d22');
+  pg.addColorStop(0, '#fffdf6'); pg.addColorStop(1, '#f3e9d0');
   c.fillStyle = pg; rrect(c, px0, py0, pw, ph, 8); c.fill();
   if(S.board.good > 0){ c.save(); c.shadowColor = '#4cd473'; c.shadowBlur = 18 * S.board.good; c.strokeStyle = `rgba(76,212,115,${S.board.good})`; c.lineWidth = 4; rrect(c, px0, py0, pw, ph, 8); c.stroke(); c.restore(); }
   // the content flips like a menu panel when it changes
@@ -1377,58 +1449,51 @@ function drawBoard(c, g){
   c.restore();
 }
 
+// A lit menu board: black letters on a cream panel, as large as the word allows.
+const INK = '#15171a';
 function boardContent(c, st, x, y, w, h, H){
-  const cx = x + w / 2, t = S.t;
-  const word = st.word ? disp(st.word, st.kase || 'title') : '';
-  const wordAt = (yy, maxSize) => {
-    const size = fitText(c, word, w * 0.88, maxSize, 700, READ_FONT);
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.save(); c.shadowColor = 'rgba(255,240,200,.65)'; c.shadowBlur = size * 0.3; c.fillStyle = '#fff8e6'; c.fillText(word, cx, yy); c.restore();
-    return size;
+  const wordAt = (text, xx, yy, maxW, maxSize, align) => {
+    fitText(c, text, maxW, maxSize, 700, READ_FONT); c.textAlign = align || 'center'; c.textBaseline = 'middle'; c.fillStyle = INK; c.fillText(text, xx, yy);
   };
-  const glowPlate = (px, py, r) => {
-    const gg = c.createRadialGradient(px, py, 0, px, py, r);
-    gg.addColorStop(0, 'rgba(255,248,225,.95)'); gg.addColorStop(0.75, 'rgba(255,240,205,.85)'); gg.addColorStop(1, 'rgba(255,240,205,0)');
-    c.fillStyle = gg; circ(c, px, py, r); c.fill();
-  };
-  if(st.mode === 'pic'){
-    const r = Math.min(w, h) * 0.42;
-    glowPlate(cx, y + h / 2, r * 1.05);
-    drawPic(c, st.word, cx, y + h / 2, r * 1.45);
-  } else if(st.mode === 'word'){
-    wordAt(y + h / 2, Math.min(h * 0.36, w * 0.3));
-    c.fillStyle = 'rgba(255,248,230,.25)'; c.fillRect(x + w * 0.2, y + h * 0.72, w * 0.6, 3);
-  } else if(st.mode === 'intro' || st.mode === 'reveal'){
-    wordAt(y + h * 0.2, Math.min(h * 0.24, w * 0.22));
-    const a = FROM[st.word], py = y + h * 0.63, r = Math.min(w * 0.25, h * 0.3);
-    if(a){
-      const ax = x + w * 0.24, fx = x + w * 0.72;
-      glowPlate(ax, py, r * 0.8); drawEmoji(c, ANIMALS[a], ax, py, r * 1.05);
-      c.strokeStyle = '#ffd34d'; c.fillStyle = '#ffd34d'; c.lineWidth = Math.max(2, w * 0.018);
-      const a0 = ax + r * 0.62, a1 = fx - r * 0.85;
-      if(isMeat(st.word)){
-        // meat IS the animal: an equals sign
-        const mx = (a0 + a1 + w * 0.04) / 2, hw = w * 0.05, gap = w * 0.022;
-        c.beginPath(); c.moveTo(mx - hw, py - gap); c.lineTo(mx + hw, py - gap); c.moveTo(mx - hw, py + gap); c.lineTo(mx + hw, py + gap); c.stroke();
-      } else {
-        // milk, cheese, butter, eggs come FROM the animal: an arrow
-        c.beginPath(); c.moveTo(a0, py); c.lineTo(a1, py); c.stroke();
-        poly(c, [a1 + w * 0.04, py, a1, py - w * 0.03, a1, py + w * 0.03]); c.fill();
-      }
-      glowPlate(fx, py, r * 0.95); drawPic(c, st.word, fx, py, r * 1.35);
+  const word = st.word ? disp(st.word, st.kase || 'title') : '', cy = y + h / 2;
+  if(st.mode === 'pic') drawPic(c, st.word, x + w / 2, cy, Math.min(w, h) * 0.88);
+  else if(st.mode === 'word') wordAt(word, x + w / 2, cy + h * 0.02, w * 0.92, h * 0.62);
+  else if(st.mode === 'intro' || st.mode === 'reveal'){
+    const a = FROM[st.word];
+    // Side by side or one above the other: whichever leaves the word larger.
+    if(!a && fitText(c, word, w * 0.6, h * 0.55, 700, READ_FONT) >= fitText(c, word, w * 0.92, h * 0.36, 700, READ_FONT)){
+      wordAt(word, x + w * 0.35, cy + h * 0.02, w * 0.6, h * 0.55); drawPic(c, st.word, x + w * 0.82, cy, Math.min(w * 0.32, h * 0.8)); return;
+    }
+    wordAt(word, x + w / 2, y + h * 0.22, w * 0.92, h * 0.36);
+    if(!a){ drawPic(c, st.word, x + w / 2, y + h * 0.69, h * 0.56); return; }
+    const py = y + h * 0.69, size = Math.min(w * 0.36, h * 0.54), ax = x + w * 0.27, fx = x + w * 0.73, a0 = ax + size * 0.62, a1 = fx - size * 0.62;
+    drawEmoji(c, ANIMALS[a], ax, py, size); drawPic(c, st.word, fx, py, size);
+    c.strokeStyle = c.fillStyle = '#b3202a'; c.lineWidth = Math.max(3, h * 0.045);
+    if(isMeat(st.word)){
+      // meat IS the animal: an equals sign
+      const mx = (a0 + a1) / 2, hw = Math.min((a1 - a0) / 2, h * 0.13), gap = h * 0.05;
+      c.beginPath(); c.moveTo(mx - hw, py - gap); c.lineTo(mx + hw, py - gap); c.moveTo(mx - hw, py + gap); c.lineTo(mx + hw, py + gap); c.stroke();
     } else {
-      glowPlate(cx, py, r * 1.05); drawPic(c, st.word, cx, py, r * 1.5);
+      // milk, cheese, butter, eggs come FROM the animal: an arrow
+      const head = h * 0.11; c.beginPath(); c.moveTo(a0, py); c.lineTo(a1 - head, py); c.stroke(); poly(c, [a1, py, a1 - head, py - head * 0.8, a1 - head, py + head * 0.8]); c.fill();
     }
   } else {
-    // idle: dim menu rows showing what has been ordered so far
-    const items = R.practiced.slice(-4).map(p => p.w);
-    for(let i = 0; i < 4; i++){
-      const ry = y + h * (0.16 + i * 0.22);
-      c.fillStyle = 'rgba(255,248,230,.12)'; rrect(c, x + w * 0.3, ry - 4, w * 0.55, 8, 4); c.fill();
-      if(items[i]){ c.globalAlpha = 0.85; drawPic(c, items[i], x + w * 0.17, ry, h * 0.18); c.globalAlpha = 1; }
-      else { c.fillStyle = 'rgba(255,248,230,.12)'; circ(c, x + w * 0.17, ry, h * 0.06); c.fill(); }
-    }
+    // resting: four foods with their names. What he just ordered, or words he has met that are not about to be asked.
+    if(!st.items || st.n !== R.practiced.length){ st.n = R.practiced.length; st.items = restingMenu(); }
+    // two by two, or a list on a narrow screen; all four names the same size
+    const list = w < h * 1.5, s = list ? h * 0.21 : Math.min(h * 0.4, w * 0.14), room = (list ? w * 0.86 : w * 0.45) - s * 1.2;
+    const size = Math.min(...st.items.map(f => fitText(c, disp(f, 'title'), room, h * (list ? 0.18 : 0.27), 700, READ_FONT)));
+    st.items.forEach((f, i) => {
+      const cx = x + w * (list ? 0.09 : i % 2 ? 0.53 : 0.06), ry = y + h * (list ? 0.14 + i * 0.24 : i < 2 ? 0.27 : 0.74);
+      drawPic(c, f, cx + s * 0.55, ry, s); wordAt(disp(f, 'title'), cx + s * 1.2, ry + h * 0.01, room, size, 'left');
+    });
   }
+}
+function restingMenu(){
+  const done = [...new Set(R.practiced.map(p => p.w))].slice(-4); if(done.length === 4) return done;
+  const asked = new Set(R.steps.map(s => s.word)), free = WORDS.filter(w => !asked.has(w) && !done.includes(w));
+  const met = free.filter(w => P.words[w] && P.words[w].seen);
+  return [...done, ...met.slice(-4), ...free.filter(w => !met.includes(w))].filter((w, i, all) => all.indexOf(w) === i).slice(0, 4);
 }
 
 /* Sprocket, the robot carhop: ball wheel, chrome body, red bow tie, visor eyes, tray on the left hand. ~100 units tall. */
@@ -1497,7 +1562,9 @@ function drawParts(c, dt){
   S.parts.forEach(p => {
     p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.grow * dt;
     c.save(); if(p.add) c.globalCompositeOperation = 'lighter';
-    c.globalAlpha = Math.max(0, p.life / p.max) * 0.7; c.fillStyle = p.col; circ(c, p.x, p.y, p.r); c.fill(); c.restore();
+    c.globalAlpha = Math.max(0, p.life / p.max) * 0.7; c.fillStyle = p.col; let r = p.r;
+    if(p.grow > 0 && !p.add && p.col.length === 7){ r *= 1.5; const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, p.col); g.addColorStop(0.4, p.col + 'b0'); g.addColorStop(1, p.col + '00'); c.fillStyle = g; }
+    circ(c, p.x, p.y, r); c.fill(); c.restore();
   });
 }
 function drawFireworks(c, Wd, H, dt){
@@ -1551,11 +1618,12 @@ function renderScene(dt){
   if(V.shake > 0) c.translate((Math.random() - 0.5) * 6 * V.shake, (Math.random() - 0.5) * 4 * V.shake);
   drawBackdrop(c, g);
   drawBuilding(c, g);
+  rideBeam(c, g.type, g.rideX, g.gY, g.s);
   drawBoard(c, g);
   // ride
   S.ride.bounce *= Math.pow(0.02, dt);
   const by = Math.sin(t * 22) * S.ride.bounce * 3 + (EN.ace ? Math.sin(t * 40) * 0.35 : 0);
-  drawRide5(c, g.type, g.rideX, g.gY + by, g.s, S.ride.rot, t, {flame:S.ride.flame || 0});
+  drawRide5(c, g.type, g.rideX, g.gY + by, g.s, S.ride.rot, t, {lights:false, flame:S.ride.flame || 0});
   drawParts(c, dt);
   // Sprocket (snaps home if the window was resized while parked)
   const B = botPos(g);
@@ -2445,7 +2513,7 @@ function frame(ts){
   if(rd.roll){
     const k = Math.min(1, (S.t - rd.roll.t0) / rd.roll.dur), e = 1 - Math.pow(1 - k, 3);
     const off = rd.roll.from * (1 - e);
-    rd.rot += (off - rd.off) / (40 * geo().s); rd.off = off;
+    rd.rot += (off - rd.off) / (RIDE5[P.rig].wheel * geo().s); rd.off = off;
     if(k >= 1){ rd.roll = null; rd.moving = false; }
   }
   const b = S.board;
