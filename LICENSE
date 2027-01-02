@@ -1,24 +1,24 @@
-Copyright (c) 2026 DJT1953. All rights reserved.
+Copyright (c) 2026-2027 DJT1953 (DJThomas)
 
 You may, free of charge:
-  - download these programs, games and workbook, and
-  - use them for your own personal or internal business purposes.
+  - download these programs, games and workbook,
+  - use them for your own personal or internal business purposes, and
+  - share them: give them to anyone, or offer them on a download site, as long
+    as they are unchanged (the same Setup, zip or file as on the web page) and
+    free of charge.
 
 You may not, without written permission from the copyright holder:
-  - modify them or make works based on them, or
-  - copy, redistribute, publish, sell or sublicense them, in whole or in part.
+  - change them or make works based on them, or
+  - sell, rent or sublicense them, in whole or in part.
 
 Using a program's built-in settings, or entering your own information in the
-workbook's input cells, is use and not modification.
-
-GitHub's Terms of Service let GitHub users view and fork public repositories.
-That does not grant any other right in this work.
+workbook's input cells, is use and not a change.
 
 Free Song Cleaner, Free Music Player, Free Photo Stitcher, Free Voice Photo-Vid
-Renamer and Free Perpetual Calendar are not covered by the terms above. They are
-free software: you can share them and change them under the GNU General Public
-License, version 3 or (at your option) any later version, in licenses/GPL-3.0.txt
-in each program's folder and zip.
+Renamer and Free Perpetual Calendar are not covered by the terms above. They
+are free software: you can share them and change them under the GNU General
+Public License, version 3 or (at your option) any later version, in
+licenses/GPL-3.0.txt in each program's folder and zip.
 
 Free PDF Editor and OCR is not covered by the terms above either. It is free
 software: you can share it and change it under the GNU Affero General Public
@@ -28,14 +28,14 @@ licenses/AGPL-3.0.txt in its folder and zip.
 The source code of these six is a zip on each one's release page at
 https://github.com/DJT1953/DJT-apps/releases
 
-Some programs contain, download or use separate software, such as Python,
-ffmpeg, Tesseract, Microsoft Word, LibreOffice and Google Fonts. That software
-stays under its own license and is not covered by this one.
+Some programs contain or use separate software, such as Python, Qt, ffmpeg,
+LanguageTool, LibreOffice and Microsoft Word. That software stays under its own
+license and is not covered by this one.
 
 The photographs in the Carol Match game come from Wikimedia Commons and stay
 under their own licenses (public domain, CC0, CC BY or CC BY-SA), listed in
-docs/games/carol-match-photos/CREDITS.md and in the game's Photo credits.
-This license does not cover them or limit what their licenses allow.
+docs/games/carol-match-photos/CREDITS.md and in the game's Photo credits. This
+license does not cover them or limit what their licenses allow.
 
 The lettering (fonts) the learning games use, in docs/games/fonts, comes from
 Google Fonts and stays under the SIL Open Font License, version 1.1, included
