@@ -307,7 +307,7 @@ th{color:var(--dim);font-weight:600;font-size:calc(12px*var(--z));letter-spacing
     <p class="note" id="cSummary"></p>
     <p class="note">The player never adds or subtracts. The meter has five boxes, one per dollar. Each small square is 5 cents, so a dollar bill fills a whole box, a quarter fills one row, a dime fills 2 squares and a nickel fills 1. The price is the square with the red bow. The player fills squares up to the bow, and the voice says the running total after every coin.</p>
     <p class="note">Nothing pays by itself: the player clicks the green Pay button when they think they have enough. Clicking too soon gets "Not yet." Adding a coin past the price lights red squares, then the coin goes back with a gentle correction. When they hand over more than the price, the robot counts the change back up from the price, the way an honest cashier does. On level 5 a robot sometimes holds back a coin, and the player has to spot the empty blue squares.</p>
-    <p class="note">There are no pennies, because the U.S. stopped making them in 2025 and stores now round cash to the nearest nickel. Robots speak with the computer's plain built-in voices, pitched up or down. If one is hard to understand, switch robot voices to the narrator.</p>
+    <p class="note">There are no pennies, because the U.S. stopped making them in 2025 and stores now round cash to the nearest nickel. The voices are recordings that come with the game, and each robot has its own. If one is hard to understand, switch robot voices to the narrator. A name you type was not recorded, so a voice of this computer says the sentences with that name.</p>
     <p class="note">Progress is saved on this computer only. Back Up Progress gives you a code to keep somewhere safe; Restore From Backup puts it back, on this computer or another one.</p>
     <div class="actions">
       <button class="btn" id="cCopy">Copy Report</button>
@@ -362,7 +362,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
 window.GameKit = (() => {
 'use strict';
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 const $ = s => document.querySelector(s);
 
 /* ---------- A clock that can stop ----------

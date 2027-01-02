@@ -230,7 +230,7 @@ th{color:var(--dim);font-weight:600;font-size:calc(12px*var(--z));letter-spacing
     <p class="note" id="cSummary"></p>
     <p class="note">Nothing pays by itself: the player clicks the green Pay button when they think they have counted enough. Clicking it too soon gets "Not yet." Adding a bill past the price counts on into red squares, then the bill goes back with a gentle correction.</p>
     <p class="note">Each lit square on the counting road is one dollar. The player never adds or subtracts: every bill is counted one dot at a time, carrying on from the squares already lit. When they hand over a bill that is bigger than they need, change comes back counted up from the price, the way an honest cashier does it. On levels 4 and 5 a monster sometimes holds back a bill, and the player has to spot the empty blue squares.</p>
-    <p class="note">Monsters speak with the computer's plain built-in voices, pitched up or down, because the smoother "Natural" voices mostly ignore pitch. On Windows that usually means David for most monsters and Zira for the Witch. If a monster is hard to understand, switch Monster voices to the narrator.</p>
+    <p class="note">The voices are recordings that come with the game, so they sound the same on every computer. Each monster has its own. If a monster is hard to understand, switch Monster voices to the narrator.</p>
     <p class="note">Progress is saved on this computer only. Back Up Progress gives you a code to keep somewhere safe; Restore From Backup puts it back, on this computer or another one.</p>
     <div class="actions">
       <button class="btn" id="cCopy">Copy Report</button>
@@ -285,7 +285,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
 window.GameKit = (() => {
 'use strict';
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 const $ = s => document.querySelector(s);
 
 /* ---------- A clock that can stop ----------

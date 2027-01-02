@@ -307,7 +307,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* Shared by all six games. build.py puts the same copy into each one: change it here, never in a game. */
 window.GameKit = (() => {
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const $ = s => document.querySelector(s);
 
 /* ---------- A clock that can stop ----------
@@ -2376,7 +2376,7 @@ function renderStart(){
   const learned = WORDS.filter(w => ['solid', 'mastered'].includes(status(w))).length;
   $('#startStats').innerHTML =
     `<div class="stat"><b>${P.wins}</b><span>Orders done</span></div>` +
-    `<div class="stat"><b>${learned}</b><span>Words he can read</span></div>` +
+    `<div class="stat"><b>${learned}</b><span>Words learned</span></div>` +
     `<div class="stat"><b>${introduced().length}/${WORDS.length}</b><span>Words met</span></div>`;
   const box = $('#rigs'); box.innerHTML = '';
   RIGS.forEach(r => {
